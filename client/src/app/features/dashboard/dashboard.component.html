@@ -1,0 +1,55 @@
+<div class="dashboard-grid">
+  <!-- Randul de KPI Cards -->
+  <section class="kpi-row">
+    <app-stat-card
+      label="Model Vehicul Conectat"
+      value="BMW i4 eDrive40"
+      subtext="Capacitate utilă: 80.7 kWh"
+      badge="CONNECTED"
+      status="ok">
+    </app-stat-card>
+
+    <app-stat-card
+      label="Nivel Baterie (SoC)"
+      [value]="batteryLevel + '%'"
+      subtext="Autonomie estimată: ~185 km"
+      [badge]="batteryLevel < 25 ? 'LOW' : 'OPTIMAL'"
+      [status]="batteryLevel < 25 ? 'warn' : 'ok'">
+    </app-stat-card>
+
+    <app-stat-card
+      label="Consum Mediu Curent"
+      value="17.4 kWh/100km"
+      subtext="Condiții: 12°C, Carosabil Uscat"
+      badge="TELEMETRY"
+      status="ok">
+    </app-stat-card>
+  </section>
+
+  <!-- Bara de Control / Simulare Scenariu pentru Demo -->
+  <section class="control-bar">
+    <div class="input-group">
+      <label>Scenariu Demo:</label>
+      <input type="text" [(ngModel)]="scenarioInput" placeholder="Ex: Cluj-Napoca -> Sibiu, baterie 38%" />
+    </div>
+
+    <div class="input-group slider-group">
+      <label>Baterie ({{ batteryLevel }}%):</label>
+      <input type="range" min="10" max="100" [(ngModel)]="batteryLevel" />
+    </div>
+
+    <button class="btn-primary" (click)="runAiAnalysis()" [disabled]="isLoading()">
+      {{ isLoading() ? 'Se analizează cu AI...' : 'Rulează Analiza AI' }}
+    </button>
+  </section>
+
+  <!-- Zona Principala: Harta + Panou AI -->
+  <section class="main-split">
+    <div class="map-col">
+      <app-map-container [points]="aiResponse()?.mapPoints || []"></app-map-container>
+    </div>
+    <div class="ai-col">
+      <app-ai-drawer [data]="aiResponse()"></app-ai-drawer>
+    </div>
+  </section>
+</div>

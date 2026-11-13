@@ -1,0 +1,29 @@
+[
+  {
+    "id": "bmw-i4-edrive40",
+    "model": "BMW i4 eDrive40",
+    "usableBatteryKwh": 80.7,
+    "avgConsumptionKwhPer100Km": 16.8,
+    "winterConsumptionKwhPer100Km": 20.5,
+    "maxDcChargingKw": 205,
+    "rangeKm": 480
+  },
+  {
+    "id": "bmw-ix3",
+    "model": "BMW iX3 Inspiring",
+    "usableBatteryKwh": 74.0,
+    "avgConsumptionKwhPer100Km": 18.5,
+    "winterConsumptionKwhPer100Km": 22.8,
+    "maxDcChargingKw": 150,
+    "rangeKm": 400
+  },
+  {
+    "id": "bmw-ix-xdrive50",
+    "model": "BMW iX xDrive50",
+    "usableBatteryKwh": 105.2,
+    "avgConsumptionKwhPer100Km": 19.8,
+    "winterConsumptionKwhPer100Km": 24.2,
+    "maxDcChargingKw": 195,
+    "rangeKm": 530
+  }
+]

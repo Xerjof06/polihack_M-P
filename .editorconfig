@@ -1,0 +1,44 @@
+# http://editorconfig.org
+root = true
+
+# All files default settings
+[*]
+charset = utf-8
+end_of_line = lf
+indent_style = space
+indent_size = 2
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+# C# Source Files
+[*.cs]
+indent_size = 4
+csharp_new_line_before_open_brace = all
+csharp_new_line_before_else = true
+csharp_new_line_before_catch = true
+csharp_new_line_before_finally = true
+csharp_indent_case_contents = true
+csharp_indent_switch_labels = true
+dotnet_sort_system_directives_first = true
+dotnet_separate_import_directive_groups = false
+dotnet_style_qualification_for_field = false:suggestion
+dotnet_style_qualification_for_property = false:suggestion
+dotnet_style_qualification_for_method = false:suggestion
+dotnet_style_qualification_for_event = false:suggestion
+
+# .NET Projects, Solutions, and XML
+[*.{csproj,props,targets,xml,sln,slnx}]
+indent_size = 2
+
+# Markdown documentation (preserve trailing spaces for line breaks)
+[*.md]
+trim_trailing_whitespace = false
+
+# PowerShell and Shell Scripts
+[*.ps1]
+end_of_line = crlf
+indent_size = 2
+
+[*.sh]
+end_of_line = lf
+indent_size = 2

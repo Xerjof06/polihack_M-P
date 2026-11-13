@@ -1,0 +1,32 @@
+/* BMW TechWorks Dark Cockpit Theme */
+:root {
+  --bg-cockpit: #0b0f19;
+  --bg-panel: #131b2e;
+  --bg-card: #1a243b;
+  --border-subtle: #263354;
+  --bmw-blue: #1c69d4;
+  --bmw-blue-glow: #3b82f6;
+  --text-primary: #f8fafc;
+  --text-muted: #94a3b8;
+  --status-ok: #10b981;
+  --status-warn: #f59e0b;
+  --status-crit: #ef4444;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  background-color: var(--bg-cockpit);
+  color: var(--text-primary);
+  overflow-x: hidden;
+}
+
+button {
+  cursor: pointer;
+  font-family: inherit;
+}

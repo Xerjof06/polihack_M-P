@@ -1,0 +1,47 @@
+[
+  {
+    "id": "st-cluj-1",
+    "name": "Renovatio e-charge Cluj Iulius Mall",
+    "city": "Cluj-Napoca",
+    "lat": 46.7721,
+    "lng": 23.6282,
+    "powerKw": 150,
+    "amenities": ["Coffee Shop", "Restrooms", "Shopping Mall", "Wi-Fi"]
+  },
+  {
+    "id": "st-turda-1",
+    "name": "Ionity Turda A3 Highway",
+    "city": "Turda",
+    "lat": 46.5667,
+    "lng": 23.7833,
+    "powerKw": 350,
+    "amenities": ["24/7 Gas Station", "Espresso Bar", "Rest Area"]
+  },
+  {
+    "id": "st-alba-1",
+    "name": "Enel X Way Alba Iulia Cetate",
+    "city": "Alba Iulia",
+    "lat": 46.0686,
+    "lng": 23.5714,
+    "powerKw": 120,
+    "amenities": ["Restaurant", "Historic Center Walk", "Fast Wi-Fi"]
+  },
+  {
+    "id": "st-sibiu-1",
+    "name": "Moon Power Sibiu Shopping City",
+    "city": "Sibiu",
+    "lat": 45.7769,
+    "lng": 24.1678,
+    "powerKw": 150,
+    "amenities": ["Food Court", "Lounge", "Supermarket"]
+  },
+  {
+    "id": "st-oradea-1",
+    "name": "Eldrive Oradea Era Park",
+    "city": "Oradea",
+    "lat": 47.0333,
+    "lng": 21.9167,
+    "powerKw": 180,
+    "amenities": ["Bistro", "Coffee", "Restrooms"]
+  }
+]

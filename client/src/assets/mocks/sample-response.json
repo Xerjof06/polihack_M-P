@@ -1,0 +1,22 @@
+{
+  "isFallback": false,
+  "summary": "Am analizat telemetria BMW i4 eDrive40 și condițiile de pe ruta Cluj-Napoca -> Sibiu. Cu bateria la 38%, recomandăm o oprire scurtă de 15 minute la Ionity Turda pentru a evita scăderea sub 10%.",
+  "riskOrEfficiencyLevel": "OPTIMAL",
+  "recommendedActions": [
+    {
+      "title": "Oprire Ultra-Fast: Ionity Turda",
+      "description": "Încărcare 15 minute la 205 kW (de la 22% la 68%). Cafea disponibilă la 30m.",
+      "priority": "HIGH"
+    },
+    {
+      "title": "Activare Mod Eco Pro pe A10",
+      "description": "Reduce consumul estimat cu 8.4% pe segmentul de autostradă Turda - Sebeș.",
+      "priority": "MEDIUM"
+    }
+  ],
+  "mapPoints": [
+    { "label": "Start: Cluj-Napoca (BMW TechWorks)", "lat": 46.7712, "lng": 23.6236, "category": "START" },
+    { "label": "Ionity Turda (350 kW)", "lat": 46.5667, "lng": 23.7833, "category": "STATION" },
+    { "label": "Destinație: Sibiu", "lat": 45.7983, "lng": 24.1256, "category": "DESTINATION" }
+  ]
+}

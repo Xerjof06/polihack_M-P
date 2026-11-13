@@ -1,0 +1,21 @@
+<div class="ai-panel" *ngIf="data">
+  <div class="ai-header">
+    <div>
+      <span class="ai-tag">BMW AI COPILOT</span>
+      <h3>Raționament & Acțiuni Recomandate</h3>
+    </div>
+    <span class="level-badge">{{ data.riskOrEfficiencyLevel }}</span>
+  </div>
+
+  <p class="ai-summary">{{ data.summary }}</p>
+
+  <div class="actions-list">
+    <div class="action-card" *ngFor="let item of data.recommendedActions">
+      <div class="action-top">
+        <strong>{{ item.title }}</strong>
+        <span class="prio" [ngClass]="item.priority.toLowerCase()">{{ item.priority }}</span>
+      </div>
+      <p>{{ item.description }}</p>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,96 @@
+.ai-panel {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  height: 100%;
+}
+
+.ai-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.ai-tag {
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  color: var(--bmw-blue-glow);
+  font-weight: 700;
+}
+
+h3 {
+  font-size: 1.1rem;
+  margin-top: 4px;
+}
+
+.level-badge {
+  background: rgba(28, 105, 212, 0.2);
+  border: 1px solid var(--bmw-blue);
+  color: #93c5fd;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.ai-summary {
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: #cbd5e1;
+  background: rgba(255, 255, 255, 0.03);
+  padding: 12px;
+  border-radius: 8px;
+  border-left: 3px solid var(--bmw-blue);
+}
+
+.actions-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.action-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  padding: 12px;
+
+  p {
+    font-size: 0.84rem;
+    color: var(--text-muted);
+    margin-top: 6px;
+  }
+}
+
+.action-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.9rem;
+}
+
+.prio {
+  font-size: 0.7rem;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-weight: 600;
+
+  &.high {
+    background: rgba(239, 68, 68, 0.2);
+    color: #fca5a5;
+  }
+
+  &.medium {
+    background: rgba(245, 158, 11, 0.2);
+    color: #fcd34d;
+  }
+
+  &.low {
+    background: rgba(16, 185, 129, 0.2);
+    color: #6ee7b7;
+  }
+}

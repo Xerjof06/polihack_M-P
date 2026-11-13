@@ -1,0 +1,17 @@
+# Dependencies & builds
+node_modules/
+dist/
+.angular/
+bin/
+obj/
+*.lock
+package-lock.json
+
+# Dotnet / IDEs
+.vs/
+.idea/
+TestResults/
+coverage/
+
+# Datasets / Large data
+shared/datasets/
