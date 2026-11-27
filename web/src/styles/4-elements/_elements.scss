@@ -1,0 +1,35 @@
+@use 'sass:map';
+@use '../1-settings/variables' as variables;
+@use '../2-tools' as t;
+
+@layer elements {
+  html,
+  body {
+    margin: 0;
+    background: variables.$surfaceColor;
+    color: variables.$textColor;
+    font-family: map.get(variables.$font-family, 'text');
+    font-size: map.get(variables.$font-size, 'md');
+    line-height: map.get(variables.$leading, 'body');
+    overflow-x: hidden;
+  }
+
+  button {
+    font-family: inherit;
+    cursor: pointer;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: map.get(variables.$font-family, 'display');
+    font-weight: map.get(variables.$font-weight, 'bold');
+    line-height: map.get(variables.$leading, 'tight');
+  }
+
+  code,
+  pre {
+    font-family: map.get(variables.$font-family, 'mono');
+  }
+}

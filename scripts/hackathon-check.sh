@@ -1,9 +1,6 @@
 #!/usr/bin/env bash
 set -e
 
-# PoliHack 2026 - Quick Health & Contract Verification
-# Usage: ./scripts/hackathon-check.sh
-
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(dirname "$SCRIPT_DIR")"
 
@@ -13,21 +10,29 @@ echo -e "\033[1;36m=================================================\033[0m"
 
 export DOTNET_CLI_TELEMETRY_OPTOUT=1
 
-# 1. Structure Verification
-echo -e "\n\033[1;33m[1/4] Verificare structura fisiere & securitate...\033[0m"
+echo -e "\n\033[1;33m[1/7] Verificare structura fisiere & securitate...\033[0m"
 node "$ROOT_DIR/scripts/verify-structure.mjs"
 
-# 2. Vitest Unit & Contract Tests
-echo -e "\n\033[1;33m[2/4] Rulare Frontend Tests (Vitest)...\033[0m"
-npm --prefix "$ROOT_DIR/client" test
-
-# 3. Fast Contract Tests
-echo -e "\n\033[1;33m[3/4] Verificare contracte DTO & mock datasets...\033[0m"
+echo -e "\n\033[1;33m[2/7] Verificare contracte DTO & mock datasets...\033[0m"
 node "$ROOT_DIR/scripts/verify-contracts.mjs"
 
-# 4. .NET Smoke & Integration Tests
-echo -e "\n\033[1;33m[4/4] Rulare .NET Smoke & Integration Tests...\033[0m"
-dotnet test "$ROOT_DIR/server/PoliHack.Bmw.sln" --verbosity minimal
+echo -e "\n\033[1;33m[3/7] Verificare formatare & lint Frontend...\033[0m"
+pnpm -C "$ROOT_DIR/web" format:check
+pnpm -C "$ROOT_DIR/web" lint
+
+echo -e "\n\033[1;33m[4/7] Verificare TypeScript Frontend...\033[0m"
+pnpm -C "$ROOT_DIR/web" typecheck
+
+echo -e "\n\033[1;33m[5/7] Rulare Frontend Tests & Build...\033[0m"
+pnpm -C "$ROOT_DIR/web" test
+pnpm -C "$ROOT_DIR/web" build
+
+echo -e "\n\033[1;33m[6/7] Rulare .NET 10 Build & Tests...\033[0m"
+dotnet build "$ROOT_DIR/api/Bmw.slnx" --no-restore
+dotnet test "$ROOT_DIR/api/Bmw.slnx" --no-build --verbosity minimal
+
+echo -e "\n\033[1;33m[7/7] Verificare formatare C#...\033[0m"
+dotnet format "$ROOT_DIR/api/Bmw.slnx" --verify-no-changes --no-restore
 
 echo -e "\n\033[1;32m=================================================\033[0m"
 echo -e "\033[1;32m✅ TOTUL ESTE VERDE! Poti face commit si push in siguranta.\033[0m"

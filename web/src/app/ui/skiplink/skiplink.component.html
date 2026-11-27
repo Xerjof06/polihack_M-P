@@ -1,0 +1,9 @@
+<a
+  class="bmwSkiplink__link"
+  [href]="target()"
+  (click)="skip($event)"
+  (keydown.enter)="skip($event)"
+  (focus)="focused.set(true)"
+  (blur)="focused.set(false)"
+  >{{ label() }}</a
+>

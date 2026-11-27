@@ -1,0 +1,26 @@
+@use 'sass:map';
+@use '../1-settings/variables' as variables;
+
+@layer components {
+  .bmwPriority {
+    padding: 2px map.get(variables.$spacing, 2);
+    border-radius: map.get(variables.$radius, 'sm');
+    font-size: map.get(variables.$font-size, 'xs');
+    font-weight: map.get(variables.$font-weight, 'bold');
+
+    &--high {
+      background: variables.$dangerSoftColor;
+      color: variables.$dangerTextColor;
+    }
+
+    &--medium {
+      background: variables.$warningSoftColor;
+      color: variables.$warningTextColor;
+    }
+
+    &--low {
+      background: variables.$successSoftColor;
+      color: variables.$successTextColor;
+    }
+  }
+}

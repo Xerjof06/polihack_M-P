@@ -1,0 +1,17 @@
+@use 'sass:map';
+@use '../1-settings/variables' as variables;
+
+@layer components {
+  .bmwCard {
+    display: block;
+    padding: map.get(variables.$spacing, 5);
+    border: 1px solid variables.$borderColor;
+    border-radius: map.get(variables.$radius, 'lg');
+    background: variables.$surfaceRaisedColor;
+
+    &--raised {
+      border-color: variables.$borderStrongColor;
+      background: variables.$surfaceCardColor;
+    }
+  }
+}

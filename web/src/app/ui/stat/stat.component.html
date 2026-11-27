@@ -1,0 +1,8 @@
+<div class="bmwStat__header">
+  <span class="bmwStat__label">{{ label() }}</span>
+  <span class="bmwStat__badge">{{ badge() }}</span>
+</div>
+<div class="bmwStat__value">{{ value() }}</div>
+@if (subtext()) {
+  <div class="bmwStat__note">{{ subtext() }}</div>
+}

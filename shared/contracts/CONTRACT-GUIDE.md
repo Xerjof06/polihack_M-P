@@ -1,11 +1,12 @@
-# Ghidul de Sincronizare în Primele 60 de Minute
+# Ghidul de Sincronizare a Contractelor
 
-Când se anunță tema oficială la PoliHack:
+Pentru a păstra sincronizarea între Frontend (`web/`) și Backend (`api/`):
 
-1. **Product Lead + toată echipa (Minutul 0 - 45):**
-   Stabiliți scenariul exact pe care îl veți demonstra juriului în 3 minute.
-2. **Backend + Frontend + AI (Minutul 45 - 60):**
-   Deschideți `server/src/Api/Models/AiContracts.cs` și `client/src/app/core/models/api.models.ts`.
-   Modificați câmpurile din `AiAnalysisRequest` și `AiAnalysisResponse` ca să se potrivească cu tema.
-3. **Salvați un exemplu de JSON în `client/src/assets/mocks/sample-response.json`:**
-   Din acel moment, Frontend-ul lucrează 100% independent pe fișierul mock, iar Backend-ul + AI-ul construiesc logica reală în C#.
+1. **Contractul C# (`api/src/Bmw.Application/Diagnostics/`):**
+   Actualizați DTO-urile (`AiAnalysisRequestDto.cs`, `AiAnalysisResponseDto.cs`, `AiActionItem.cs`, `McpToolCallItem.cs`, `DealerTicketItem.cs`).
+2. **Contractul TypeScript (`web/src/app/core/models/core.models.ts`):**
+   Actualizați interfețele echivalente astfel încât proprietățile camelCase să coincidă exact.
+3. **Mock-ul JSON (`web/public/mocks/sample-response.json`):**
+   Mențineți un payload valid conform contractului pentru modul `LOCAL MOCK (Offline)`.
+4. **Verificare automată:**
+   Rulați `node scripts/verify-contracts.mjs`, `dotnet test api/Bmw.slnx` și `pnpm -C web test`.

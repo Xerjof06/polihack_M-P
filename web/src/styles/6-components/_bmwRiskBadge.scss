@@ -1,0 +1,32 @@
+@use 'sass:map';
+@use '../1-settings/variables' as variables;
+
+@layer components {
+  .bmwRiskBadge {
+    padding: map.get(variables.$spacing, 1) map.get(variables.$spacing, 3);
+    border: 1px solid variables.$accentColor;
+    border-radius: map.get(variables.$radius, 'sm');
+    background: variables.$accentSoftColor;
+    color: variables.$accentLightColor;
+    font-size: map.get(variables.$font-size, 'xs');
+    font-weight: map.get(variables.$font-weight, 'bold');
+
+    &--warning {
+      background: variables.$warningSoftColor;
+      border-color: variables.$warningColor;
+      color: variables.$warningTextColor;
+    }
+
+    &--critical {
+      background: variables.$dangerSoftColor;
+      border-color: variables.$dangerColor;
+      color: variables.$dangerTextColor;
+    }
+
+    &--optimal {
+      background: variables.$successSoftColor;
+      border-color: variables.$successColor;
+      color: variables.$successTextColor;
+    }
+  }
+}

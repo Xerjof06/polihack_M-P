@@ -1,0 +1,56 @@
+@use 'sass:map';
+@use '../1-settings/variables' as variables;
+@use '../2-tools' as t;
+
+@layer components {
+  .bmwStat {
+    @include t.flex-col(2);
+
+    min-width: 0;
+    padding: map.get(variables.$spacing, 4);
+    border: 1px solid variables.$borderColor;
+    border-radius: map.get(variables.$radius, 'lg');
+    background: variables.$surfaceCardColor;
+
+    &__header {
+      @include t.flex-between(2);
+    }
+
+    &__label {
+      color: variables.$textMutedColor;
+      font-size: map.get(variables.$font-size, 'sm');
+      font-weight: map.get(variables.$font-weight, 'medium');
+    }
+
+    &__badge {
+      padding: 2px map.get(variables.$spacing, 2);
+      border-radius: map.get(variables.$radius, 'pill');
+      font-size: map.get(variables.$font-size, 'xs');
+      font-weight: map.get(variables.$font-weight, 'bold');
+      background: variables.$successSoftColor;
+      color: variables.$successColor;
+    }
+
+    &__value {
+      font-size: map.get(variables.$font-size, 'xl');
+      font-weight: map.get(variables.$font-weight, 'bold');
+      line-height: map.get(variables.$leading, 'tight');
+      color: variables.$textColor;
+    }
+
+    &__note {
+      font-size: map.get(variables.$font-size, 'xs');
+      color: variables.$textMutedColor;
+    }
+
+    &--warn &__badge {
+      background: variables.$warningSoftColor;
+      color: variables.$warningColor;
+    }
+
+    &--crit &__badge {
+      background: variables.$dangerSoftColor;
+      color: variables.$dangerTextColor;
+    }
+  }
+}

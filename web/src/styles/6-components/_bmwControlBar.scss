@@ -1,0 +1,79 @@
+@use 'sass:map';
+@use '../1-settings/variables' as variables;
+@use '../2-tools' as t;
+
+@layer components {
+  .bmwControlBar {
+    padding: map.get(variables.$spacing, 4) map.get(variables.$spacing, 5);
+    border: 1px solid variables.$borderColor;
+    border-radius: map.get(variables.$radius, 'lg');
+    background: variables.$surfaceRaisedColor;
+
+    &__form {
+      display: grid;
+      grid-template-columns: minmax(260px, 1fr) minmax(300px, 1.35fr) auto;
+      align-items: start;
+      gap: map.get(variables.$spacing, 4);
+
+      @include t.respond-below(variables.$bp-tablet) {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    &__field {
+      @include t.flex-col(1);
+
+      min-width: 0;
+    }
+
+    &__row {
+      @include t.flex-row(3);
+
+      min-width: 0;
+
+      @include t.respond-below(variables.$bp-tablet) {
+        flex-direction: column;
+        align-items: stretch;
+        gap: map.get(variables.$spacing, 2);
+      }
+    }
+
+    &__label {
+      font-size: map.get(variables.$font-size, 'sm');
+      color: variables.$textMutedColor;
+      white-space: nowrap;
+    }
+
+    &__select,
+    &__input {
+      flex: 1;
+      min-width: 0;
+      width: 100%;
+      padding: map.get(variables.$spacing, 2) map.get(variables.$spacing, 3);
+      border: 1px solid variables.$borderColor;
+      border-radius: map.get(variables.$radius, 'md');
+      background: variables.$surfaceColor;
+      color: variables.$textColor;
+      font: inherit;
+      font-size: map.get(variables.$font-size, 'sm');
+
+      &.is-invalid {
+        border-color: variables.$dangerColor;
+      }
+    }
+
+    &__error {
+      font-size: map.get(variables.$font-size, 'xs');
+      color: variables.$dangerTextColor;
+    }
+
+    &__actions {
+      display: flex;
+      justify-content: flex-end;
+
+      @include t.respond-below(variables.$bp-tablet) {
+        justify-content: stretch;
+      }
+    }
+  }
+}

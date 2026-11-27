@@ -1,0 +1,15 @@
+@use '../2-tools' as t;
+
+@layer generic {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  :focus-visible {
+    @include t.focus-ring;
+  }
+}

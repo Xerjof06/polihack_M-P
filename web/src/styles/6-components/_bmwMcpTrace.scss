@@ -1,0 +1,131 @@
+@use 'sass:map';
+@use '../1-settings/variables' as variables;
+@use '../2-tools' as t;
+
+@layer components {
+  .bmwMcpTrace {
+    @include t.flex-col(2);
+
+    padding: map.get(variables.$spacing, 3);
+    border: 1px solid variables.$borderColor;
+    border-radius: map.get(variables.$radius, 'lg');
+    background: variables.$surfaceSunkenColor;
+
+    &__caption {
+      @include t.flex-row(2);
+
+      flex-wrap: wrap;
+      font-size: map.get(variables.$font-size, 'xs');
+      font-weight: map.get(variables.$font-weight, 'bold');
+      letter-spacing: map.get(variables.$tracking, 'label');
+      color: variables.$accentLightColor;
+    }
+
+    &__dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: variables.$successColor;
+      box-shadow: variables.$shadowGlowOk;
+
+      &.is-tracing {
+        background: variables.$accentGlowColor;
+        box-shadow: variables.$shadowGlowBlue;
+        animation: bmw-pulse 0.9s infinite ease-in-out;
+
+        @include t.reduced-motion {
+          animation: none;
+        }
+      }
+    }
+
+    &__pill {
+      margin-left: auto;
+      padding: 2px map.get(variables.$spacing, 2);
+      border: 1px solid variables.$accentBorderColor;
+      border-radius: map.get(variables.$radius, 'pill');
+      background: variables.$accentSoftBrightColor;
+      color: variables.$accentLightColor;
+      font-size: map.get(variables.$font-size, 'xs');
+      font-weight: map.get(variables.$font-weight, 'bold');
+    }
+
+    &__list {
+      @include t.flex-col(2);
+    }
+
+    &__step {
+      @include t.flex-col(1);
+
+      padding: map.get(variables.$spacing, 2) map.get(variables.$spacing, 3);
+      border: 1px solid variables.$borderTraceColor;
+      border-radius: map.get(variables.$radius, 'sm');
+      background: variables.$surfaceCardColor;
+      animation: bmw-step-reveal map.get(variables.$motion, 'base')
+        map.get(variables.$motion, 'easing') forwards;
+
+      @include t.reduced-motion {
+        animation: none;
+      }
+    }
+
+    &__step-top {
+      @include t.flex-row(2);
+
+      flex-wrap: wrap;
+    }
+
+    &__index {
+      font-size: map.get(variables.$font-size, 'xs');
+      font-weight: map.get(variables.$font-weight, 'bold');
+      color: variables.$textMutedColor;
+    }
+
+    &__tool {
+      padding: 2px map.get(variables.$spacing, 2);
+      border-radius: map.get(variables.$radius, 'sm');
+      background: variables.$accentSoftColor;
+      color: variables.$accentBadgeColor;
+      font-size: map.get(variables.$font-size, 'xs');
+      font-weight: map.get(variables.$font-weight, 'bold');
+    }
+
+    &__args {
+      font-family: map.get(variables.$font-family, 'mono');
+      font-size: map.get(variables.$font-size, 'xs');
+      color: variables.$textMutedColor;
+      word-break: break-all;
+    }
+
+    &__result {
+      font-size: map.get(variables.$font-size, 'sm');
+      color: variables.$textSecondaryColor;
+      line-height: map.get(variables.$leading, 'tight');
+    }
+  }
+
+  @keyframes bmw-pulse {
+    0%,
+    100% {
+      transform: scale(1);
+      opacity: 1;
+    }
+
+    50% {
+      transform: scale(1.35);
+      opacity: 0.65;
+    }
+  }
+
+  @keyframes bmw-step-reveal {
+    0% {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+
+    100% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}

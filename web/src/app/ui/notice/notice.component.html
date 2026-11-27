@@ -1,0 +1,12 @@
+<div class="bmwNotice__body">
+  @if (shownText() !== null) {
+    <ng-container>{{ shownText() }}</ng-container>
+  } @else {
+    <ng-content />
+  }
+</div>
+@if (dismissible()) {
+  <button type="button" class="bmwNotice__close" aria-label="Închide notificarea" (click)="clear()">
+    &times;
+  </button>
+}

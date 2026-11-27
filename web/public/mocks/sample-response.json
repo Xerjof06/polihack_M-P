@@ -1,0 +1,65 @@
+{
+  "isFallback": true,
+  "summary": "Diagnoză MCP pentru BMW X3 G45 (OS 9 - 07/2026.20): Remote 3D View, My Trips și statusul mașinii sunt blocate de 74 de ore deoarece opțiunea 'Data Privacy -> All services' este dezactivată în meniul iDrive (resetată după ultimul update OTA). Conexiunea eSIM Vodafone NL și cota CarData (12/50 apeluri/24h) sunt în parametri normali.",
+  "riskOrEfficiencyLevel": "WARNING",
+  "recommendedActions": [
+    {
+      "title": "Pasul 1: Reactivare Data Privacy în iDrive (OS 9)",
+      "description": "În vehicul, deschide Settings -> Data Privacy și activează 'All services including analysis', bifând explicit Remote 3D View și My Trips.",
+      "priority": "HIGH"
+    },
+    {
+      "title": "Pasul 2: Forțare Resincronizare Telemetrie CarData",
+      "description": "Cu motorul pornit în zonă cu acoperire GSM (Vodafone NL roaming), trage în jos (pull-to-refresh) în aplicația My BMW v6.5 pentru a forța un pachet nou de status.",
+      "priority": "MEDIUM"
+    },
+    {
+      "title": "Pasul 3: Evitarea Epuizării Cotei EU Data Act (50/24h)",
+      "description": "Nu trimite comenzi remote repetate dacă apare starea 'sending to vehicle' (latență normală 40–90s la wakeup SMS); cota curentă este la 12/50 apeluri.",
+      "priority": "LOW"
+    }
+  ],
+  "mapPoints": [
+    {
+      "label": "Ultima locație cunoscută: BMW X3 G45 (Sync blocat acum 74h - Cluj-Napoca)",
+      "lat": 46.7712,
+      "lng": 23.6236,
+      "category": "ALERT"
+    },
+    {
+      "label": "Nod Regional ConnectedDrive RO (Gateway eSIM Vodafone NL - Activ)",
+      "lat": 46.5667,
+      "lng": 23.7833,
+      "category": "STATION"
+    },
+    {
+      "label": "Service Autorizat BMW — Auto Transilvania Cluj",
+      "lat": 46.753,
+      "lng": 23.536,
+      "category": "DESTINATION"
+    }
+  ],
+  "mcpToolsExecuted": [
+    {
+      "toolName": "get_vehicle_cardata",
+      "arguments": "{\"vehicleId\": \"bmw-x3-g45\"}",
+      "resultSummary": "BMW X3 G45 (2025) | OS 9 (07/2026.20) | Sync: acum 74h | iDriveDataPrivacyAllServices: false | Cotă EU Data Act: 12/50 apeluri (24h) | eSIM: Vodafone NL"
+    },
+    {
+      "toolName": "search_release_notes_and_faq",
+      "arguments": "{\"symptom\": \"Remote 3D View si status neactualizat\", \"osVersion\": \"OS 9 (07/2026.20)\", \"country\": \"RO\"}",
+      "resultSummary": "Match [FAQ-CD-2026-01]: Remote 3D View și My Trips blocate din cauza dezactivării Data Privacy -> All services în iDrive."
+    },
+    {
+      "toolName": "generate_dealer_ticket",
+      "arguments": "{\"vehicleId\": \"bmw-x3-g45\", \"diagnosisSummary\": \"IDRIVE_PRIVACY_CONSENT_DISABLED\"}",
+      "resultSummary": "Tichet BMW-CD-2026-0726-X3 generat automat (Rezolvabil Self-Service în iDrive, fără vizită în service)."
+    }
+  ],
+  "generatedTicket": {
+    "ticketId": "BMW-CD-2026-0726-X3",
+    "vinModel": "BMW X3 G45 (2025) — VIN: WBA55GP090N128491",
+    "rootCauseCategory": "IDRIVE_PRIVACY_CONSENT_DISABLED",
+    "technicalPayload": "{\"carDataSyncAgeHours\":74,\"iDrivePrivacyAllServices\":false,\"euDataActQuota\":\"12/50 calls (24h)\",\"osBuild\":\"OS 9 (07/2026.20)\",\"eSimProvider\":\"Vodafone NL\",\"requiresWorkshopVisit\":false}"
+  }
+}

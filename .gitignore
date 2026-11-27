@@ -19,14 +19,15 @@ appsettings.Development.json
 *.key
 *.pfx
 
-# Node / Angular
+# Node / Angular / pnpm
 node_modules/
 dist/
 .angular/
+out-tsc/
+tmp/
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
-.pnpm-debug.log*
 
 # OS & Temp
 .DS_Store

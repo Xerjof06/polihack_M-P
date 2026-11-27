@@ -1,0 +1,5 @@
+# gitleaks configuration of the repository.
+# The default rules stay in force.
+
+[extend]
+useDefault = true

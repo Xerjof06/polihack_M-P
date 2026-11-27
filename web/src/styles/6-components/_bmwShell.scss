@@ -1,0 +1,68 @@
+@use 'sass:map';
+@use '../1-settings/variables' as variables;
+@use '../2-tools' as t;
+
+@layer components {
+  .bmwShell {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+
+    &__header {
+      @include t.flex-between(4);
+
+      min-height: map.get(variables.$layout, 'topbar-height');
+      padding: map.get(variables.$spacing, 2) map.get(variables.$layout, 'gutter');
+      border-bottom: 1px solid variables.$borderColor;
+      background: variables.$surfaceRaisedColor;
+
+      @include t.respond-below(variables.$bp-tablet) {
+        flex-wrap: wrap;
+      }
+    }
+
+    &__brand {
+      @include t.flex-row(3);
+
+      font-size: map.get(variables.$font-size, 'md');
+    }
+
+    &__dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: variables.$accentColor;
+      box-shadow: variables.$shadowGlowBlue;
+    }
+
+    &__divider {
+      color: variables.$borderColor;
+    }
+
+    &__sub {
+      color: variables.$textMutedColor;
+      font-size: map.get(variables.$font-size, 'sm');
+    }
+
+    &__controls {
+      @include t.flex-row(3);
+
+      flex-wrap: wrap;
+    }
+
+    &__correlation {
+      font-family: map.get(variables.$font-family, 'mono');
+      font-size: map.get(variables.$font-size, 'xs');
+      color: variables.$textMutedColor;
+    }
+
+    &__main {
+      flex: 1;
+      width: 100%;
+
+      &:focus {
+        outline: none;
+      }
+    }
+  }
+}

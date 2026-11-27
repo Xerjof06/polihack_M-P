@@ -1,0 +1,11 @@
+@use 'sass:map';
+@use '../1-settings/variables' as variables;
+
+@mixin uppercase-label {
+  font-family: map.get(variables.$font-family, 'mono');
+  font-size: map.get(variables.$font-size, 'xs');
+  font-weight: map.get(variables.$font-weight, 'bold');
+  line-height: map.get(variables.$leading, 'body');
+  letter-spacing: map.get(variables.$tracking, 'label');
+  text-transform: uppercase;
+}

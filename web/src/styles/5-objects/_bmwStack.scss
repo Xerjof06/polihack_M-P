@@ -1,0 +1,10 @@
+@use 'sass:map';
+@use '../1-settings/variables' as variables;
+
+@layer objects {
+  .bmwStack {
+    & > * + * {
+      margin-top: map.get(variables.$spacing, 5);
+    }
+  }
+}

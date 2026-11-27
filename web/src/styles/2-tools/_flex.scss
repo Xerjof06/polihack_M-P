@@ -1,0 +1,60 @@
+@use 'sass:map';
+@use '../1-settings/variables' as variables;
+
+@mixin flex-row($gap: null, $inline: false) {
+  @if $inline {
+    display: inline-flex;
+  } @else {
+    display: flex;
+  }
+
+  align-items: center;
+
+  @if $gap {
+    gap: map.get(variables.$spacing, $gap);
+  }
+}
+
+@mixin flex-col($gap: null, $inline: false) {
+  @if $inline {
+    display: inline-flex;
+  } @else {
+    display: flex;
+  }
+
+  flex-direction: column;
+
+  @if $gap {
+    gap: map.get(variables.$spacing, $gap);
+  }
+}
+
+@mixin flex-between($gap: null, $inline: false) {
+  @if $inline {
+    display: inline-flex;
+  } @else {
+    display: flex;
+  }
+
+  align-items: center;
+  justify-content: space-between;
+
+  @if $gap {
+    gap: map.get(variables.$spacing, $gap);
+  }
+}
+
+@mixin flex-center($gap: null, $inline: false) {
+  @if $inline {
+    display: inline-flex;
+  } @else {
+    display: flex;
+  }
+
+  align-items: center;
+  justify-content: center;
+
+  @if $gap {
+    gap: map.get(variables.$spacing, $gap);
+  }
+}

@@ -15,7 +15,7 @@ const colors = {
   bold: '\x1b[1m'
 };
 
-console.log(`${colors.cyan}${colors.bold}⚡ [Hackathon Fast Contract Tests] Verificare DTO-uri & Mock Datasets...${colors.reset}\n`);
+console.log(`${colors.cyan}${colors.bold}⚡ [Hackathon Fast Contract Tests] Verificare DTO-uri MCP & Datasets...${colors.reset}\n`);
 
 let failed = false;
 
@@ -29,7 +29,7 @@ function assert(condition, message) {
 }
 
 // 1. Verify Sample Response Mock against AiAnalysisResponse contract
-const mockPath = path.join(rootDir, 'client/src/assets/mocks/sample-response.json');
+const mockPath = path.join(rootDir, 'web/public/mocks/sample-response.json');
 try {
   const content = fs.readFileSync(mockPath, 'utf8');
   const mock = JSON.parse(content);
@@ -52,37 +52,45 @@ try {
     assert(typeof pt.lng === 'number' && pt.lng >= -180 && pt.lng <= 180, `MapPoint '${pt.label}': longitudine valida (${pt.lng})`);
     assert(['START', 'STATION', 'ALERT', 'DESTINATION'].includes(pt.category), `MapPoint '${pt.label}': categorie valida (${pt.category})`);
   }
+
+  assert(Array.isArray(mock.mcpToolsExecuted) && mock.mcpToolsExecuted.length >= 3, 'sample-response.json: mcpToolsExecuted contine minim 3 apeluri MCP');
+  for (const tool of mock.mcpToolsExecuted) {
+    assert(typeof tool.toolName === 'string' && tool.toolName.length > 0, `MCP Tool '${tool.toolName}': nume valid`);
+    assert(typeof tool.resultSummary === 'string' && tool.resultSummary.length > 0, `MCP Tool '${tool.toolName}': resultSummary valid`);
+  }
+
+  assert(mock.generatedTicket && typeof mock.generatedTicket.ticketId === 'string', 'sample-response.json: generatedTicket este prezent si valid');
 } catch (err) {
   assert(false, `Eroare la citirea sample-response.json: ${err.message}`);
 }
 
-// 2. Verify Fleet Specs Dataset
-const fleetPath = path.join(rootDir, 'shared/datasets/bmw-fleet-specs.json');
+// 2. Verify CarData Telemetry Dataset
+const carDataPath = path.join(rootDir, 'shared/datasets/cardata-telemetry.json');
 try {
-  const fleet = JSON.parse(fs.readFileSync(fleetPath, 'utf8'));
-  assert(Array.isArray(fleet) && fleet.length >= 3, 'bmw-fleet-specs.json: minim 3 modele BMW definite');
-  for (const car of fleet) {
-    assert(car.id && car.model && car.usableBatteryKwh > 0 && car.rangeKm > 0, `Vehicul '${car.model || car.id}': specificatii complete`);
+  const vehicles = JSON.parse(fs.readFileSync(carDataPath, 'utf8'));
+  assert(Array.isArray(vehicles) && vehicles.length >= 3, 'cardata-telemetry.json: 3 profiluri BMW CarData definite');
+  for (const v of vehicles) {
+    assert(v.id && v.model && v.osVersion && v.country && typeof v.lastSyncHoursAgo === 'number', `Vehicul CarData '${v.model || v.id}': telemetrie completa`);
   }
 } catch (err) {
-  assert(false, `Eroare la citirea bmw-fleet-specs.json: ${err.message}`);
+  assert(false, `Eroare la citirea cardata-telemetry.json: ${err.message}`);
 }
 
-// 3. Verify Charging Stations Dataset
-const stationsPath = path.join(rootDir, 'shared/datasets/ro-charging-stations.json');
+// 3. Verify BMW Knowledge Base Dataset
+const kbPath = path.join(rootDir, 'shared/datasets/bmw-knowledge-base.json');
 try {
-  const stations = JSON.parse(fs.readFileSync(stationsPath, 'utf8'));
-  assert(Array.isArray(stations) && stations.length >= 5, 'ro-charging-stations.json: minim 5 statii de incarcare');
-  for (const st of stations) {
-    assert(st.id && st.name && st.city && st.powerKw > 0 && Array.isArray(st.amenities), `Statie '${st.name}': date complete`);
+  const articles = JSON.parse(fs.readFileSync(kbPath, 'utf8'));
+  assert(Array.isArray(articles) && articles.length >= 4, 'bmw-knowledge-base.json: minim 4 cazuri documentate in baza RAG');
+  for (const art of articles) {
+    assert(art.id && art.title && art.rootCause && Array.isArray(art.resolutionSteps), `Articol KB '${art.id}': structura completa`);
   }
 } catch (err) {
-  assert(false, `Eroare la citirea ro-charging-stations.json: ${err.message}`);
+  assert(false, `Eroare la citirea bmw-knowledge-base.json: ${err.message}`);
 }
 
 console.log(`\n--------------------------------------------------`);
 if (!failed) {
-  console.log(`${colors.green}${colors.bold}✔ SUCCES: Toate contractele si mock-urile sunt sincronizate 100%!${colors.reset}`);
+  console.log(`${colors.green}${colors.bold}✔ SUCCES: Toate contractele MCP si dataset-urile sunt sincronizate 100%!${colors.reset}`);
   process.exit(0);
 } else {
   console.log(`${colors.red}${colors.bold}✖ EROARE: Au fost detectate neconcordante in contractele DTO!${colors.reset}`);

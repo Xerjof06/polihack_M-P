@@ -1,0 +1,187 @@
+@layer settings, tools, generic, elements, objects, components, utilities;
+
+@layer settings {
+  :root {
+    --color-surface: #0b0f19;
+    --color-surface-raised: #131b2e;
+    --color-surface-card: #1a243b;
+    --color-surface-sunken: rgba(11, 15, 25, 0.65);
+    --color-surface-subtle: rgba(255, 255, 255, 0.03);
+    --color-surface-ticket-start: rgba(26, 36, 59, 0.95);
+    --color-surface-ticket-end: rgba(19, 27, 46, 0.95);
+    --color-border: #263354;
+    --color-border-strong: #3b4f7d;
+    --color-border-trace: rgba(59, 130, 246, 0.25);
+    --color-text: #f8fafc;
+    --color-text-secondary: #e2e8f0;
+    --color-text-body: #cbd5e1;
+    --color-text-muted: #94a3b8;
+    --color-text-inverse: #0b0f19;
+    --color-accent: #1c69d4;
+    --color-accent-glow: #3b82f6;
+    --color-accent-hover: #2563eb;
+    --color-accent-text: #ffffff;
+    --color-accent-light: #93c5fd;
+    --color-accent-badge: #60a5fa;
+    --color-accent-soft: rgba(28, 105, 212, 0.2);
+    --color-accent-soft-bright: rgba(59, 130, 246, 0.18);
+    --color-accent-border: rgba(59, 130, 246, 0.45);
+    --color-success: #10b981;
+    --color-success-text: #6ee7b7;
+    --color-success-soft: rgba(16, 185, 129, 0.15);
+    --color-success-toast: rgba(16, 185, 129, 0.95);
+    --color-warning: #f59e0b;
+    --color-warning-text: #fcd34d;
+    --color-warning-soft: rgba(245, 158, 11, 0.16);
+    --color-warning-border: rgba(245, 158, 11, 0.5);
+    --color-danger: #ef4444;
+    --color-danger-text: #fca5a5;
+    --color-danger-soft: rgba(239, 68, 68, 0.18);
+    --color-focus: #3b82f6;
+    --shadow-toast: 0 10px 28px rgba(0, 0, 0, 0.45);
+    --shadow-glow-blue: 0 0 10px #3b82f6;
+    --shadow-glow-ok: 0 0 8px #10b981;
+    --font-text:
+      'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+    --font-display:
+      'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --text-xs: 0.72rem;
+    --text-sm: 0.84rem;
+    --text-md: 0.92rem;
+    --text-lg: 1.1rem;
+    --text-xl: 1.4rem;
+    --text-2xl: 1.65rem;
+    --leading-tight: 1.25;
+    --leading-body: 1.5;
+    --weight-regular: 400;
+    --weight-medium: 500;
+    --weight-bold: 700;
+    --tracking-label: 0.06em;
+    --tracking-tight: -0.015em;
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-5: 20px;
+    --space-6: 24px;
+    --space-7: 32px;
+    --space-8: 40px;
+    --radius-sm: 6px;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --radius-pill: 999px;
+    --motion-fast: 160ms;
+    --motion-base: 280ms;
+    --motion-easing: cubic-bezier(0.16, 1, 0.3, 1);
+    --content-max: 1440px;
+    --gutter: 24px;
+    --control-height: 40px;
+    --topbar-height: 60px;
+  }
+}
+
+$surfaceColor: var(--color-surface);
+$surfaceRaisedColor: var(--color-surface-raised);
+$surfaceCardColor: var(--color-surface-card);
+$surfaceSunkenColor: var(--color-surface-sunken);
+$surfaceSubtleColor: var(--color-surface-subtle);
+$surfaceTicketStart: var(--color-surface-ticket-start);
+$surfaceTicketEnd: var(--color-surface-ticket-end);
+$borderColor: var(--color-border);
+$borderStrongColor: var(--color-border-strong);
+$borderTraceColor: var(--color-border-trace);
+$textColor: var(--color-text);
+$textSecondaryColor: var(--color-text-secondary);
+$textBodyColor: var(--color-text-body);
+$textMutedColor: var(--color-text-muted);
+$textInverseColor: var(--color-text-inverse);
+$accentColor: var(--color-accent);
+$accentGlowColor: var(--color-accent-glow);
+$accentHoverColor: var(--color-accent-hover);
+$accentTextColor: var(--color-accent-text);
+$accentLightColor: var(--color-accent-light);
+$accentBadgeColor: var(--color-accent-badge);
+$accentSoftColor: var(--color-accent-soft);
+$accentSoftBrightColor: var(--color-accent-soft-bright);
+$accentBorderColor: var(--color-accent-border);
+$successColor: var(--color-success);
+$successTextColor: var(--color-success-text);
+$successSoftColor: var(--color-success-soft);
+$successToastColor: var(--color-success-toast);
+$warningColor: var(--color-warning);
+$warningTextColor: var(--color-warning-text);
+$warningSoftColor: var(--color-warning-soft);
+$warningBorderColor: var(--color-warning-border);
+$dangerColor: var(--color-danger);
+$dangerTextColor: var(--color-danger-text);
+$dangerSoftColor: var(--color-danger-soft);
+$focusColor: var(--color-focus);
+$shadowToast: var(--shadow-toast);
+$shadowGlowBlue: var(--shadow-glow-blue);
+$shadowGlowOk: var(--shadow-glow-ok);
+
+$font-family: (
+  'text': var(--font-text),
+  'display': var(--font-display),
+  'mono': var(--font-mono),
+);
+
+$font-size: (
+  'xs': var(--text-xs),
+  'sm': var(--text-sm),
+  'md': var(--text-md),
+  'lg': var(--text-lg),
+  'xl': var(--text-xl),
+  '2xl': var(--text-2xl),
+);
+
+$font-weight: (
+  'regular': var(--weight-regular),
+  'medium': var(--weight-medium),
+  'bold': var(--weight-bold),
+);
+
+$leading: (
+  'tight': var(--leading-tight),
+  'body': var(--leading-body),
+);
+
+$tracking: (
+  'label': var(--tracking-label),
+  'tight': var(--tracking-tight),
+);
+
+$spacing: (
+  1: var(--space-1),
+  2: var(--space-2),
+  3: var(--space-3),
+  4: var(--space-4),
+  5: var(--space-5),
+  6: var(--space-6),
+  7: var(--space-7),
+  8: var(--space-8),
+);
+
+$radius: (
+  'sm': var(--radius-sm),
+  'md': var(--radius-md),
+  'lg': var(--radius-lg),
+  'pill': var(--radius-pill),
+);
+
+$motion: (
+  'fast': var(--motion-fast),
+  'base': var(--motion-base),
+  'easing': var(--motion-easing),
+);
+
+$layout: (
+  'content-max': var(--content-max),
+  'gutter': var(--gutter),
+  'control-height': var(--control-height),
+  'topbar-height': var(--topbar-height),
+);
+
+$bp-mobile: 480px;
+$bp-tablet: 960px;

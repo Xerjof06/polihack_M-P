@@ -1,0 +1,97 @@
+@use 'sass:map';
+@use '../1-settings/variables' as variables;
+@use '../2-tools' as t;
+
+@layer components {
+  .bmwButton {
+    display: inline-block;
+
+    &--block {
+      display: block;
+    }
+
+    &__control {
+      @include t.flex-center(2, $inline: true);
+
+      min-height: map.get(variables.$layout, 'control-height');
+      padding: map.get(variables.$spacing, 2) map.get(variables.$spacing, 5);
+      border: 1px solid variables.$borderColor;
+      border-radius: map.get(variables.$radius, 'md');
+      background: variables.$surfaceCardColor;
+      color: variables.$textColor;
+      font: inherit;
+      font-size: map.get(variables.$font-size, 'md');
+      font-weight: map.get(variables.$font-weight, 'bold');
+      white-space: nowrap;
+      touch-action: manipulation;
+      transition:
+        opacity map.get(variables.$motion, 'fast') map.get(variables.$motion, 'easing'),
+        background-color map.get(variables.$motion, 'fast') map.get(variables.$motion, 'easing'),
+        transform map.get(variables.$motion, 'fast') map.get(variables.$motion, 'easing');
+
+      &:hover:not([disabled]) {
+        opacity: 0.92;
+      }
+
+      &:not([disabled]):active {
+        transform: scale(0.98);
+      }
+
+      &[disabled] {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+
+      @include t.reduced-motion {
+        transition: none;
+
+        &:not([disabled]):active {
+          transform: none;
+        }
+      }
+    }
+
+    &__control-spinner {
+      width: 14px;
+      height: 14px;
+      border: 2px solid currentcolor;
+      border-right-color: transparent;
+      border-radius: 50%;
+      animation: bmw-spin 0.8s linear infinite;
+    }
+
+    &--primary &__control {
+      border-color: transparent;
+      background: variables.$accentColor;
+      color: variables.$accentTextColor;
+    }
+
+    &--success &__control {
+      border-color: transparent;
+      background: variables.$successColor;
+      color: variables.$textInverseColor;
+    }
+
+    &--secondary &__control {
+      border-color: variables.$borderColor;
+      background: variables.$surfaceCardColor;
+      color: variables.$textColor;
+    }
+
+    &--sm &__control {
+      min-height: map.get(variables.$spacing, 7);
+      padding: map.get(variables.$spacing, 1) map.get(variables.$spacing, 3);
+      font-size: map.get(variables.$font-size, 'sm');
+    }
+
+    &--block &__control {
+      width: 100%;
+    }
+  }
+
+  @keyframes bmw-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+}

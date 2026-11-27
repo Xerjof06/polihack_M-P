@@ -1,0 +1,19 @@
+@use 'sass:map';
+@use '../1-settings/variables' as variables;
+@use '../2-tools' as t;
+
+@layer components {
+  .bmwDashboard {
+    @include t.flex-col(5);
+
+    &__kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: map.get(variables.$spacing, 4);
+    }
+
+    &__skeletons {
+      @include t.flex-col(3);
+    }
+  }
+}

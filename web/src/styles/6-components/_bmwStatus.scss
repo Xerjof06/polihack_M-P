@@ -1,0 +1,48 @@
+@use 'sass:map';
+@use '../1-settings/variables' as variables;
+@use '../2-tools' as t;
+
+@layer components {
+  .bmwStatus {
+    @include t.flex-row(2, $inline: true);
+    @include t.uppercase-label;
+
+    padding: map.get(variables.$spacing, 1) map.get(variables.$spacing, 2);
+    border: 1px solid variables.$borderColor;
+    border-radius: map.get(variables.$radius, 'sm');
+    background: variables.$surfaceColor;
+    line-height: map.get(variables.$leading, 'tight');
+
+    &__dot {
+      flex: none;
+      width: 8px;
+      height: 8px;
+      border-radius: map.get(variables.$radius, 'pill');
+      background: variables.$textMutedColor;
+    }
+
+    &--success {
+      color: variables.$successTextColor;
+    }
+
+    &--success &__dot {
+      background: variables.$successColor;
+    }
+
+    &--warning {
+      color: variables.$warningTextColor;
+    }
+
+    &--warning &__dot {
+      background: variables.$warningColor;
+    }
+
+    &--danger {
+      color: variables.$dangerTextColor;
+    }
+
+    &--danger &__dot {
+      background: variables.$dangerColor;
+    }
+  }
+}

@@ -1,0 +1,89 @@
+@use 'sass:map';
+@use '../1-settings/variables' as variables;
+@use '../2-tools' as t;
+
+@layer components {
+  .bmwDiagnosis {
+    @include t.flex-col(4);
+
+    position: relative;
+    padding: map.get(variables.$spacing, 5);
+    border: 1px solid variables.$borderColor;
+    border-radius: map.get(variables.$radius, 'lg');
+    background: variables.$surfaceRaisedColor;
+
+    &__header {
+      @include t.flex-between(4);
+
+      align-items: flex-start;
+      padding-bottom: map.get(variables.$spacing, 3);
+      border-bottom: 1px solid variables.$borderColor;
+    }
+
+    &__header-meta {
+      @include t.flex-col(1);
+    }
+
+    &__tag {
+      font-size: map.get(variables.$font-size, 'xs');
+      font-weight: map.get(variables.$font-weight, 'bold');
+      letter-spacing: map.get(variables.$tracking, 'label');
+      color: variables.$accentGlowColor;
+    }
+
+    &__title {
+      font-size: map.get(variables.$font-size, 'lg');
+      color: variables.$textColor;
+    }
+
+    &__grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: map.get(variables.$spacing, 5);
+      align-items: start;
+
+      @include t.respond-below(variables.$bp-tablet) {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    &__col {
+      @include t.flex-col(4);
+
+      min-width: 0;
+    }
+
+    &__summary {
+      padding: map.get(variables.$spacing, 3);
+      border-left: 3px solid variables.$accentColor;
+      border-radius: map.get(variables.$radius, 'md');
+      background: variables.$surfaceSubtleColor;
+      color: variables.$textBodyColor;
+      font-size: map.get(variables.$font-size, 'md');
+      line-height: map.get(variables.$leading, 'body');
+    }
+
+    &__actions {
+      @include t.flex-col(3);
+    }
+
+    &__action-card {
+      padding: map.get(variables.$spacing, 3);
+      border: 1px solid variables.$borderColor;
+      border-radius: map.get(variables.$radius, 'md');
+      background: variables.$surfaceCardColor;
+    }
+
+    &__action-top {
+      @include t.flex-between(2);
+
+      font-size: map.get(variables.$font-size, 'md');
+    }
+
+    &__action-desc {
+      margin-top: map.get(variables.$spacing, 2);
+      font-size: map.get(variables.$font-size, 'sm');
+      color: variables.$textMutedColor;
+    }
+  }
+}

@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Bmw.Api/Bmw.Api.csproj" />
+    <Project Path="src/Bmw.Application/Bmw.Application.csproj" />
+    <Project Path="src/Bmw.Domain/Bmw.Domain.csproj" />
+    <Project Path="src/Bmw.Infrastructure/Bmw.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Bmw.Api.Tests/Bmw.Api.Tests.csproj" />
+    <Project Path="tests/Bmw.Application.Tests/Bmw.Application.Tests.csproj" />
+    <Project Path="tests/Bmw.Domain.Tests/Bmw.Domain.Tests.csproj" />
+  </Folder>
+</Solution>

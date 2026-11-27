@@ -1,0 +1,11 @@
+@mixin respond-above($breakpoint) {
+  @media (width > #{$breakpoint}) {
+    @content;
+  }
+}
+
+@mixin respond-below($breakpoint) {
+  @media (width <= #{$breakpoint}) {
+    @content;
+  }
+}

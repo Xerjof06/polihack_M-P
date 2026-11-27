@@ -1,10 +1,10 @@
-version: '3.8'
+name: polihack-bmw-2026
 
 services:
   api:
     build:
-      context: ./server/src/Api
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: api/src/Bmw.Api/Dockerfile
     ports:
       - "5000:8080"
     environment:

@@ -13,7 +13,7 @@ const colors = {
   red: '\x1b[31m',
   yellow: '\x1b[33m',
   cyan: '\x1b[36m',
-  bold: '\x1b[1m'
+  bold: '\x1b[1m',
 };
 
 console.log(`${colors.cyan}${colors.bold}🔍 [PoliHack Guardian] Verificare Structura Proiect & Securitate...${colors.reset}\n`);
@@ -35,13 +35,21 @@ function check(title, condition, isWarning = false, errorMsg = '') {
 
 // 1. Required Folders
 const requiredDirs = [
-  'client/src/app',
-  'client/src/environments',
-  'client/src/assets/mocks',
-  'server/src/Api',
-  'server/tests/Api.Tests',
+  'web/src/app/core',
+  'web/src/app/shared',
+  'web/src/app/ui',
+  'web/src/app/features',
+  'web/src/styles',
+  'web/public/mocks',
+  'api/src/Bmw.Domain',
+  'api/src/Bmw.Application',
+  'api/src/Bmw.Infrastructure',
+  'api/src/Bmw.Api',
+  'api/tests/Bmw.Domain.Tests',
+  'api/tests/Bmw.Application.Tests',
+  'api/tests/Bmw.Api.Tests',
   'shared/contracts',
-  'shared/datasets'
+  'shared/datasets',
 ];
 
 console.log(`${colors.bold}1. Foldere Obligatorii:${colors.reset}`);
@@ -52,20 +60,28 @@ for (const relDir of requiredDirs) {
 
 // 2. Required Files
 const requiredFiles = [
+  'CLAUDE.md',
   'README.md',
+  'global.json',
+  '.gitleaks.toml',
   'docker-compose.yml',
   '.editorconfig',
   '.gitattributes',
   '.gitignore',
-  'server/src/Api/Dockerfile',
-  'server/src/Api/Program.cs',
-  'server/src/Api/Models/AiContracts.cs',
-  'server/src/Api/appsettings.Development.template.json',
-  'client/src/app/core/models/api.models.ts',
-  'client/src/assets/mocks/sample-response.json',
+  'api/Bmw.slnx',
+  'api/Directory.Build.props',
+  'api/.editorconfig',
+  'api/docs/coding-guidelines.md',
+  'api/src/Bmw.Api/Dockerfile',
+  'api/src/Bmw.Api/Program.cs',
+  'api/src/Bmw.Api/appsettings.Development.template.json',
+  'api/src/Bmw.Application/Diagnostics/AiAnalysisResponseDto.cs',
+  'web/docs/coding-guidelines.md',
+  'web/src/app/core/models/core.models.ts',
+  'web/public/mocks/sample-response.json',
   'shared/contracts/CONTRACT-GUIDE.md',
-  'shared/datasets/bmw-fleet-specs.json',
-  'shared/datasets/ro-charging-stations.json'
+  'shared/datasets/cardata-telemetry.json',
+  'shared/datasets/bmw-knowledge-base.json',
 ];
 
 console.log(`\n${colors.bold}2. Fisiere Cheie de Baza:${colors.reset}`);
@@ -77,15 +93,13 @@ for (const relFile of requiredFiles) {
 // 3. Security & Anti-Leak Checks
 console.log(`\n${colors.bold}3. Gardian de Securitate (Fara Tokeni sau Secrete pe Git):${colors.reset}`);
 
-// Check for forbidden secret files
 const forbiddenPatterns = ['.env', 'id_rsa', 'server.key', 'cert.pem'];
 for (const forbidden of forbiddenPatterns) {
   const forbiddenPath = path.join(rootDir, forbidden);
   check(`Fisier secret '${forbidden}' absent din repo`, !fs.existsSync(forbiddenPath));
 }
 
-// Check appsettings.Development.json if it exists
-const appsettingsDev = path.join(rootDir, 'server/src/Api/appsettings.Development.json');
+const appsettingsDev = path.join(rootDir, 'api/src/Bmw.Api/appsettings.Development.json');
 if (fs.existsSync(appsettingsDev)) {
   try {
     const raw = fs.readFileSync(appsettingsDev, 'utf8');
@@ -110,16 +124,19 @@ const allowedRootPatterns = [
   '.editorconfig',
   '.gitattributes',
   '.gitignore',
+  '.gitleaks.toml',
   '.prettierrc.json',
   '.prettierignore',
   '.env.example',
+  'CLAUDE.md',
+  'global.json',
   'docker-compose.yml',
   'README.md',
-  'client',
-  'server',
+  'web',
+  'api',
   'shared',
   'scripts',
-  'docs'
+  'docs',
 ];
 
 const unexpectedEntries = rootEntries.filter(entry => !allowedRootPatterns.includes(entry));
@@ -132,7 +149,7 @@ if (unexpectedEntries.length > 0) {
 // Summary
 console.log(`\n--------------------------------------------------`);
 if (errorsCount === 0) {
-  console.log(`${colors.green}${colors.bold}✔ SUCCES: Structura proiectului respecta 100% conventiile hackathonului!${colors.reset}`);
+  console.log(`${colors.green}${colors.bold}✔ SUCCES: Structura proiectului respecta 100% conventiile proiectului!${colors.reset}`);
   if (warningsCount > 0) {
     console.log(`${colors.yellow}  Avertismente minore: ${warningsCount}${colors.reset}`);
   }

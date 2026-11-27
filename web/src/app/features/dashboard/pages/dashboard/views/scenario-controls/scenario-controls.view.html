@@ -1,0 +1,48 @@
+<form class="bmwControlBar__form" [formGroup]="form" bmwFocusFirstInvalid (ngSubmit)="onSubmit()">
+  <div class="bmwControlBar__field">
+    <div class="bmwControlBar__row">
+      <label class="bmwControlBar__label" for="scenarioSelect">Scenariu Research:</label>
+      <select
+        id="scenarioSelect"
+        class="bmwControlBar__select"
+        formControlName="scenarioLabel"
+        (change)="onScenarioSelected()"
+      >
+        @for (scenario of scenarios(); track scenario.id) {
+          <option [value]="scenario.label">{{ scenario.label }}</option>
+        }
+      </select>
+    </div>
+  </div>
+
+  <div class="bmwControlBar__field">
+    <div class="bmwControlBar__row">
+      <label class="bmwControlBar__label" for="symptomInput">Simptom Raportat:</label>
+      <input
+        id="symptomInput"
+        class="bmwControlBar__input"
+        [class.is-invalid]="symptomError !== null"
+        type="text"
+        formControlName="symptomInput"
+        placeholder="Descrie simptomul ConnectedDrive / iDrive..."
+        [attr.aria-invalid]="symptomError !== null ? 'true' : null"
+        [attr.aria-describedby]="symptomError !== null ? 'symptomInputError' : null"
+      />
+    </div>
+    @if (symptomError; as errorMessage) {
+      <span id="symptomInputError" class="bmwControlBar__error" role="alert">
+        {{ errorMessage }}
+      </span>
+    }
+  </div>
+
+  <div class="bmwControlBar__actions">
+    <bmw-button
+      type="submit"
+      variant="primary"
+      [loading]="loading()"
+      loadingLabel="Se execută uneltele MCP..."
+      label="Rulează Diagnoza MCP"
+    />
+  </div>
+</form>

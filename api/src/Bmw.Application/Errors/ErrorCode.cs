@@ -1,0 +1,30 @@
+namespace Bmw.Application.Errors;
+
+/// <summary>
+/// A machine code of a refusal, and the closed set of shipped codes.
+/// </summary>
+public sealed class ErrorCode
+{
+    public static readonly ErrorCode InvalidRequest = new("invalid-request");
+
+    public static readonly ErrorCode UnreadableBody = new("unreadable-body");
+
+    public static readonly ErrorCode Required = new("required");
+
+    public static readonly ErrorCode TooLong = new("too-long");
+
+    public static readonly ErrorCode TooShort = new("too-short");
+
+    public static readonly ErrorCode InvalidValue = new("invalid-value");
+
+    public static readonly ErrorCode VehicleNotFound = new("vehicle-not-found");
+
+    private ErrorCode(string value)
+    {
+        Value = value;
+    }
+
+    public string Value { get; }
+
+    public override string ToString() => Value;
+}

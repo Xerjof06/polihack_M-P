@@ -1,0 +1,50 @@
+<h1 class="bmwSrOnly">BMW Connected Services Doctor și Feature Navigator</h1>
+
+<section class="bmwDashboard__kpis" aria-label="Indicatori telemetrie vehicul">
+  <bmw-stat
+    label="Vehicul & Versiune OS"
+    [value]="state.activeScenario().vehicleOsKpi"
+    [subtext]="state.activeScenario().vehicleOsSubtext"
+    badge="CONNECTED"
+    status="ok"
+  />
+
+  <bmw-stat
+    label="Status Telemetrie CarData"
+    [value]="state.activeScenario().syncKpi"
+    [subtext]="state.activeScenario().syncSubtext"
+    [badge]="state.activeScenario().syncBadge"
+    [status]="state.activeScenario().syncStatus"
+  />
+
+  <bmw-stat
+    label="Stare Backend & Setări iDrive"
+    [value]="state.activeScenario().privacyKpi"
+    [subtext]="state.activeScenario().privacySubtext"
+    [badge]="state.activeScenario().privacyBadge"
+    [status]="state.activeScenario().privacyStatus"
+  />
+</section>
+
+<bmw-scenario-controls
+  [scenarios]="predefinedScenarios"
+  [selectedScenarioLabel]="state.selectedScenarioLabel()"
+  [symptomInput]="state.symptomInput()"
+  [loading]="state.loading()"
+  (scenarioSelect)="onScenarioChange($event)"
+  (analyzeSubmit)="onAnalyzeSubmit($event)"
+/>
+
+@if (state.notice(); as notice) {
+  <bmw-notice [kind]="notice.kind" [dismissible]="true">{{ notice.text }}</bmw-notice>
+}
+
+@if (state.loading()) {
+  <div class="bmwDashboard__skeletons" aria-label="Se încarcă diagnoza">
+    <bmw-skeleton kind="block" />
+    <bmw-skeleton width="70%" />
+    <bmw-skeleton width="55%" />
+  </div>
+} @else if (state.analysis(); as analysis) {
+  <bmw-diagnosis-panel [data]="analysis" />
+}

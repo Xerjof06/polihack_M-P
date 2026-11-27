@@ -1,0 +1,57 @@
+@use 'sass:map';
+@use '../1-settings/variables' as variables;
+@use '../2-tools' as t;
+
+@layer components {
+  .bmwNotice {
+    display: flex;
+    align-items: flex-start;
+    gap: map.get(variables.$spacing, 3);
+    padding: map.get(variables.$spacing, 3) map.get(variables.$spacing, 4);
+    border: 1px solid variables.$borderColor;
+    border-radius: map.get(variables.$radius, 'md');
+    font-size: map.get(variables.$font-size, 'sm');
+
+    &--info {
+      background: variables.$accentSoftColor;
+      border-color: variables.$accentBorderColor;
+      color: variables.$accentLightColor;
+    }
+
+    &--success {
+      background: variables.$successSoftColor;
+      border-color: variables.$successColor;
+      color: variables.$successTextColor;
+    }
+
+    &--warning {
+      background: variables.$warningSoftColor;
+      border-color: variables.$warningBorderColor;
+      color: variables.$warningTextColor;
+    }
+
+    &--danger {
+      background: variables.$dangerSoftColor;
+      border-color: variables.$dangerColor;
+      color: variables.$dangerTextColor;
+    }
+
+    &__body {
+      flex: 1;
+    }
+
+    &__close {
+      all: unset;
+      padding: 0 map.get(variables.$spacing, 1);
+      font-size: map.get(variables.$font-size, 'md');
+      line-height: 1;
+      cursor: pointer;
+
+      &:focus-visible {
+        @include t.focus-ring;
+
+        border-radius: map.get(variables.$radius, 'sm');
+      }
+    }
+  }
+}

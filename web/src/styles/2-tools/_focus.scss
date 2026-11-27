@@ -1,0 +1,6 @@
+@use '../1-settings/variables' as variables;
+
+@mixin focus-ring($offset: 2px) {
+  outline: 2px solid variables.$focusColor;
+  outline-offset: $offset;
+}
