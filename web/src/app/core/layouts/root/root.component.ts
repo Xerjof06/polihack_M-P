@@ -1,24 +1,11 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
-import { BmwDataModeService } from '@Core/services/data-mode.service';
-import {
-  BmwAnnouncerComponent,
-  BmwButtonComponent,
-  BmwSkiplinkComponent,
-  BmwStatusComponent,
-  BmwTopProgressComponent,
-} from '@Ui/index';
+import { BmwLoadingService } from '@Core/services/loading.service';
+import { BmwAnnouncerComponent, BmwSkiplinkComponent, BmwTopProgressComponent } from '@Ui/index';
 
 @Component({
   selector: 'bmw-root',
-  imports: [
-    RouterOutlet,
-    BmwAnnouncerComponent,
-    BmwButtonComponent,
-    BmwSkiplinkComponent,
-    BmwStatusComponent,
-    BmwTopProgressComponent,
-  ],
+  imports: [RouterOutlet, BmwAnnouncerComponent, BmwSkiplinkComponent, BmwTopProgressComponent],
   templateUrl: './root.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
@@ -26,14 +13,7 @@ import {
   },
 })
 export class BmwRootComponent {
-  private readonly _dataMode = inject(BmwDataModeService);
+  private readonly _loading = inject(BmwLoadingService);
 
-  protected readonly useMockMode = this._dataMode.useMockMode;
-  protected readonly modeLabel = this._dataMode.modeLabel;
-  protected readonly isLoading = this._dataMode.isGlobalLoading;
-  protected readonly correlationId = this._dataMode.lastCorrelationId;
-
-  protected toggleMode(): void {
-    this._dataMode.toggleMode();
-  }
+  protected readonly isLoading = this._loading.isGlobalLoading;
 }

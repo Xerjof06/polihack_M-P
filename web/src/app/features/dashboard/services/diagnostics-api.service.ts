@@ -14,8 +14,4 @@ export class BmwDiagnosticsApiService extends BmwBaseApiService {
       request,
     );
   }
-
-  public loadSampleMock(): Observable<CoreModels.AiAnalysisResponse> {
-    return this.http.get<CoreModels.AiAnalysisResponse>(CoreConstants.SAMPLE_MOCK_URL);
-  }
 }

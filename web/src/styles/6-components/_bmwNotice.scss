@@ -8,32 +8,34 @@
     align-items: flex-start;
     gap: map.get(variables.$spacing, 3);
     padding: map.get(variables.$spacing, 3) map.get(variables.$spacing, 4);
-    border: 1px solid variables.$borderColor;
-    border-radius: map.get(variables.$radius, 'md');
+    border: 1px solid variables.$borderSubtle;
+    border-radius: map.get(variables.$radius, 'sm');
+    background: variables.$bgSurface;
+    color: variables.$textPrimary;
     font-size: map.get(variables.$font-size, 'sm');
 
     &--info {
-      background: variables.$accentSoftColor;
-      border-color: variables.$accentBorderColor;
-      color: variables.$accentLightColor;
+      background: variables.$accentSoft;
+      border-color: variables.$borderSubtle;
+      color: variables.$textPrimary;
     }
 
     &--success {
-      background: variables.$successSoftColor;
-      border-color: variables.$successColor;
-      color: variables.$successTextColor;
+      background: variables.$statusOkBg;
+      border-color: variables.$borderSubtle;
+      color: variables.$statusOk;
     }
 
     &--warning {
-      background: variables.$warningSoftColor;
-      border-color: variables.$warningBorderColor;
-      color: variables.$warningTextColor;
+      background: variables.$statusWarnBg;
+      border-color: variables.$borderSubtle;
+      color: variables.$statusWarn;
     }
 
     &--danger {
-      background: variables.$dangerSoftColor;
-      border-color: variables.$dangerColor;
-      color: variables.$dangerTextColor;
+      background: variables.$statusDangerBg;
+      border-color: variables.$borderSubtle;
+      color: variables.$statusDanger;
     }
 
     &__body {

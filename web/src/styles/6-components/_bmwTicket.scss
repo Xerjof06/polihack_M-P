@@ -4,100 +4,53 @@
 
 @layer components {
   .bmwTicket {
-    @include t.flex-col(3);
+    @include t.flex-col(4);
 
-    padding: map.get(variables.$spacing, 4);
-    border: 1px solid variables.$accentColor;
-    border-radius: map.get(variables.$radius, 'lg');
-    background: linear-gradient(145deg, variables.$surfaceTicketStart, variables.$surfaceTicketEnd);
-
-    &__header {
-      @include t.flex-between(2);
-
-      align-items: flex-start;
-    }
-
-    &__tag {
+    &__heading {
       font-size: map.get(variables.$font-size, 'xs');
-      font-weight: map.get(variables.$font-weight, 'bold');
+      font-weight: map.get(variables.$font-weight, 'medium');
       letter-spacing: map.get(variables.$tracking, 'label');
-      color: variables.$accentGlowColor;
+      text-transform: uppercase;
+      color: variables.$textMuted;
     }
 
-    &__id {
-      margin-top: 2px;
-      font-size: map.get(variables.$font-size, 'md');
-      color: variables.$textColor;
+    &__list {
+      @include t.flex-col(2);
     }
 
-    &__category {
-      padding: 3px map.get(variables.$spacing, 2);
-      border: 1px solid variables.$warningBorderColor;
-      border-radius: map.get(variables.$radius, 'sm');
-      background: variables.$warningSoftColor;
-      color: variables.$warningTextColor;
-      font-size: map.get(variables.$font-size, 'xs');
-      font-weight: map.get(variables.$font-weight, 'bold');
-    }
+    &__row {
+      display: grid;
+      grid-template-columns: minmax(120px, 0.7fr) 1fr;
+      gap: map.get(variables.$spacing, 3);
+      align-items: baseline;
+      padding: map.get(variables.$spacing, '1h') 0;
+      border-bottom: 1px solid variables.$borderSubtle;
 
-    &__meta {
-      font-size: map.get(variables.$font-size, 'sm');
-      color: variables.$textBodyColor;
-    }
-
-    &__payload {
-      padding: map.get(variables.$spacing, 2) map.get(variables.$spacing, 3);
-      border: 1px solid variables.$borderColor;
-      border-radius: map.get(variables.$radius, 'sm');
-      background: variables.$surfaceColor;
-      color: variables.$accentLightColor;
-      font-size: map.get(variables.$font-size, 'xs');
-      overflow-x: auto;
-      white-space: pre-wrap;
-      overflow-wrap: anywhere;
-    }
-
-    &__toast {
-      @include t.flex-row(3);
-
-      position: fixed;
-      right: map.get(variables.$spacing, 6);
-      bottom: map.get(variables.$spacing, 6);
-      z-index: 60;
-      padding: map.get(variables.$spacing, 3) map.get(variables.$spacing, 4);
-      border: 1px solid variables.$successTextColor;
-      border-radius: map.get(variables.$radius, 'lg');
-      background: variables.$successToastColor;
-      color: variables.$textInverseColor;
-      box-shadow: variables.$shadowToast;
-      animation: bmw-step-reveal map.get(variables.$motion, 'base')
-        map.get(variables.$motion, 'easing') forwards;
-
-      @include t.reduced-motion {
-        animation: none;
+      &:last-child {
+        border-bottom: 0;
       }
     }
 
-    &__toast-icon {
-      @include t.flex-center;
-
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      background: variables.$textInverseColor;
-      color: variables.$successColor;
-      font-size: map.get(variables.$font-size, 'sm');
-      font-weight: map.get(variables.$font-weight, 'bold');
-    }
-
-    &__toast-title {
-      display: block;
-      font-size: map.get(variables.$font-size, 'sm');
-    }
-
-    &__toast-sub {
-      display: block;
+    &__key {
       font-size: map.get(variables.$font-size, 'xs');
+      color: variables.$textMuted;
+    }
+
+    &__value {
+      font-size: map.get(variables.$font-size, 'sm');
+      font-weight: map.get(variables.$font-weight, 'medium');
+      font-variant-numeric: tabular-nums;
+      color: variables.$textPrimary;
+      overflow-wrap: anywhere;
+    }
+
+    &__id {
+      font-family: map.get(variables.$font-family, 'mono');
+      font-size: map.get(variables.$font-size, 'xs');
+    }
+
+    &__actions {
+      padding-top: map.get(variables.$spacing, 1);
     }
   }
 }

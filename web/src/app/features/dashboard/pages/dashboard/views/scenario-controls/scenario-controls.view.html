@@ -1,7 +1,7 @@
 <form class="bmwControlBar__form" [formGroup]="form" bmwFocusFirstInvalid (ngSubmit)="onSubmit()">
-  <div class="bmwControlBar__field">
-    <div class="bmwControlBar__row">
-      <label class="bmwControlBar__label" for="scenarioSelect">Scenariu Research:</label>
+  <div class="bmwControlBar__row">
+    <div class="bmwControlBar__field">
+      <label class="bmwControlBar__label" for="scenarioSelect">Scenariu</label>
       <select
         id="scenarioSelect"
         class="bmwControlBar__select"
@@ -13,11 +13,9 @@
         }
       </select>
     </div>
-  </div>
 
-  <div class="bmwControlBar__field">
-    <div class="bmwControlBar__row">
-      <label class="bmwControlBar__label" for="symptomInput">Simptom Raportat:</label>
+    <div class="bmwControlBar__field">
+      <label class="bmwControlBar__label" for="symptomInput">Simptom raportat</label>
       <input
         id="symptomInput"
         class="bmwControlBar__input"
@@ -29,20 +27,21 @@
         [attr.aria-describedby]="symptomError !== null ? 'symptomInputError' : null"
       />
     </div>
-    @if (symptomError; as errorMessage) {
-      <span id="symptomInputError" class="bmwControlBar__error" role="alert">
-        {{ errorMessage }}
-      </span>
-    }
+
+    <div class="bmwControlBar__actions">
+      <bmw-button
+        type="submit"
+        variant="primary"
+        [loading]="loading()"
+        loadingLabel="Se rulează..."
+        label="Rulează diagnoza"
+      />
+    </div>
   </div>
 
-  <div class="bmwControlBar__actions">
-    <bmw-button
-      type="submit"
-      variant="primary"
-      [loading]="loading()"
-      loadingLabel="Se execută uneltele MCP..."
-      label="Rulează Diagnoza MCP"
-    />
-  </div>
+  @if (symptomError; as errorMessage) {
+    <span id="symptomInputError" class="bmwControlBar__error" role="alert">
+      {{ errorMessage }}
+    </span>
+  }
 </form>

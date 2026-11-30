@@ -1,17 +1,15 @@
 @let diagnosis = data();
 
 <div class="bmwDiagnosis__header">
-  <div class="bmwDiagnosis__header-meta">
-    <span class="bmwDiagnosis__tag">BMW CONNECTED SERVICES DOCTOR • MCP AGENT</span>
-    <h2 class="bmwDiagnosis__title">Diagnoză Telemetrică &amp; Rezolvare</h2>
-  </div>
+  <h2 class="bmwDiagnosis__title">Diagnoză și plan de rezolvare</h2>
   <span
     class="bmwRiskBadge"
     [class.bmwRiskBadge--optimal]="diagnosis.riskOrEfficiencyLevel === 'OPTIMAL'"
     [class.bmwRiskBadge--warning]="diagnosis.riskOrEfficiencyLevel === 'WARNING'"
     [class.bmwRiskBadge--critical]="diagnosis.riskOrEfficiencyLevel === 'CRITICAL'"
   >
-    {{ diagnosis.riskOrEfficiencyLevel }}
+    <span class="bmwRiskBadge__dot" aria-hidden="true"></span>
+    {{ riskLabel(diagnosis.riskOrEfficiencyLevel) }}
   </span>
 </div>
 
@@ -19,93 +17,65 @@
   <div class="bmwDiagnosis__col">
     <p class="bmwDiagnosis__summary">{{ diagnosis.summary }}</p>
 
-    <div class="bmwDiagnosis__actions">
-      @for (item of diagnosis.recommendedActions; track item.title) {
-        <article class="bmwDiagnosis__action-card">
-          <div class="bmwDiagnosis__action-top">
-            <strong>{{ item.title }}</strong>
-            <span
-              class="bmwPriority"
-              [class.bmwPriority--high]="item.priority === 'HIGH'"
-              [class.bmwPriority--medium]="item.priority === 'MEDIUM'"
-              [class.bmwPriority--low]="item.priority === 'LOW'"
-            >
-              {{ item.priority }}
-            </span>
-          </div>
-          <p class="bmwDiagnosis__action-desc">{{ item.description }}</p>
-        </article>
-      }
-    </div>
-  </div>
-
-  <div class="bmwDiagnosis__col">
-    @if (diagnosis.mcpToolsExecuted.length > 0) {
-      <section class="bmwMcpTrace" aria-label="Execuție unelte MCP">
-        <div class="bmwMcpTrace__caption">
-          <span class="bmwMcpTrace__dot" [class.is-tracing]="isTracingMcp()"></span>
-          <span>
-            MCP TOOL EXECUTION TRACE ({{ visibleMcpTools().length }}/{{
-              diagnosis.mcpToolsExecuted.length
-            }}
-            UNELTE APELATE)
-          </span>
-          @if (isTracingMcp()) {
-            <span class="bmwMcpTrace__pill">Agentul interoghează MCP...</span>
-          }
-        </div>
-
-        <div class="bmwMcpTrace__list">
-          @for (tool of visibleMcpTools(); track tool.toolName; let i = $index) {
-            <div class="bmwMcpTrace__step">
-              <div class="bmwMcpTrace__step-top">
-                <span class="bmwMcpTrace__index">#{{ i + 1 }}</span>
-                <code class="bmwMcpTrace__tool">{{ tool.toolName }}()</code>
-                <span class="bmwMcpTrace__args">{{ tool.arguments }}</span>
+    @if (diagnosis.recommendedActions.length > 0) {
+      <section aria-label="Pași recomandați">
+        <h3 class="bmwDiagnosis__section-title">Pași recomandați</h3>
+        <ol class="bmwDiagnosis__actions">
+          @for (item of diagnosis.recommendedActions; track item.title; let i = $index) {
+            <li class="bmwDiagnosis__step">
+              <div class="bmwDiagnosis__step-head">
+                <div class="bmwDiagnosis__step-title">
+                  <span class="bmwDiagnosis__step-num">{{
+                    i + 1 < 10 ? '0' + (i + 1) : i + 1
+                  }}</span>
+                  <span>{{ item.title }}</span>
+                </div>
+                <span
+                  class="bmwPriority"
+                  [class.bmwPriority--high]="item.priority === 'HIGH'"
+                  [class.bmwPriority--medium]="item.priority === 'MEDIUM'"
+                  [class.bmwPriority--low]="item.priority === 'LOW'"
+                >
+                  {{ priorityLabel(item.priority) }}
+                </span>
               </div>
-              <div class="bmwMcpTrace__result">{{ tool.resultSummary }}</div>
-            </div>
+              <p class="bmwDiagnosis__step-desc">{{ item.description }}</p>
+            </li>
           }
-        </div>
+        </ol>
       </section>
     }
+  </div>
 
-    @if (diagnosis.generatedTicket; as ticket) {
-      <section class="bmwTicket" aria-label="Tichet tehnic dealer">
-        <div class="bmwTicket__header">
-          <div>
-            <span class="bmwTicket__tag">SMART DEALER &amp; CUSTOMER CARE TICKET</span>
-            <h3 class="bmwTicket__id">{{ ticket.ticketId }}</h3>
+  @if (diagnosis.generatedTicket; as ticket) {
+    <div class="bmwDiagnosis__col">
+      <section class="bmwTicket" aria-label="Tichet dealer">
+        <h3 class="bmwTicket__heading">Tichet Dealer</h3>
+
+        <dl class="bmwTicket__list">
+          <div class="bmwTicket__row">
+            <dt class="bmwTicket__key">ID Tichet</dt>
+            <dd class="bmwTicket__value bmwTicket__id">{{ ticket.ticketId }}</dd>
           </div>
-          <span class="bmwTicket__category">{{ ticket.rootCauseCategory }}</span>
+          <div class="bmwTicket__row">
+            <dt class="bmwTicket__key">Vehicul / VIN</dt>
+            <dd class="bmwTicket__value">{{ ticket.vinModel }}</dd>
+          </div>
+          <div class="bmwTicket__row">
+            <dt class="bmwTicket__key">Cauză identificată</dt>
+            <dd class="bmwTicket__value">{{ ticket.rootCauseCategory }}</dd>
+          </div>
+        </dl>
+
+        <div class="bmwTicket__actions">
+          <bmw-button
+            variant="secondary"
+            [block]="true"
+            [label]="copied() ? 'Raport copiat' : 'Copiază raportul pentru dealer'"
+            (click)="copyDealerTicket(ticket)"
+          />
         </div>
-
-        <div class="bmwTicket__meta"><strong>Vehicul:</strong> {{ ticket.vinModel }}</div>
-
-        <pre class="bmwTicket__payload">{{ ticket.technicalPayload }}</pre>
-
-        <bmw-button
-          [variant]="copied() ? 'success' : 'primary'"
-          [block]="true"
-          [label]="
-            copied() ? '✓ Raport Copiat & Trimis în CRM' : 'Copiază Raport Tehnic pentru Dealer'
-          "
-          (click)="copyDealerTicket(ticket)"
-        />
       </section>
-    }
-  </div>
-</div>
-
-@if (copied()) {
-  <div class="bmwTicket__toast" role="status" aria-live="polite">
-    <span class="bmwTicket__toast-icon" aria-hidden="true">✓</span>
-    <div>
-      <strong class="bmwTicket__toast-title">Raport Copiat &amp; Trimis în CRM</strong>
-      <small class="bmwTicket__toast-sub">
-        Tichetul {{ diagnosis.generatedTicket?.ticketId }} a fost copiat și atașat pentru BMW
-        Service.
-      </small>
     </div>
-  </div>
-}
+  }
+</div>

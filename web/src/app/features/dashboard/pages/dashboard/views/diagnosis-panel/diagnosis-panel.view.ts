@@ -2,7 +2,6 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
-  effect,
   inject,
   input,
   signal,
@@ -26,34 +25,47 @@ export class BmwDiagnosisPanelView {
   public readonly data = input.required<CoreModels.AiAnalysisResponse>();
 
   protected readonly copied = signal(false);
-  protected readonly visibleMcpTools = signal<readonly CoreModels.McpToolCallDto[]>([]);
-  protected readonly isTracingMcp = signal(false);
 
-  private _stepTimers: ReturnType<typeof setTimeout>[] = [];
   private _copyTimer: ReturnType<typeof setTimeout> | undefined;
 
   public constructor() {
-    effect(() => {
-      const response = this.data();
-      this.startSequentialMcpTrace(response.mcpToolsExecuted);
-    });
-
     this._destroyRef.onDestroy(() => {
-      this.clearStepTimers();
-
       if (this._copyTimer !== undefined) {
         clearTimeout(this._copyTimer);
       }
     });
   }
 
+  protected riskLabel(level: CoreModels.RiskOrEfficiencyLevel): string {
+    if (level === 'OPTIMAL') {
+      return 'Optim';
+    }
+
+    if (level === 'CRITICAL') {
+      return 'Critic';
+    }
+
+    return 'Atenție';
+  }
+
+  protected priorityLabel(priority: CoreModels.ActionPriority): string {
+    if (priority === 'HIGH') {
+      return 'Prioritar';
+    }
+
+    if (priority === 'LOW') {
+      return 'Preventiv';
+    }
+
+    return 'Recomandat';
+  }
+
   protected copyDealerTicket(ticket: CoreModels.DealerTicketDto): void {
     const formattedReport = [
-      '=== BMW CONNECTED SERVICES DOCTOR - SMART DEALER TICKET ===',
+      '=== BMW CONNECTED SERVICES DOCTOR - DEALER TICKET ===',
       `Ticket ID: ${ticket.ticketId}`,
       `Vehicul / VIN: ${ticket.vinModel}`,
       `Categorie Cauza: ${ticket.rootCauseCategory}`,
-      `Payload Tehnic CarData: ${ticket.technicalPayload}`,
       `Rezumat Diagnoza: ${this.data().summary}`,
     ].join('\n');
 
@@ -67,35 +79,5 @@ export class BmwDiagnosisPanelView {
 
     this.copied.set(true);
     this._copyTimer = setTimeout(() => this.copied.set(false), SharedConstants.TOAST_DURATION_MS);
-  }
-
-  private startSequentialMcpTrace(tools: readonly CoreModels.McpToolCallDto[]): void {
-    this.clearStepTimers();
-    this.visibleMcpTools.set([]);
-
-    if (tools.length === 0) {
-      this.isTracingMcp.set(false);
-
-      return;
-    }
-
-    this.isTracingMcp.set(true);
-
-    tools.forEach((tool, idx) => {
-      const timer = setTimeout(() => {
-        this.visibleMcpTools.update(prev => [...prev, tool]);
-
-        if (idx === tools.length - 1) {
-          this.isTracingMcp.set(false);
-        }
-      }, idx * SharedConstants.MCP_TRACE_STEP_DELAY_MS);
-
-      this._stepTimers.push(timer);
-    });
-  }
-
-  private clearStepTimers(): void {
-    this._stepTimers.forEach(timer => clearTimeout(timer));
-    this._stepTimers = [];
   }
 }

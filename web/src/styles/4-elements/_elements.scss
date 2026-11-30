@@ -6,11 +6,13 @@
   html,
   body {
     margin: 0;
-    background: variables.$surfaceColor;
-    color: variables.$textColor;
+    background: variables.$bgPage;
+    color: variables.$textPrimary;
     font-family: map.get(variables.$font-family, 'text');
     font-size: map.get(variables.$font-size, 'md');
     line-height: map.get(variables.$leading, 'body');
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
     overflow-x: hidden;
   }
 
@@ -24,8 +26,10 @@
   h3,
   h4 {
     font-family: map.get(variables.$font-family, 'display');
-    font-weight: map.get(variables.$font-weight, 'bold');
+    font-weight: map.get(variables.$font-weight, 'semibold');
     line-height: map.get(variables.$leading, 'tight');
+    letter-spacing: map.get(variables.$tracking, 'tight');
+    color: variables.$textPrimary;
   }
 
   code,

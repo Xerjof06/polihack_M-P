@@ -4,86 +4,103 @@
 
 @layer components {
   .bmwDiagnosis {
-    @include t.flex-col(4);
+    @include t.flex-col(6);
 
     position: relative;
-    padding: map.get(variables.$spacing, 5);
-    border: 1px solid variables.$borderColor;
-    border-radius: map.get(variables.$radius, 'lg');
-    background: variables.$surfaceRaisedColor;
+    padding: map.get(variables.$spacing, 7);
+    border: 1px solid variables.$borderSubtle;
+    border-radius: map.get(variables.$radius, 'md');
+    background: variables.$bgSurface;
 
     &__header {
       @include t.flex-between(4);
 
-      align-items: flex-start;
-      padding-bottom: map.get(variables.$spacing, 3);
-      border-bottom: 1px solid variables.$borderColor;
-    }
-
-    &__header-meta {
-      @include t.flex-col(1);
-    }
-
-    &__tag {
-      font-size: map.get(variables.$font-size, 'xs');
-      font-weight: map.get(variables.$font-weight, 'bold');
-      letter-spacing: map.get(variables.$tracking, 'label');
-      color: variables.$accentGlowColor;
+      padding-bottom: map.get(variables.$spacing, 5);
+      border-bottom: 1px solid variables.$borderSubtle;
     }
 
     &__title {
       font-size: map.get(variables.$font-size, 'lg');
-      color: variables.$textColor;
+      font-weight: map.get(variables.$font-weight, 'semibold');
+      color: variables.$textPrimary;
     }
 
     &__grid {
       display: grid;
-      grid-template-columns: 1.15fr 1fr;
-      gap: map.get(variables.$spacing, 5);
+      grid-template-columns: 1.35fr 1fr;
+      gap: map.get(variables.$spacing, 8);
       align-items: start;
 
       @include t.respond-below(variables.$bp-tablet) {
         grid-template-columns: 1fr;
+        gap: map.get(variables.$spacing, 7);
       }
     }
 
     &__col {
-      @include t.flex-col(4);
+      @include t.flex-col(6);
 
       min-width: 0;
     }
 
     &__summary {
-      padding: map.get(variables.$spacing, 3);
-      border-left: 3px solid variables.$accentColor;
-      border-radius: map.get(variables.$radius, 'md');
-      background: variables.$surfaceSubtleColor;
-      color: variables.$textBodyColor;
+      max-width: 65ch;
       font-size: map.get(variables.$font-size, 'md');
-      line-height: map.get(variables.$leading, 'body');
+      line-height: map.get(variables.$leading, 'editorial');
+      color: variables.$textPrimary;
+    }
+
+    &__section-title {
+      margin-bottom: map.get(variables.$spacing, 3);
+      font-size: map.get(variables.$font-size, 'xs');
+      font-weight: map.get(variables.$font-weight, 'medium');
+      color: variables.$textMuted;
+      letter-spacing: map.get(variables.$tracking, 'label');
+      text-transform: uppercase;
     }
 
     &__actions {
-      @include t.flex-col(3);
+      list-style: none;
     }
 
-    &__action-card {
-      padding: map.get(variables.$spacing, 3);
-      border: 1px solid variables.$borderColor;
-      border-radius: map.get(variables.$radius, 'md');
-      background: variables.$surfaceCardColor;
+    &__step {
+      padding: map.get(variables.$spacing, 4) 0;
+      border-top: 1px solid variables.$borderSubtle;
+
+      &:last-child {
+        padding-bottom: 0;
+      }
     }
 
-    &__action-top {
-      @include t.flex-between(2);
+    &__step-head {
+      @include t.flex-between(3);
 
+      align-items: baseline;
+    }
+
+    &__step-title {
+      @include t.flex-row(2);
+
+      align-items: baseline;
       font-size: map.get(variables.$font-size, 'md');
+      font-weight: map.get(variables.$font-weight, 'semibold');
+      color: variables.$textPrimary;
     }
 
-    &__action-desc {
-      margin-top: map.get(variables.$spacing, 2);
-      font-size: map.get(variables.$font-size, 'sm');
-      color: variables.$textMutedColor;
+    &__step-num {
+      font-family: map.get(variables.$font-family, 'mono');
+      font-size: map.get(variables.$font-size, 'xs');
+      font-weight: map.get(variables.$font-weight, 'medium');
+      font-variant-numeric: tabular-nums;
+      color: variables.$textMuted;
+    }
+
+    &__step-desc {
+      margin-top: map.get(variables.$spacing, '1h');
+      padding-left: map.get(variables.$spacing, 6);
+      font-size: map.get(variables.$font-size, 'base');
+      line-height: map.get(variables.$leading, 'body');
+      color: variables.$textSecondary;
     }
   }
 }

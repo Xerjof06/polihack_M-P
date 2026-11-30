@@ -13,28 +13,24 @@
     &__control {
       @include t.flex-center(2, $inline: true);
 
-      min-height: map.get(variables.$layout, 'control-height');
-      padding: map.get(variables.$spacing, 2) map.get(variables.$spacing, 5);
-      border: 1px solid variables.$borderColor;
-      border-radius: map.get(variables.$radius, 'md');
-      background: variables.$surfaceCardColor;
-      color: variables.$textColor;
+      height: map.get(variables.$layout, 'control-height');
+      padding: 0 map.get(variables.$spacing, 5);
+      border: 1px solid variables.$borderStrong;
+      border-radius: map.get(variables.$radius, 'sm');
+      background: variables.$bgSurface;
+      color: variables.$textPrimary;
       font: inherit;
-      font-size: map.get(variables.$font-size, 'md');
-      font-weight: map.get(variables.$font-weight, 'bold');
+      font-size: map.get(variables.$font-size, 'base');
+      font-weight: map.get(variables.$font-weight, 'medium');
       white-space: nowrap;
       touch-action: manipulation;
       transition:
-        opacity map.get(variables.$motion, 'fast') map.get(variables.$motion, 'easing'),
         background-color map.get(variables.$motion, 'fast') map.get(variables.$motion, 'easing'),
-        transform map.get(variables.$motion, 'fast') map.get(variables.$motion, 'easing');
+        border-color map.get(variables.$motion, 'fast') map.get(variables.$motion, 'easing'),
+        color map.get(variables.$motion, 'fast') map.get(variables.$motion, 'easing');
 
       &:hover:not([disabled]) {
-        opacity: 0.92;
-      }
-
-      &:not([disabled]):active {
-        transform: scale(0.98);
+        background: variables.$bgSubtle;
       }
 
       &[disabled] {
@@ -44,10 +40,6 @@
 
       @include t.reduced-motion {
         transition: none;
-
-        &:not([disabled]):active {
-          transform: none;
-        }
       }
     }
 
@@ -62,25 +54,33 @@
 
     &--primary &__control {
       border-color: transparent;
-      background: variables.$accentColor;
-      color: variables.$accentTextColor;
+      background: variables.$accentPrimary;
+      color: variables.$accentOnPrimary;
+
+      &:hover:not([disabled]) {
+        background: variables.$accentPrimaryHover;
+      }
     }
 
     &--success &__control {
-      border-color: transparent;
-      background: variables.$successColor;
-      color: variables.$textInverseColor;
+      border-color: variables.$borderStrong;
+      background: variables.$bgSubtle;
+      color: variables.$statusOk;
     }
 
     &--secondary &__control {
-      border-color: variables.$borderColor;
-      background: variables.$surfaceCardColor;
-      color: variables.$textColor;
+      border-color: variables.$borderStrong;
+      background: variables.$bgSurface;
+      color: variables.$textPrimary;
+
+      &:hover:not([disabled]) {
+        background: variables.$bgSubtle;
+      }
     }
 
     &--sm &__control {
-      min-height: map.get(variables.$spacing, 7);
-      padding: map.get(variables.$spacing, 1) map.get(variables.$spacing, 3);
+      height: map.get(variables.$spacing, 7);
+      padding: 0 map.get(variables.$spacing, 3);
       font-size: map.get(variables.$font-size, 'sm');
     }
 

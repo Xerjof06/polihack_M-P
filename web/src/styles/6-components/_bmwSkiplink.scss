@@ -14,8 +14,8 @@
       min-height: map.get(variables.$layout, 'control-height');
       padding: 0 map.get(variables.$spacing, 4);
       border-radius: map.get(variables.$radius, 'sm');
-      background: variables.$accentColor;
-      color: variables.$accentTextColor;
+      background: variables.$accentPrimary;
+      color: variables.$accentOnPrimary;
       font-weight: map.get(variables.$font-weight, 'medium');
       text-decoration: none;
     }

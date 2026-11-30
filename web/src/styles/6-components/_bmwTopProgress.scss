@@ -13,8 +13,8 @@
     pointer-events: none;
 
     &__bar {
-      height: 3px;
-      background: variables.$accentGlowColor;
+      height: 2px;
+      background: variables.$accentPrimary;
       animation: bmw-top-progress 1.4s map.get(variables.$motion, 'easing') infinite;
 
       @include t.reduced-motion {

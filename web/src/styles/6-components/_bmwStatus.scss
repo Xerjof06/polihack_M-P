@@ -5,44 +5,46 @@
 @layer components {
   .bmwStatus {
     @include t.flex-row(2, $inline: true);
-    @include t.uppercase-label;
 
     padding: map.get(variables.$spacing, 1) map.get(variables.$spacing, 2);
-    border: 1px solid variables.$borderColor;
+    border: 1px solid variables.$borderSubtle;
     border-radius: map.get(variables.$radius, 'sm');
-    background: variables.$surfaceColor;
+    background: variables.$bgSurface;
+    color: variables.$textSecondary;
+    font-size: map.get(variables.$font-size, 'xs');
+    font-weight: map.get(variables.$font-weight, 'medium');
     line-height: map.get(variables.$leading, 'tight');
 
     &__dot {
       flex: none;
-      width: 8px;
-      height: 8px;
+      width: 6px;
+      height: 6px;
       border-radius: map.get(variables.$radius, 'pill');
-      background: variables.$textMutedColor;
+      background: variables.$textMuted;
     }
 
     &--success {
-      color: variables.$successTextColor;
+      color: variables.$statusOk;
     }
 
     &--success &__dot {
-      background: variables.$successColor;
+      background: variables.$statusOk;
     }
 
     &--warning {
-      color: variables.$warningTextColor;
+      color: variables.$statusWarn;
     }
 
     &--warning &__dot {
-      background: variables.$warningColor;
+      background: variables.$statusWarn;
     }
 
     &--danger {
-      color: variables.$dangerTextColor;
+      color: variables.$statusDanger;
     }
 
     &--danger &__dot {
-      background: variables.$dangerColor;
+      background: variables.$statusDanger;
     }
   }
 }

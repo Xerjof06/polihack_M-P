@@ -1,17 +1,15 @@
-import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Observable, Subject, of } from 'rxjs';
-import { catchError, finalize, map, switchMap, tap } from 'rxjs/operators';
+import { catchError, finalize, switchMap, tap } from 'rxjs/operators';
 import { DashboardConstants } from '@App/features/dashboard/constants';
-import { adaptMockForScenario } from '@App/features/dashboard/helpers/mock-response.helper';
 import type { DashboardModels } from '@App/features/dashboard/models';
 import { BmwDiagnosisPanelView } from '@App/features/dashboard/pages/dashboard/views/diagnosis-panel/diagnosis-panel.view';
 import { BmwScenarioControlsView } from '@App/features/dashboard/pages/dashboard/views/scenario-controls/scenario-controls.view';
 import { BmwDiagnosticsApiService } from '@App/features/dashboard/services/diagnostics-api.service';
 import type { CoreModels } from '@Core/models';
-import { BmwDataModeService } from '@Core/services/data-mode.service';
 import { BmwErrorHandlerService } from '@Core/services/error-handler.service';
+import { BmwLoadingService } from '@Core/services/loading.service';
 import { BmwNoticeComponent, BmwSkeletonComponent, BmwStatComponent, NoticeKind } from '@Ui/index';
 
 interface DashboardNotice {
@@ -36,7 +34,7 @@ interface DashboardNotice {
 })
 export class BmwDashboardPage implements OnInit {
   private readonly _diagnosticsApi = inject(BmwDiagnosticsApiService);
-  private readonly _dataMode = inject(BmwDataModeService);
+  private readonly _loading = inject(BmwLoadingService);
   private readonly _errorHandler = inject(BmwErrorHandlerService);
   private readonly _analyzeTrigger$ = new Subject<CoreModels.AiAnalysisRequest>();
 
@@ -89,7 +87,7 @@ export class BmwDashboardPage implements OnInit {
         tap(() => {
           this.state.loading.set(true);
           this.state.notice.set(null);
-          this._dataMode.setGlobalLoading(true);
+          this._loading.setGlobalLoading(true);
         }),
         switchMap(request => this.executeAnalysis(request)),
         takeUntilDestroyed(),
@@ -100,15 +98,12 @@ export class BmwDashboardPage implements OnInit {
   private executeAnalysis(
     request: CoreModels.AiAnalysisRequest,
   ): Observable<CoreModels.AiAnalysisResponse | null> {
-    const stream$ = this._dataMode.useMockMode()
-      ? this._diagnosticsApi
-          .loadSampleMock()
-          .pipe(map(defaultMock => adaptMockForScenario(defaultMock, request)))
-      : this._diagnosticsApi
-          .analyzeScenario(request)
-          .pipe(catchError((error: unknown) => this.handleLiveFailure(error, request)));
+    return this._diagnosticsApi.analyzeScenario(request).pipe(
+      catchError((error: unknown) => {
+        this.state.notice.set({ kind: 'danger', text: this._errorHandler.handleError(error) });
 
-    return stream$.pipe(
+        return of(null);
+      }),
       tap(response => {
         if (response !== null) {
           this.state.analysis.set(response);
@@ -116,31 +111,8 @@ export class BmwDashboardPage implements OnInit {
       }),
       finalize(() => {
         this.state.loading.set(false);
-        this._dataMode.setGlobalLoading(false);
+        this._loading.setGlobalLoading(false);
       }),
-    );
-  }
-
-  private handleLiveFailure(
-    error: unknown,
-    request: CoreModels.AiAnalysisRequest,
-  ): Observable<CoreModels.AiAnalysisResponse | null> {
-    const message = this._errorHandler.handleError(error);
-
-    if (error instanceof HttpErrorResponse && error.status >= 400 && error.status < 500) {
-      this.state.notice.set({ kind: 'danger', text: message });
-
-      return of(null);
-    }
-
-    this.state.notice.set({
-      kind: 'warning',
-      text: `${message} S-a comutat automat pe răspunsul Mock local.`,
-    });
-
-    return this._diagnosticsApi.loadSampleMock().pipe(
-      map(defaultMock => adaptMockForScenario(defaultMock, request)),
-      catchError(() => of(null)),
     );
   }
 }

@@ -11,7 +11,6 @@ Acest ghid explică structura proiectului după reorganizarea pe modelul Clean A
 | **Frontend (Angular 22 + pnpm)** | Interfața Dark Cockpit, Reactive Forms, componente UI izolate | `web/` |
 | **Backend (.NET 10 Clean Architecture)** | Domeniu, orchestrare MCP, infrastructură dataset/OpenAI, controllere | `api/` |
 | **Contractul (DTO)** | Forma comună request/response între C# și TypeScript | `api/src/Bmw.Application/Diagnostics/` + `web/src/app/core/models/core.models.ts` |
-| **Mock-ul JSON** | Răspuns simulat pentru `LOCAL MOCK (Offline)` | `web/public/mocks/sample-response.json` |
 | **Dataset-urile MCP** | Date telemetrie CarData și bază de cunoștințe Release Notes | `shared/datasets/` |
 | **Testele** | xUnit (Domain, Application, API + Layering) & Vitest | `api/tests/` și `web/src/test/` |
 
@@ -29,9 +28,9 @@ Acest ghid explică structura proiectului după reorganizarea pe modelul Clean A
 ## 3. Structura Frontend (`web/`)
 
 - `web/src/app/ui/`: componente UI generice (`bmw-button`, `bmw-stat`, `bmw-status`, `bmw-notice`, `bmw-skeleton`, `bmw-top-progress`, `bmw-skiplink`, `bmw-announcer`, `bmw-card`), fără importuri din `core/`, `shared/` sau `features/`.
-- `web/src/app/core/`: servicii globale (`BmwDataModeService`, `BmwErrorHandlerService`, `BmwHealthApiService`), interceptor `correlationIdInterceptor`, layout `BmwRootComponent` și modele DTO.
+- `web/src/app/core/`: servicii globale (`BmwLoadingService`, `BmwErrorHandlerService`, `BmwHealthApiService`), layout `BmwRootComponent` și modele DTO.
 - `web/src/app/shared/`: directive (`bmwFocusFirstInvalid`) și constante partajate.
-- `web/src/app/features/dashboard/`: pagina smart `BmwDashboardPage` și view-urile `BmwScenarioControlsView` (Reactive Form) + `BmwDiagnosisPanelView` (2 coloane: rezumat + acțiuni / trace MCP + tichet dealer).
+- `web/src/app/features/dashboard/`: pagina smart `BmwDashboardPage` și view-urile `BmwScenarioControlsView` (Reactive Form) + `BmwDiagnosisPanelView` (2 coloane: rezumat + pași recomandați / tichet dealer).
 - `web/src/styles/`: straturi ITCSS (`1-settings` → `7-utilities`) cu tema BMW Dark Cockpit și clase BEM `bmw...`.
 
 ---

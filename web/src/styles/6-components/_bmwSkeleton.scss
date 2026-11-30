@@ -7,11 +7,11 @@
     display: block;
     height: 1em;
     border-radius: map.get(variables.$radius, 'sm');
-    background: variables.$surfaceCardColor;
+    background: variables.$bgSubtle;
     animation: bmw-skeleton-pulse 1.2s map.get(variables.$motion, 'easing') infinite alternate;
 
     &--block {
-      height: calc(#{map.get(variables.$spacing, 8)} * 3);
+      height: calc(#{map.get(variables.$spacing, 9)} * 3);
     }
 
     @include t.reduced-motion {

@@ -31,7 +31,6 @@ describe('path aliases and no parent imports', () => {
     expect(paths['@Shared/*']).toEqual(['./src/app/shared/*']);
     expect(paths['@Ui/*']).toEqual(['./src/app/ui/*']);
     expect(paths['@Test/*']).toEqual(['./src/test/*']);
-    expect(paths['@Public/*']).toEqual(['./public/*']);
   });
 
   it('no TypeScript file outside ui/ imports a path starting with ../', () => {

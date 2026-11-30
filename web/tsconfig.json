@@ -22,7 +22,6 @@
       "@Shared/*": ["./src/app/shared/*"],
       "@Ui/*": ["./src/app/ui/*"],
       "@Test/*": ["./src/test/*"],
-      "@Public/*": ["./public/*"],
       "@Datasets/*": ["../shared/datasets/*"]
     }
   },

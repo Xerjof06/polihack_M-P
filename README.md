@@ -1,6 +1,5 @@
 # 🏎️ PoliHack x BMW TechWorks — Connected Services Doctor (Angular 22 + .NET 10)
 
-Monorepo organizat pe arhitectură modulară inspirată din `cstce-global-platform`:
 - **`api/`**: .NET 10 Clean Architecture în 4 proiecte (`Bmw.Domain`, `Bmw.Application`, `Bmw.Infrastructure`, `Bmw.Api`) + 3 proiecte de teste xUnit (`Bmw.Domain.Tests`, `Bmw.Application.Tests`, `Bmw.Api.Tests`).
 - **`web/`**: Angular 22 standalone (`OnPush`, Signal API, Reactive Forms), ITCSS Dark Cockpit theme, design system `ui/` separat de `core/`, `shared/` și `features/`, ESLint import boundaries, Stylelint BEM + token enforcement și Prettier.
 - **`shared/`**: Dataset-uri comune (`cardata-telemetry.json`, `bmw-knowledge-base.json`) și ghid de contracte DTO.
@@ -33,13 +32,14 @@ pnpm -C web start
 ```
 
 - **App URL:** `http://localhost:4200` (proxy `/api` către `http://localhost:5000` prin `web/proxy.conf.json`)
-- **Mod Date:** Comutator în header între `LOCAL MOCK (Offline)` și `LIVE C# BACKEND`, cu captare automată a header-ului `X-Correlation-Id` și fallback pe mock la erori de conectivitate.
+- **Date & Mock-uri:** Frontend-ul comunică direct cu backend-ul C# prin `BmwDiagnosticsApiService`. Dacă se dorește mock-uire locală pe viitor, se introduce un fake service prin Angular DI în `app.config.ts`.
 
 ---
 
 ## 🏗️ Arhitectură & Funcționalități cheie
 
 ### Backend (`api/`)
+
 - **Clean Architecture (`Bmw.slnx`)**: dependențele merg strict spre interior (`Api` → `Application` + `Infrastructure` → `Domain`), verificat automat prin teste de layering (`LayeringTests`).
 - **Analiză strictă la compilare (`Directory.Build.props`)**: `TreatWarningsAsErrors`, `AnalysisLevel=latest-recommended`, `EnforceCodeStyleInBuild`.
 - **Observability**: `JsonLogConsoleFormatter` (listă închisă de câmpuri JSON, fără `Exception.Message` sau secrete) + `RequestCorrelationMiddleware` (`X-Correlation-Id` generat pe fiecare request).
@@ -47,9 +47,10 @@ pnpm -C web start
 - **ETag Caching**: `EntityTag.Compute` pe endpoint-urile de telemetrie.
 
 ### Frontend (`web/`)
+
 - **ITCSS Dark Cockpit (`web/src/styles/`)**: straturi `1-settings` → `7-utilities` cu token-uri CSS/SCSS și clase BEM `bmw...`.
 - **Librărie UI (`web/src/app/ui/`)**: componente standalone `OnPush` pe Signal API (`bmw-stat`, `bmw-status`, `bmw-button`, `bmw-notice`, `bmw-skeleton`, `bmw-top-progress`, `bmw-skiplink`, `bmw-announcer`, `bmw-card`), izolate complet de `core/`, `shared/` și `features/`.
-- **Pagină & View-uri (`features/dashboard/`)**: smart container `BmwDashboardPage` + Reactive Form (`BmwScenarioControlsView` cu `bmwFocusFirstInvalid`) + panou de diagnoză pe 2 coloane (`BmwDiagnosisPanelView`: rezumat + acțiuni în stânga, trace MCP animat + tichet dealer în dreapta).
+- **Pagină & View-uri (`features/dashboard/`)**: smart container `BmwDashboardPage` + Reactive Form (`BmwScenarioControlsView` cu `bmwFocusFirstInvalid`) + panou de diagnoză pe 2 coloane (`BmwDiagnosisPanelView`: rezumat + pași recomandați în stânga, tichet dealer în dreapta).
 
 ---
 
@@ -64,6 +65,7 @@ pnpm -C web start
 ```
 
 Individual:
+
 ```bash
 node scripts/verify-structure.mjs
 node scripts/verify-contracts.mjs

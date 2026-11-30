@@ -4,12 +4,28 @@
 
 @layer components {
   .bmwDashboard {
-    @include t.flex-col(5);
+    @include t.flex-col(7);
 
     &__kpis {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: map.get(variables.$spacing, 4);
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      border: 1px solid variables.$borderSubtle;
+      border-radius: map.get(variables.$radius, 'md');
+      background: variables.$bgSurface;
+      overflow: hidden;
+
+      & > * + * {
+        border-left: 1px solid variables.$borderSubtle;
+      }
+
+      @include t.respond-below(variables.$bp-tablet) {
+        grid-template-columns: 1fr;
+
+        & > * + * {
+          border-left: none;
+          border-top: 1px solid variables.$borderSubtle;
+        }
+      }
     }
 
     &__skeletons {

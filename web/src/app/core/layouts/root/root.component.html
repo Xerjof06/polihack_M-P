@@ -1,31 +1,10 @@
 <bmw-skiplink target="#main" label="Sari la conținutul principal" />
-<bmw-top-progress [active]="isLoading()" label="Se execută diagnoza MCP" />
+<bmw-top-progress [active]="isLoading()" label="Se analizează diagnoza" />
 <bmw-announcer [pageTitle]="true" />
 
 <header class="bmwShell__header">
-  <div class="bmwShell__brand">
-    <span class="bmwShell__dot" aria-hidden="true"></span>
-    <strong>BMW TechWorks</strong>
-    <span class="bmwShell__divider" aria-hidden="true">|</span>
-    <span class="bmwShell__sub">Connected Services Doctor</span>
-  </div>
-
-  <div class="bmwShell__controls">
-    @if (correlationId(); as cid) {
-      <span class="bmwShell__correlation">ID: {{ cid.slice(0, 8) }}</span>
-    }
-
-    <bmw-status
-      [kind]="useMockMode() ? 'warning' : 'success'"
-      [label]="useMockMode() ? 'MOCK OFFLINE' : 'API LIVE'"
-    />
-
-    <bmw-button
-      variant="secondary"
-      size="sm"
-      [label]="'Mod Date: ' + modeLabel()"
-      (click)="toggleMode()"
-    />
+  <div class="bmwShell__inner">
+    <div class="bmwShell__brand">BMW Connected Services Doctor</div>
   </div>
 </header>
 

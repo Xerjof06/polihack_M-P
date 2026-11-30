@@ -7,50 +7,67 @@
     @include t.flex-col(2);
 
     min-width: 0;
-    padding: map.get(variables.$spacing, 4);
-    border: 1px solid variables.$borderColor;
-    border-radius: map.get(variables.$radius, 'lg');
-    background: variables.$surfaceCardColor;
+    padding: map.get(variables.$spacing, 5) map.get(variables.$spacing, 6);
 
     &__header {
-      @include t.flex-between(2);
+      @include t.flex-between(3);
     }
 
     &__label {
-      color: variables.$textMutedColor;
-      font-size: map.get(variables.$font-size, 'sm');
+      color: variables.$textMuted;
+      font-size: map.get(variables.$font-size, 'xs');
       font-weight: map.get(variables.$font-weight, 'medium');
     }
 
-    &__badge {
-      padding: 2px map.get(variables.$spacing, 2);
-      border-radius: map.get(variables.$radius, 'pill');
+    &__status {
+      @include t.flex-row('1h', $inline: true);
+
+      flex: none;
       font-size: map.get(variables.$font-size, 'xs');
-      font-weight: map.get(variables.$font-weight, 'bold');
-      background: variables.$successSoftColor;
-      color: variables.$successColor;
+      font-weight: map.get(variables.$font-weight, 'medium');
+      color: variables.$statusOk;
+    }
+
+    &__dot {
+      flex: none;
+      width: 6px;
+      height: 6px;
+      border-radius: map.get(variables.$radius, 'pill');
+      background: variables.$statusOk;
     }
 
     &__value {
       font-size: map.get(variables.$font-size, 'xl');
-      font-weight: map.get(variables.$font-weight, 'bold');
+      font-weight: map.get(variables.$font-weight, 'semibold');
       line-height: map.get(variables.$leading, 'tight');
-      color: variables.$textColor;
+      letter-spacing: map.get(variables.$tracking, 'tight');
+      font-variant-numeric: tabular-nums;
+      color: variables.$textPrimary;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     &__note {
-      font-size: map.get(variables.$font-size, 'xs');
-      color: variables.$textMutedColor;
+      font-size: map.get(variables.$font-size, 'sm');
+      font-variant-numeric: tabular-nums;
+      color: variables.$textSecondary;
     }
 
-    &--warn &__badge {
-      background: variables.$warningSoftColor;
-      color: variables.$warningColor;
+    &--warn &__status {
+      color: variables.$statusWarn;
     }
 
-    &--crit &__badge {
-      background: variables.$dangerSoftColor;
-      color: variables.$dangerTextColor;
+    &--warn &__dot {
+      background: variables.$statusWarn;
+    }
+
+    &--crit &__status {
+      color: variables.$statusDanger;
+    }
+
+    &--crit &__dot {
+      background: variables.$statusDanger;
     }
   }
 }

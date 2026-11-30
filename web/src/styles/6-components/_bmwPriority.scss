@@ -3,24 +3,20 @@
 
 @layer components {
   .bmwPriority {
-    padding: 2px map.get(variables.$spacing, 2);
-    border-radius: map.get(variables.$radius, 'sm');
+    flex: none;
     font-size: map.get(variables.$font-size, 'xs');
-    font-weight: map.get(variables.$font-weight, 'bold');
+    font-weight: map.get(variables.$font-weight, 'medium');
 
     &--high {
-      background: variables.$dangerSoftColor;
-      color: variables.$dangerTextColor;
+      color: variables.$statusDanger;
     }
 
     &--medium {
-      background: variables.$warningSoftColor;
-      color: variables.$warningTextColor;
+      color: variables.$statusWarn;
     }
 
     &--low {
-      background: variables.$successSoftColor;
-      color: variables.$successTextColor;
+      color: variables.$statusOk;
     }
   }
 }

@@ -1,32 +1,46 @@
 @use 'sass:map';
 @use '../1-settings/variables' as variables;
+@use '../2-tools' as t;
 
 @layer components {
   .bmwRiskBadge {
-    padding: map.get(variables.$spacing, 1) map.get(variables.$spacing, 3);
-    border: 1px solid variables.$accentColor;
-    border-radius: map.get(variables.$radius, 'sm');
-    background: variables.$accentSoftColor;
-    color: variables.$accentLightColor;
+    @include t.flex-row('1h', $inline: true);
+
+    flex: none;
     font-size: map.get(variables.$font-size, 'xs');
-    font-weight: map.get(variables.$font-weight, 'bold');
+    font-weight: map.get(variables.$font-weight, 'medium');
+    color: variables.$textSecondary;
+
+    &__dot {
+      flex: none;
+      width: 6px;
+      height: 6px;
+      border-radius: map.get(variables.$radius, 'pill');
+      background: variables.$textMuted;
+    }
 
     &--warning {
-      background: variables.$warningSoftColor;
-      border-color: variables.$warningColor;
-      color: variables.$warningTextColor;
+      color: variables.$statusWarn;
+    }
+
+    &--warning &__dot {
+      background: variables.$statusWarn;
     }
 
     &--critical {
-      background: variables.$dangerSoftColor;
-      border-color: variables.$dangerColor;
-      color: variables.$dangerTextColor;
+      color: variables.$statusDanger;
+    }
+
+    &--critical &__dot {
+      background: variables.$statusDanger;
     }
 
     &--optimal {
-      background: variables.$successSoftColor;
-      border-color: variables.$successColor;
-      color: variables.$successTextColor;
+      color: variables.$statusOk;
+    }
+
+    &--optimal &__dot {
+      background: variables.$statusOk;
     }
   }
 }

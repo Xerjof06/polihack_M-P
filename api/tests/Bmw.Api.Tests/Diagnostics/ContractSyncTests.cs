@@ -1,7 +1,7 @@
 using System.Text.Json;
 
 using Bmw.Api.Tests.Infrastructure;
-using Bmw.Application.Diagnostics;
+using Bmw.Domain.Diagnostics;
 
 namespace Bmw.Api.Tests.Diagnostics;
 
@@ -12,57 +12,56 @@ public sealed class ContractSyncTests
         PropertyNameCaseInsensitive = true,
     };
 
-    private static readonly string[] _riskLevels = ["OPTIMAL", "WARNING", "CRITICAL"];
-    private static readonly string[] _actionPriorities = ["HIGH", "MEDIUM", "LOW"];
-    private static readonly string[] _mapCategories = ["START", "STATION", "ALERT", "DESTINATION"];
-
     [Fact]
-    public void AngularMockResponseMatchesCSharpContractSchema()
+    public void SharedCarDataDatasetMatchesDomainSchema()
     {
         string targetPath = Path.Combine(
             ApiTestHost.FindRepositoryRoot(),
-            "web",
-            "public",
-            "mocks",
-            "sample-response.json");
+            "shared",
+            "datasets",
+            "cardata-telemetry.json");
 
-        Assert.True(File.Exists(targetPath), $"Web mock file was not found at expected path: {targetPath}");
+        Assert.True(File.Exists(targetPath), $"Shared CarData dataset was not found at: {targetPath}");
 
         string jsonContent = File.ReadAllText(targetPath);
-        Assert.False(string.IsNullOrWhiteSpace(jsonContent));
+        List<CarDataVehicleProfile>? vehicles = JsonSerializer.Deserialize<List<CarDataVehicleProfile>>(jsonContent, _jsonOptions);
 
-        AiAnalysisResponseDto? parsed = JsonSerializer.Deserialize<AiAnalysisResponseDto>(jsonContent, _jsonOptions);
+        Assert.NotNull(vehicles);
+        Assert.True(vehicles.Count >= 3);
 
-        Assert.NotNull(parsed);
-        Assert.False(string.IsNullOrWhiteSpace(parsed.Summary));
-        Assert.Contains(parsed.RiskOrEfficiencyLevel, _riskLevels);
-        Assert.NotEmpty(parsed.RecommendedActions);
-        Assert.NotEmpty(parsed.MapPoints);
-        Assert.NotEmpty(parsed.McpToolsExecuted);
-        Assert.NotNull(parsed.GeneratedTicket);
-
-        foreach (AiActionItem action in parsed.RecommendedActions)
+        foreach (CarDataVehicleProfile vehicle in vehicles)
         {
-            Assert.False(string.IsNullOrWhiteSpace(action.Title));
-            Assert.False(string.IsNullOrWhiteSpace(action.Description));
-            Assert.Contains(action.Priority, _actionPriorities);
+            Assert.False(string.IsNullOrWhiteSpace(vehicle.Id));
+            Assert.False(string.IsNullOrWhiteSpace(vehicle.Model));
+            Assert.False(string.IsNullOrWhiteSpace(vehicle.OsVersion));
+            Assert.False(string.IsNullOrWhiteSpace(vehicle.Country));
+            Assert.Equal(50, vehicle.CarDataQuotaLimit);
         }
+    }
 
-        foreach (MapPointItem point in parsed.MapPoints)
+    [Fact]
+    public void SharedKnowledgeBaseDatasetMatchesDomainSchema()
+    {
+        string targetPath = Path.Combine(
+            ApiTestHost.FindRepositoryRoot(),
+            "shared",
+            "datasets",
+            "bmw-knowledge-base.json");
+
+        Assert.True(File.Exists(targetPath), $"Shared Knowledge Base dataset was not found at: {targetPath}");
+
+        string jsonContent = File.ReadAllText(targetPath);
+        List<KnowledgeBaseArticle>? articles = JsonSerializer.Deserialize<List<KnowledgeBaseArticle>>(jsonContent, _jsonOptions);
+
+        Assert.NotNull(articles);
+        Assert.True(articles.Count >= 4);
+
+        foreach (KnowledgeBaseArticle article in articles)
         {
-            Assert.False(string.IsNullOrWhiteSpace(point.Label));
-            Assert.InRange(point.Lat, -90.0, 90.0);
-            Assert.InRange(point.Lng, -180.0, 180.0);
-            Assert.Contains(point.Category, _mapCategories);
+            Assert.False(string.IsNullOrWhiteSpace(article.Id));
+            Assert.False(string.IsNullOrWhiteSpace(article.Title));
+            Assert.False(string.IsNullOrWhiteSpace(article.RootCause));
+            Assert.NotEmpty(article.ResolutionSteps);
         }
-
-        foreach (McpToolCallItem tool in parsed.McpToolsExecuted)
-        {
-            Assert.False(string.IsNullOrWhiteSpace(tool.ToolName));
-            Assert.False(string.IsNullOrWhiteSpace(tool.ResultSummary));
-        }
-
-        Assert.False(string.IsNullOrWhiteSpace(parsed.GeneratedTicket.TicketId));
-        Assert.False(string.IsNullOrWhiteSpace(parsed.GeneratedTicket.RootCauseCategory));
     }
 }

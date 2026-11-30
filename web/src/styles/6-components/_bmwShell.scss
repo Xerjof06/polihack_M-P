@@ -9,51 +9,26 @@
     flex-direction: column;
 
     &__header {
+      height: map.get(variables.$layout, 'topbar-height');
+      border-bottom: 1px solid variables.$borderSubtle;
+      background: variables.$bgSurface;
+    }
+
+    &__inner {
       @include t.flex-between(4);
 
-      min-height: map.get(variables.$layout, 'topbar-height');
-      padding: map.get(variables.$spacing, 2) map.get(variables.$layout, 'gutter');
-      border-bottom: 1px solid variables.$borderColor;
-      background: variables.$surfaceRaisedColor;
-
-      @include t.respond-below(variables.$bp-tablet) {
-        flex-wrap: wrap;
-      }
+      max-width: map.get(variables.$layout, 'content-max');
+      width: 100%;
+      height: 100%;
+      margin: 0 auto;
+      padding: 0 map.get(variables.$layout, 'gutter');
     }
 
     &__brand {
-      @include t.flex-row(3);
-
       font-size: map.get(variables.$font-size, 'md');
-    }
-
-    &__dot {
-      width: 12px;
-      height: 12px;
-      border-radius: 50%;
-      background: variables.$accentColor;
-      box-shadow: variables.$shadowGlowBlue;
-    }
-
-    &__divider {
-      color: variables.$borderColor;
-    }
-
-    &__sub {
-      color: variables.$textMutedColor;
-      font-size: map.get(variables.$font-size, 'sm');
-    }
-
-    &__controls {
-      @include t.flex-row(3);
-
-      flex-wrap: wrap;
-    }
-
-    &__correlation {
-      font-family: map.get(variables.$font-family, 'mono');
-      font-size: map.get(variables.$font-size, 'xs');
-      color: variables.$textMutedColor;
+      font-weight: map.get(variables.$font-weight, 'semibold');
+      letter-spacing: map.get(variables.$tracking, 'tight');
+      color: variables.$textPrimary;
     }
 
     &__main {
