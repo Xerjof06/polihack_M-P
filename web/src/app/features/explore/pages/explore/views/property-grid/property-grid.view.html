@@ -1,108 +1,98 @@
 <div class="cnPropertyGrid__header">
   <div>
-    <h1 class="cnPropertyGrid__title">Locuințe filtrate în Cluj-Napoca</h1>
+    <h1 class="cnPropertyGrid__title">Locuințe în Cluj-Napoca</h1>
     <p class="cnPropertyGrid__subtitle">
-      {{ properties().length }} proprietăți afișate • Preț corect calculat determinist
+      @if (loading()) {
+        Se încarcă proprietățile...
+      } @else {
+        {{ properties().length }} proprietăți disponibile
+      }
     </p>
   </div>
 </div>
 
 @if (loading()) {
-  <div class="cnPropertyGrid__items">
-    @for (slot of [1, 2, 3, 4]; track slot) {
-      <cn-skeleton kind="block" />
+  <div class="cnPropertyGrid__items" aria-busy="true">
+    @for (slot of skeletonSlots; track slot) {
+      <div class="cnPropertyGrid__skeleton">
+        <cn-skeleton kind="block" />
+      </div>
     }
   </div>
 } @else if (properties().length === 0) {
   <div class="cnPropertyGrid__empty">
-    <p>Nicio locuință nu corespunde tuturor filtrelor curente.</p>
+    <p class="cnPropertyGrid__empty-title">Nicio locuință nu corespunde filtrelor curente.</p>
+    <p class="cnPropertyGrid__empty-text">
+      Încearcă să ajustezi bugetul, cartierul sau criteriile selectate.
+    </p>
     <cn-button variant="primary" label="Resetează filtrele" (click)="resetFilters.emit()" />
   </div>
 } @else {
   <div class="cnPropertyGrid__items">
     @for (item of properties(); track item.id) {
-      <article class="cnPropertyCard" [class.is-highlighted]="highlightedId() === item.id">
-        <div
-          class="cnPropertyCard__media"
-          role="button"
-          tabindex="0"
-          [attr.aria-label]="'Vezi detalii pentru ' + item.title"
-          (click)="selectProperty.emit(item.id)"
-          (keydown.enter)="selectProperty.emit(item.id)"
-        >
-          @if (item.images.length > 0) {
-            <img
-              class="cnPropertyCard__img"
-              [src]="item.images[0]"
-              [alt]="item.title"
-              loading="lazy"
-            />
-          }
-          <div class="cnPropertyCard__badges">
-            <button
-              type="button"
-              class="cnPropertyCard__dismiss"
-              [attr.aria-label]="'Respinge ' + item.title"
-              (click)="dismissProperty.emit(item.id); $event.stopPropagation()"
-            >
-              ✕
-            </button>
-          </div>
+      <article
+        class="cnPropertyCard"
+        [class.is-highlighted]="highlightedId() === item.id"
+        role="button"
+        tabindex="0"
+        [attr.aria-label]="'Vezi detalii pentru ' + item.title"
+        (click)="selectProperty.emit(item.id)"
+        (keydown)="onCardKeydown($event, item.id)"
+      >
+        <div class="cnPropertyCard__media">
+          <img
+            class="cnPropertyCard__img"
+            [src]="resolvePropertyImageSrc(item)"
+            [alt]="item.title"
+            loading="lazy"
+            (error)="onImageError(item.id, $event)"
+          />
         </div>
 
         <div class="cnPropertyCard__body">
-          <div class="cnPropertyCard__price-row">
-            <span class="cnPropertyCard__price">{{ formatPrice(item.price) }} EUR</span>
+          <div class="cnPropertyCard__header">
+            <h2 class="cnPropertyCard__title">{{ item.title }}</h2>
+            <span class="cnPropertyCard__price">{{ formatPrice(item) }}</span>
           </div>
 
-          <h2
-            class="cnPropertyCard__title"
-            role="button"
-            tabindex="0"
-            (click)="selectProperty.emit(item.id)"
-            (keydown.enter)="selectProperty.emit(item.id)"
-          >
-            {{ item.title }}
-          </h2>
+          <p class="cnPropertyCard__meta">{{ metadataLine(item) }}</p>
 
-          <p class="cnPropertyCard__meta">
-            {{ item.neighborhoodName }} • {{ item.sqm }} mp • {{ item.rooms }} cam • Etaj
-            {{ item.floor }}/{{ item.totalFloors }}
-            {{ item.hasElevator ? '(lift)' : '(fără lift)' }}
-          </p>
-
-          <div class="cnPropertyCard__tags">
-            <span class="cnPropertyCard__tag">{{ heatingLabel(item.heatingType) }}</span>
-            @if (item.petFriendly) {
-              <span class="cnPropertyCard__tag">Pet-friendly</span>
-            }
-            @for (tag of item.vibeTags.slice(0, 2); track tag) {
-              <span class="cnPropertyCard__tag">{{ tag }}</span>
-            }
-          </div>
+          <p class="cnPropertyCard__description">{{ item.description }}</p>
 
           @if (item.redFlags.length > 0) {
-            <div class="cnPropertyCard__flag">⚠ {{ item.redFlags[0] }}</div>
+            <p class="cnPropertyCard__flag">{{ item.redFlags[0] }}</p>
           }
 
           <div class="cnPropertyCard__footer">
-            <button
-              type="button"
-              class="cnPropertyCard__icon-btn"
-              [class.is-active]="isFavorite(item.id)"
-              (click)="toggleFavorite.emit(item.id)"
+            <span
+              class="cnPropertyCard__mode"
+              [class.is-rent]="item.mode === 'rent'"
+              [class.is-buy]="item.mode === 'buy'"
             >
-              {{ isFavorite(item.id) ? '♥ Salvat' : '♡ Favorit' }}
-            </button>
+              {{ modeLabel(item.mode) }}
+            </span>
 
-            <button
-              type="button"
-              class="cnPropertyCard__icon-btn"
-              [class.is-active]="isCompared(item.id)"
-              (click)="toggleCompare.emit(item.id)"
-            >
-              {{ isCompared(item.id) ? '✓ În comparație' : '+ Compară' }}
-            </button>
+            <div class="cnPropertyCard__actions">
+              <button
+                type="button"
+                class="cnPropertyCard__action-btn"
+                [class.is-active]="isFavorite(item.id)"
+                [attr.aria-pressed]="isFavorite(item.id)"
+                (click)="onToggleFavorite($event, item.id)"
+              >
+                {{ isFavorite(item.id) ? '♥ Salvat' : '♡ Favorit' }}
+              </button>
+
+              <button
+                type="button"
+                class="cnPropertyCard__action-btn"
+                [class.is-active]="isCompared(item.id)"
+                [attr.aria-pressed]="isCompared(item.id)"
+                (click)="onToggleCompare($event, item.id)"
+              >
+                {{ isCompared(item.id) ? '✓ Comparat' : '+ Compară' }}
+              </button>
+            </div>
           </div>
         </div>
       </article>

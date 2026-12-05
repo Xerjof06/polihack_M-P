@@ -1,5 +1,14 @@
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
-import { formatEurAmount } from '@App/features/explore/helpers/price-format.helper';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  effect,
+  input,
+  output,
+  viewChild,
+} from '@angular/core';
+import { formatFloorLabel } from '@App/features/explore/helpers/property-display.helper';
+import { CnBasePropertyView } from '@App/features/explore/pages/explore/views/base-property.view';
 import type { CoreModels } from '@Core/models';
 import { CnButtonComponent } from '@Ui/index';
 
@@ -12,7 +21,7 @@ import { CnButtonComponent } from '@Ui/index';
     class: 'cnPropertyDetail',
   },
 })
-export class CnPropertyDetailView {
+export class CnPropertyDetailView extends CnBasePropertyView {
   public readonly analysis = input.required<CoreModels.PropertyAnalysis>();
   public readonly isFavorite = input.required<boolean>();
   public readonly redFlagHighlighted = input<boolean>(false);
@@ -21,8 +30,23 @@ export class CnPropertyDetailView {
   public readonly toggleFavorite = output<string>();
   public readonly requestViewing = output<string>();
 
-  protected formatPrice(price: number): string {
-    return formatEurAmount(price);
+  private readonly _detailHeading = viewChild<ElementRef<HTMLHeadingElement>>('detailHeading');
+
+  public constructor() {
+    super();
+
+    effect(() => {
+      const propertyId = this.analysis().property.id;
+      const heading = this._detailHeading()?.nativeElement;
+
+      if (propertyId.length > 0 && heading !== undefined) {
+        heading.focus();
+      }
+    });
+  }
+
+  protected floorText(property: CoreModels.Property): string {
+    return `${formatFloorLabel(property.floor)} / ${property.totalFloors}`;
   }
 
   protected heatingText(heating: CoreModels.HeatingType): string {

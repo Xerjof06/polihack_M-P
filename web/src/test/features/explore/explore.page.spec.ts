@@ -86,7 +86,7 @@ describe('CnExplorePage', () => {
     httpTesting.verify();
   });
 
-  it('loads neighborhoods, properties, and renders the 70/30 workspace with docked assistant', async () => {
+  it('loads neighborhoods, properties, and renders the 70/30 workspace with horizontal cards and docked assistant', async () => {
     const fixture = TestBed.createComponent(CnExplorePage);
     fixture.detectChanges();
 
@@ -104,7 +104,8 @@ describe('CnExplorePage', () => {
     expect(el.querySelector('.cnAssistantDock')).not.toBeNull();
     expect(el.querySelector('.cnPropertyCard__vibe')).toBeNull();
     expect(el.querySelector('.cnPropertyCard__verdict')).toBeNull();
-    expect(el.querySelector('.cnPropertyCard__price')?.textContent?.trim()).toBe('620 EUR');
+    expect(el.querySelector('.cnPropertyCard__price')?.textContent?.trim()).toBe('620 €/lună');
+    expect(el.querySelector('.cnPropertyCard__mode')?.textContent?.trim()).toBe('De închiriat');
   });
 
   it('renders an error notice when property search fails', async () => {
@@ -187,8 +188,8 @@ describe('CnExplorePage with CN-01 Mock Service', () => {
     const priceTexts = Array.from(el.querySelectorAll('.cnPropertyCard__price')).map(
       node => node.textContent?.trim() ?? '',
     );
-    expect(priceTexts.every(text => !text.includes('/lună'))).toBe(true);
-    expect(priceTexts.some(text => text === '265.000 EUR' || text === '148.000 EUR')).toBe(true);
+    expect(priceTexts.some(text => text === '265.000 €' || text === '148.000 €')).toBe(true);
+    expect(priceTexts.some(text => text === '650 €/lună')).toBe(true);
 
     const titleTexts = Array.from(el.querySelectorAll('.cnPropertyCard__title')).map(
       node => node.textContent?.trim() ?? '',
@@ -273,6 +274,8 @@ describe('CnExplorePage with CN-01 Mock Service', () => {
   });
 
   it('AC-CN-02-6: filters by Camere dropdown (2 and 3+) and restores full list with Resetează', async () => {
+    const searchSpy = vi.spyOn(propertiesApi, 'searchProperties');
+
     const fixture = TestBed.createComponent(CnExplorePage);
     fixture.detectChanges();
     await settleMockResponse(() => fixture.detectChanges());
@@ -289,24 +292,20 @@ describe('CnExplorePage with CN-01 Mock Service', () => {
     fixture.detectChanges();
     await settleMockResponse(() => fixture.detectChanges());
 
-    const twoRoomMetas = Array.from(el.querySelectorAll('.cnPropertyCard__meta'));
-    expect(twoRoomMetas.length).toBeGreaterThan(0);
-    expect(twoRoomMetas.every(node => node.textContent?.includes('2 cam'))).toBe(true);
+    expect(searchSpy.mock.calls.at(-1)?.[0].rooms).toBe(2);
+    const twoRoomCards = el.querySelectorAll('.cnPropertyCard').length;
+    expect(twoRoomCards).toBeGreaterThan(0);
+    expect(twoRoomCards).toBeLessThan(initialCount);
 
     roomsSelect.value = '3';
     roomsSelect.dispatchEvent(new Event('change'));
     fixture.detectChanges();
     await settleMockResponse(() => fixture.detectChanges());
 
-    const threePlusMetas = Array.from(el.querySelectorAll('.cnPropertyCard__meta'));
-    expect(threePlusMetas.length).toBeGreaterThan(0);
-    expect(
-      threePlusMetas.every(node => {
-        const match = /(\d+)\s+cam/.exec(node.textContent ?? '');
-
-        return match !== null && Number(match[1]) >= 3;
-      }),
-    ).toBe(true);
+    expect(searchSpy.mock.calls.at(-1)?.[0].rooms).toBe(3);
+    const threePlusCards = el.querySelectorAll('.cnPropertyCard').length;
+    expect(threePlusCards).toBeGreaterThan(0);
+    expect(threePlusCards).toBeLessThan(initialCount);
 
     const resetBtn = el.querySelector<HTMLButtonElement>('.cnFilterBar__reset');
     expect(resetBtn).not.toBeNull();
@@ -365,5 +364,78 @@ describe('CnExplorePage with CN-01 Mock Service', () => {
 
     expect(el.querySelector('cn-notice')).toBeNull();
     expect(el.querySelectorAll('.cnPropertyCard').length).toBeGreaterThan(0);
+  });
+
+  it('AC-CN-03-5 & AC-CN-03-6: opens detail view with focused heading and returns to feed preserving active filters', async () => {
+    const fixture = TestBed.createComponent(CnExplorePage);
+    fixture.detectChanges();
+    await settleMockResponse(() => fixture.detectChanges());
+
+    const el = fixture.nativeElement as HTMLElement;
+    const searchInput = el.querySelector<HTMLInputElement>('#cn-search-input');
+    const submitBtn = el.querySelector<HTMLButtonElement>('.cnFilterBar__submit button');
+    if (!searchInput || !submitBtn) {
+      throw new Error('Expected search input and submit button to exist');
+    }
+
+    searchInput.value = 'Centru';
+    searchInput.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    submitBtn.click();
+    fixture.detectChanges();
+    await settleMockResponse(() => fixture.detectChanges());
+
+    const filteredCount = el.querySelectorAll('.cnPropertyCard').length;
+    expect(filteredCount).toBeGreaterThan(0);
+
+    const firstCard = el.querySelector<HTMLElement>('.cnPropertyCard');
+    firstCard?.click();
+    fixture.detectChanges();
+    await settleMockResponse(() => fixture.detectChanges());
+
+    const detailHeading = el.querySelector<HTMLHeadingElement>('.cnPropertyDetail__title');
+    expect(detailHeading).not.toBeNull();
+    expect(document.activeElement).toBe(detailHeading);
+
+    const backButton = el.querySelector<HTMLButtonElement>('.cnPropertyDetail__topbar button');
+    backButton?.click();
+    fixture.detectChanges();
+
+    expect(el.querySelector('.cnPropertyDetail')).toBeNull();
+    expect(el.querySelectorAll('.cnPropertyCard').length).toBe(filteredCount);
+    expect(el.querySelector<HTMLInputElement>('#cn-search-input')?.value).toBe('Centru');
+  });
+
+  it('AC-CN-03-7: restores the listing feed when clicking Resetează filtrele from the empty state', async () => {
+    const fixture = TestBed.createComponent(CnExplorePage);
+    fixture.detectChanges();
+    await settleMockResponse(() => fixture.detectChanges());
+
+    const el = fixture.nativeElement as HTMLElement;
+    const initialCount = el.querySelectorAll('.cnPropertyCard').length;
+    expect(initialCount).toBeGreaterThan(0);
+
+    const searchInput = el.querySelector<HTMLInputElement>('#cn-search-input');
+    const submitBtn = el.querySelector<HTMLButtonElement>('.cnFilterBar__submit button');
+    if (!searchInput || !submitBtn) {
+      throw new Error('Expected search input and submit button to exist');
+    }
+
+    searchInput.value = 'inexistent-xyz';
+    searchInput.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    submitBtn.click();
+    fixture.detectChanges();
+    await settleMockResponse(() => fixture.detectChanges());
+
+    expect(el.querySelector('.cnPropertyGrid__empty')).not.toBeNull();
+
+    const resetButton = el.querySelector<HTMLButtonElement>('.cnPropertyGrid__empty button');
+    resetButton?.click();
+    fixture.detectChanges();
+    await settleMockResponse(() => fixture.detectChanges());
+
+    expect(el.querySelector('.cnPropertyGrid__empty')).toBeNull();
+    expect(el.querySelectorAll('.cnPropertyCard').length).toBe(initialCount);
   });
 });
