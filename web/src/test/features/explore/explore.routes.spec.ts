@@ -1,6 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { HttpAgent } from '@ag-ui/client';
@@ -8,8 +9,10 @@ import { provideCopilotKit } from '@copilotkit/angular';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ROUTES } from '@App/app.routes';
 import { EXPLORE_ROUTES } from '@App/features/explore/explore.routes';
+import { CnExplorePage } from '@App/features/explore/pages/explore/explore.page';
 import { CnMockPropertiesApiService } from '@App/features/explore/services/mock-properties-api.service';
 import { CnMockViewingsApiService } from '@App/features/explore/services/mock-viewings-api.service';
+import { CnWorkspaceStateService } from '@App/features/explore/services/workspace-state.service';
 import { CoreConstants } from '@Core/constants';
 import { CnHealthApiService } from '@Core/services/health-api.service';
 import { CnBaseMockApiService, MOCK_LATENCY_MS } from '@Core/services/mocks/base-mock-api.service';
@@ -57,8 +60,10 @@ describe('Explore Routes Mock Providers', () => {
     harness.detectChanges();
 
     const el = harness.routeNativeElement as HTMLElement;
+    const exploreDebugEl = harness.fixture.debugElement.query(By.directive(CnExplorePage));
+    const state = exploreDebugEl?.injector.get(CnWorkspaceStateService);
     expect(el.querySelectorAll('.cnPropertyCard').length).toBeGreaterThanOrEqual(12);
-    expect(el.querySelectorAll('#cn-neighborhood-select option').length).toBeGreaterThanOrEqual(7);
+    expect(state?.neighborhoods().length).toBeGreaterThanOrEqual(7);
     expect(el.querySelector('cn-notice')).toBeNull();
   });
 

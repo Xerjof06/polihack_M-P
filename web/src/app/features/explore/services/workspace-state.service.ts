@@ -49,10 +49,10 @@ const INITIAL_ASSISTANT_MESSAGE: AssistantChatEntry = {
 
 @Injectable()
 export class CnWorkspaceStateService {
-  public readonly mode = signal<CoreModels.ListingMode>('rent');
+  public readonly mode = signal<CoreModels.ListingFilterMode>('all');
   public readonly filters = signal<CoreModels.PropertyFilters>({
-    mode: 'rent',
-    maxPrice: 1200,
+    mode: 'all',
+    maxPrice: null,
     minSqm: null,
     rooms: null,
     neighborhoodId: null,

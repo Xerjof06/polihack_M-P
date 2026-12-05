@@ -5,12 +5,22 @@
 <header class="cnShell__header">
   <div class="cnShell__inner">
     <div class="cnShell__brand">
-      <span class="cnShell__brand-mark" aria-hidden="true">CN</span>
-      <span>CozyNest</span>
-    </div>
-    <div class="cnShell__meta">
-      <span class="cnShell__city-pill">Cluj-Napoca • Chirie &amp; Achiziție</span>
-      <cn-status [kind]="healthKind()" [label]="healthLabel()" />
+      <svg
+        class="cnShell__brand-icon"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <path d="M3 10.5 12 3l9 7.5" />
+        <path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5" />
+        <path d="M9.5 21v-6.5a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1V21" />
+      </svg>
+      <span class="cnShell__brand-name">CozyNest</span>
     </div>
   </div>
 </header>

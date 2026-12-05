@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { formatEurAmount } from '@App/features/explore/helpers/price-format.helper';
 import type { CoreModels } from '@Core/models';
 import { CnButtonComponent } from '@Ui/index';
 
@@ -19,6 +20,10 @@ export class CnPropertyDetailView {
   public readonly backToGrid = output<void>();
   public readonly toggleFavorite = output<string>();
   public readonly requestViewing = output<string>();
+
+  protected formatPrice(price: number): string {
+    return formatEurAmount(price);
+  }
 
   protected heatingText(heating: CoreModels.HeatingType): string {
     switch (heating) {

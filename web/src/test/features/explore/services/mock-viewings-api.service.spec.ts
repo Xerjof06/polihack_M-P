@@ -44,7 +44,7 @@ describe('CnMockViewingsApiService', () => {
 
     expect(created.id).toBeTruthy();
     expect(created.propertyId).toBe('prop-cj-29');
-    expect(created.propertyTitle).toBe('Ap. 2 camere, Str. Napoca');
+    expect(created.propertyTitle).toBe('Apartament 2 camere, Str. Napoca');
     expect(created.status).toBe('confirmed');
     expect(created.proposedPrice).toBe(630);
 
