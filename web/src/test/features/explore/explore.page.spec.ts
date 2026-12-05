@@ -104,7 +104,7 @@ describe('CnExplorePage', () => {
     expect(el.querySelector('.cnAssistantDock')).not.toBeNull();
     expect(el.querySelector('.cnPropertyCard__vibe')).toBeNull();
     expect(el.querySelector('.cnPropertyCard__verdict')).toBeNull();
-    expect(el.querySelector('.cnPropertyCard__price')?.textContent?.trim()).toBe('620 €/lună');
+    expect(el.querySelector('.cnPropertyCard__price')?.textContent?.trim()).toBe('620 €');
     expect(el.querySelector('.cnPropertyCard__mode')?.textContent?.trim()).toBe('De închiriat');
   });
 
@@ -188,8 +188,10 @@ describe('CnExplorePage with CN-01 Mock Service', () => {
     const priceTexts = Array.from(el.querySelectorAll('.cnPropertyCard__price')).map(
       node => node.textContent?.trim() ?? '',
     );
+    expect(priceTexts.every(text => !text.includes('/lună'))).toBe(true);
     expect(priceTexts.some(text => text === '265.000 €' || text === '148.000 €')).toBe(true);
-    expect(priceTexts.some(text => text === '650 €/lună')).toBe(true);
+    expect(priceTexts.some(text => text === '650 €')).toBe(true);
+    expect(el.querySelectorAll('.cnPropertyCard__mode').length).toBe(totalCount);
 
     const titleTexts = Array.from(el.querySelectorAll('.cnPropertyCard__title')).map(
       node => node.textContent?.trim() ?? '',
@@ -204,6 +206,7 @@ describe('CnExplorePage with CN-01 Mock Service', () => {
     expect(buyCount).toBeGreaterThan(0);
     expect(buyCount).toBeLessThan(totalCount);
     expect(heading()).toBe(`Apartamente de cumpărat (${buyCount})`);
+    expect(el.querySelectorAll('.cnPropertyCard__mode').length).toBe(0);
 
     rentBtn?.click();
     fixture.detectChanges();
@@ -213,6 +216,7 @@ describe('CnExplorePage with CN-01 Mock Service', () => {
     expect(rentCount).toBeGreaterThan(0);
     expect(buyCount + rentCount).toBe(totalCount);
     expect(heading()).toBe(`Apartamente de închiriat (${rentCount})`);
+    expect(el.querySelectorAll('.cnPropertyCard__mode').length).toBe(0);
 
     allBtn?.click();
     fixture.detectChanges();
@@ -220,6 +224,7 @@ describe('CnExplorePage with CN-01 Mock Service', () => {
 
     expect(cardsCount()).toBe(totalCount);
     expect(heading()).toBe(`Toate apartamentele (${totalCount})`);
+    expect(el.querySelectorAll('.cnPropertyCard__mode').length).toBe(totalCount);
   });
 
   it('AC-CN-02-5: searches trimmed neighborhood names (with and without diacritics) and ignores duplicate click while loading', async () => {

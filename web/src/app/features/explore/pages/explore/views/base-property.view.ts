@@ -39,7 +39,7 @@ export abstract class CnBasePropertyView {
   }
 
   protected formatPrice(property: CoreModels.Property): string {
-    return formatListingPrice(property.price, property.mode);
+    return formatListingPrice(property.price);
   }
 
   protected formatAmount(amount: number): string {

@@ -10,10 +10,8 @@ const CURATED_HIGHLIGHTS: readonly string[] = [
   'Centrală proprie',
 ];
 
-export function formatListingPrice(price: number, mode: CoreModels.ListingMode): string {
-  const formatted = formatEurAmount(price);
-
-  return mode === 'rent' ? `${formatted} €/lună` : `${formatted} €`;
+export function formatListingPrice(price: number): string {
+  return `${formatEurAmount(price)} €`;
 }
 
 export function formatFloorLabel(floor: number): string {
