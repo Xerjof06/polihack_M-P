@@ -96,12 +96,14 @@ describe('CnPropertyGridView', () => {
     properties?: readonly CoreModels.Property[];
     favoriteIds?: readonly string[];
     comparisonIds?: readonly string[];
+    activeMode?: CoreModels.ListingFilterMode;
     loading?: boolean;
   }) {
     const fixture = TestBed.createComponent(CnPropertyGridView);
     fixture.componentRef.setInput('properties', options.properties ?? []);
     fixture.componentRef.setInput('favoriteIds', options.favoriteIds ?? []);
     fixture.componentRef.setInput('comparisonIds', options.comparisonIds ?? []);
+    fixture.componentRef.setInput('activeMode', options.activeMode ?? 'all');
     fixture.componentRef.setInput('loading', options.loading ?? false);
     fixture.detectChanges();
 
@@ -131,9 +133,7 @@ describe('CnPropertyGridView', () => {
     expect(rentCard?.querySelector('.cnPropertyCard__title')?.textContent?.trim()).toBe(
       'Ap. 2 camere, Str. Napoca',
     );
-    expect(rentCard?.querySelector('.cnPropertyCard__price')?.textContent?.trim()).toBe(
-      '650 €/lună',
-    );
+    expect(rentCard?.querySelector('.cnPropertyCard__price')?.textContent?.trim()).toBe('650 €');
     expect(rentCard?.querySelector('.cnPropertyCard__meta')?.textContent?.trim()).toBe(
       'Centru · 56 mp · Etaj 3 · Mobilat modern',
     );
@@ -159,6 +159,18 @@ describe('CnPropertyGridView', () => {
     expect(buyCard?.querySelector('.cnPropertyCard__mode')?.classList.contains('is-buy')).toBe(
       true,
     );
+  });
+
+  it('hides redundant transaction mode pills when activeMode is buy or rent', () => {
+    const buyFixture = createView({ properties: [BUY_PROPERTY], activeMode: 'buy' });
+    expect(
+      (buyFixture.nativeElement as HTMLElement).querySelector('.cnPropertyCard__mode'),
+    ).toBeNull();
+
+    const rentFixture = createView({ properties: [RENT_PROPERTY], activeMode: 'rent' });
+    expect(
+      (rentFixture.nativeElement as HTMLElement).querySelector('.cnPropertyCard__mode'),
+    ).toBeNull();
   });
 
   it('AC-CN-03-3: swaps empty or broken image URLs to placeholder.jpg without looping error events', () => {

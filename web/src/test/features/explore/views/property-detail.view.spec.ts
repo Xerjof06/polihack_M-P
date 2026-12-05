@@ -97,7 +97,8 @@ describe('CnPropertyDetailView', () => {
     expect(heading?.getAttribute('tabindex')).toBe('-1');
     expect(document.activeElement).toBe(heading);
     expect(el.textContent).toContain('Ap. 2 camere, Str. Napoca');
-    expect(el.textContent).toContain('650 €/lună');
+    expect(el.textContent).toContain('650 €');
+    expect(el.textContent).not.toContain('650 €/lună');
     expect(el.textContent).toContain('Analiză Fair-Price');
     expect(el.querySelector<HTMLImageElement>('.cnPropertyDetail__img')?.getAttribute('src')).toBe(
       '/images/properties/prop-cj-29.jpg',
