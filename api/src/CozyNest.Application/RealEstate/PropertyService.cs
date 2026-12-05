@@ -21,7 +21,8 @@ internal sealed class PropertyService(
 
         IEnumerable<PropertyListing> filtered = properties;
 
-        if (!string.IsNullOrWhiteSpace(query.Mode))
+        if (!string.IsNullOrWhiteSpace(query.Mode)
+            && !string.Equals(query.Mode, ListingModes.All, StringComparison.OrdinalIgnoreCase))
         {
             filtered = filtered.Where(p => string.Equals(p.Mode, query.Mode, StringComparison.OrdinalIgnoreCase));
         }
@@ -87,7 +88,9 @@ internal sealed class PropertyService(
                 p.Title.Contains(term, StringComparison.OrdinalIgnoreCase)
                 || p.Description.Contains(term, StringComparison.OrdinalIgnoreCase)
                 || p.Address.Contains(term, StringComparison.OrdinalIgnoreCase)
-                || p.VibeTags.Any(tag => tag.Contains(term, StringComparison.OrdinalIgnoreCase)));
+                || p.VibeTags.Any(tag => tag.Contains(term, StringComparison.OrdinalIgnoreCase))
+                || (neighborhoodById.TryGetValue(p.NeighborhoodId, out Neighborhood? nb)
+                    && nb.Name.Contains(term, StringComparison.OrdinalIgnoreCase)));
         }
 
         List<PropertyResponseDto> results = [];
