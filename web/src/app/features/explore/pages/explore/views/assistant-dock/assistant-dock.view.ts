@@ -1,13 +1,14 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  ElementRef,
   effect,
-  inject,
   input,
   output,
-  signal,
+  viewChild,
 } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { CnBaseAssistantView } from '@App/features/explore/pages/explore/views/base-assistant.view';
 import { AssistantChatEntry } from '@App/features/explore/services/workspace-state.service';
 import type { CoreModels } from '@Core/models';
 import { CnFocusFirstInvalidDirective } from '@Shared/directives/focus-first-invalid.directive';
@@ -35,9 +36,7 @@ export interface ViewingApprovalSubmission {
     class: 'cnAssistantDock',
   },
 })
-export class CnAssistantDockView {
-  private readonly _fb = inject(FormBuilder);
-
+export class CnAssistantDockView extends CnBaseAssistantView {
   public readonly messages = input.required<readonly AssistantChatEntry[]>();
   public readonly quickChips = input.required<readonly CoreModels.QuickChip[]>();
   public readonly isRunning = input.required<boolean>();
@@ -53,18 +52,24 @@ export class CnAssistantDockView {
   public readonly collapse = output<void>();
   public readonly focusProperty = output<string>();
 
-  protected readonly promptText = signal<string>('');
+  private readonly _messagesContainer = viewChild<ElementRef<HTMLDivElement>>('messagesContainer');
+  private readonly _composerInput = viewChild<ElementRef<HTMLTextAreaElement>>('composerInput');
 
-  protected readonly viewingForm = this._fb.nonNullable.group({
-    proposedDateTime: ['', Validators.required],
-    proposedPrice: [''],
-    messageToOwner: [
-      '',
-      [Validators.required, Validators.minLength(5), Validators.maxLength(1000)],
-    ],
+  protected readonly viewingForm = new FormGroup({
+    proposedDateTime: new FormControl<string>('', {
+      nonNullable: true,
+      validators: [Validators.required],
+    }),
+    proposedPrice: new FormControl<string>('', { nonNullable: true }),
+    messageToOwner: new FormControl<string>('', {
+      nonNullable: true,
+      validators: [Validators.required, Validators.minLength(5), Validators.maxLength(1000)],
+    }),
   });
 
   public constructor() {
+    super();
+
     effect(() => {
       const draft = this.pendingDraft();
 
@@ -79,61 +84,37 @@ export class CnAssistantDockView {
         messageToOwner: draft.messageToOwner,
       });
     });
-  }
 
-  protected onPromptInput(event: Event): void {
-    const target = event.target;
+    effect(() => {
+      const messageCount = this.messages().length;
+      const running = this.isRunning();
+      const hasDraft = this.pendingDraft() !== null;
+      const container = this._messagesContainer()?.nativeElement;
 
-    if (target instanceof HTMLTextAreaElement) {
-      this.promptText.set(target.value);
-    }
-  }
-
-  protected onComposerKeydown(event: KeyboardEvent): void {
-    if (event.key === 'Enter' && !event.shiftKey) {
-      event.preventDefault();
-      this.submitPrompt();
-    }
-  }
-
-  protected submitPrompt(): void {
-    const trimmed = this.promptText().trim();
-
-    if (trimmed.length === 0 || this.isRunning()) {
-      return;
-    }
-
-    this.promptText.set('');
-    this.sendPrompt.emit(trimmed);
-  }
-
-  protected onChipClick(chip: CoreModels.QuickChip): void {
-    if (!this.isRunning()) {
-      this.sendPrompt.emit(chip.prompt);
-    }
-  }
-
-  protected onFileSelected(event: Event): void {
-    const target = event.target;
-
-    if (!(target instanceof HTMLInputElement) || !target.files || target.files.length === 0) {
-      return;
-    }
-
-    const file = target.files[0];
-
-    if (!file) {
-      return;
-    }
-
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === 'string') {
-        void this.extractVibeAndEmit(reader.result, file.name);
+      if (messageCount <= 1) {
+        this.resetAnsweredQuestions();
       }
-    };
-    reader.readAsDataURL(file);
-    target.value = '';
+
+      if (container !== undefined && (messageCount > 0 || running || hasDraft)) {
+        this.scrollContainerToBottom(container);
+      }
+    });
+  }
+
+  protected override isBusy(): boolean {
+    return this.isRunning();
+  }
+
+  protected override emitPrompt(prompt: string): void {
+    this.sendPrompt.emit(prompt);
+  }
+
+  protected override emitReset(): void {
+    this.resetChat.emit();
+  }
+
+  protected onResetChat(): void {
+    this.resetConversation(this._composerInput()?.nativeElement);
   }
 
   protected submitViewingApproval(): void {
@@ -159,75 +140,6 @@ export class CnAssistantDockView {
       proposedDateTime: isoDate,
       proposedPrice,
       messageToOwner: raw.messageToOwner.trim(),
-    });
-  }
-
-  private async extractVibeAndEmit(imageDataUrl: string, fileName: string): Promise<void> {
-    const hints = await this.analyzeImageVibeHints(imageDataUrl, fileName);
-    this.uploadInspiration.emit({
-      imageDataUrl,
-      vibeHints: hints,
-      fileName,
-    });
-  }
-
-  private analyzeImageVibeHints(dataUrl: string, fileName: string): Promise<readonly string[]> {
-    return new Promise(resolve => {
-      const img = new Image();
-      img.onload = () => {
-        try {
-          const canvas = document.createElement('canvas');
-          canvas.width = 24;
-          canvas.height = 24;
-          const ctx = canvas.getContext('2d');
-
-          if (!ctx) {
-            resolve(['cozy', 'scandinavian', 'bright']);
-
-            return;
-          }
-
-          ctx.drawImage(img, 0, 0, 24, 24);
-          const pixels = ctx.getImageData(0, 0, 24, 24).data;
-          let rSum = 0;
-          let gSum = 0;
-          let bSum = 0;
-          const count = pixels.length / 4;
-
-          for (let i = 0; i < pixels.length; i += 4) {
-            rSum += pixels[i] ?? 0;
-            gSum += pixels[i + 1] ?? 0;
-            bSum += pixels[i + 2] ?? 0;
-          }
-
-          const rAvg = rSum / count;
-          const gAvg = gSum / count;
-          const bAvg = bSum / count;
-          const luminance = (0.299 * rAvg + 0.587 * gAvg + 0.114 * bAvg) / 255;
-
-          const hints: string[] = ['cozy'];
-
-          if (luminance >= 0.52) {
-            hints.push('bright');
-          }
-
-          if (rAvg >= bAvg + 10) {
-            hints.push('scandinavian');
-          } else {
-            hints.push('modern');
-          }
-
-          if (fileName.toLowerCase().includes('quiet')) {
-            hints.push('quiet');
-          }
-
-          resolve(hints);
-        } catch {
-          resolve(['cozy', 'scandinavian', 'bright']);
-        }
-      };
-      img.onerror = () => resolve(['cozy', 'scandinavian', 'bright']);
-      img.src = dataUrl;
     });
   }
 

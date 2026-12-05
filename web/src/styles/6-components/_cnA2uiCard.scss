@@ -6,11 +6,78 @@
   .cnA2uiCard {
     @include t.flex-col(2);
 
+    min-width: 0;
     padding: map.get(variables.$spacing, 4);
     border: 1px solid variables.$borderSubtle;
     border-radius: map.get(variables.$radius, 'md');
     background: variables.$bgSurface;
     box-shadow: variables.$shadowCard;
+
+    &--question {
+      gap: map.get(variables.$spacing, 3);
+      background: variables.$bgSurface;
+
+      &.is-answered {
+        background: variables.$bgPage;
+      }
+    }
+
+    &__question {
+      font-size: map.get(variables.$font-size, 'base');
+      font-weight: map.get(variables.$font-weight, 'semibold');
+      color: variables.$textPrimary;
+      line-height: map.get(variables.$leading, 'tight');
+    }
+
+    &__options {
+      @include t.flex-col(2);
+    }
+
+    &__option {
+      @include t.flex-between(2);
+
+      width: 100%;
+      padding: map.get(variables.$spacing, 2) map.get(variables.$spacing, 3);
+      border: 1px solid variables.$borderSubtle;
+      border-radius: map.get(variables.$radius, 'sm');
+      background: variables.$bgSurface;
+      color: variables.$textPrimary;
+      font: inherit;
+      font-size: map.get(variables.$font-size, 'sm');
+      font-weight: map.get(variables.$font-weight, 'medium');
+      text-align: left;
+      cursor: pointer;
+      transition:
+        border-color map.get(variables.$motion, 'fast') map.get(variables.$motion, 'easing'),
+        background-color map.get(variables.$motion, 'fast') map.get(variables.$motion, 'easing'),
+        color map.get(variables.$motion, 'fast') map.get(variables.$motion, 'easing');
+
+      &:hover:not(:disabled) {
+        border-color: variables.$borderStrong;
+        background: variables.$bgSubtle;
+      }
+
+      &:focus-visible {
+        @include t.focus-ring;
+      }
+
+      &:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+      }
+
+      &.is-selected {
+        border-color: variables.$accentPrimary;
+        background: variables.$accentSoft;
+        color: variables.$accentPrimary;
+        opacity: 1;
+      }
+    }
+
+    &__arrow {
+      flex-shrink: 0;
+      color: variables.$textMuted;
+    }
 
     &__header {
       @include t.flex-between(2);
@@ -31,6 +98,12 @@
       font-weight: map.get(variables.$font-weight, 'semibold');
     }
 
+    &__summary {
+      font-size: map.get(variables.$font-size, 'xs');
+      color: variables.$textSecondary;
+      line-height: map.get(variables.$leading, 'body');
+    }
+
     &__row {
       @include t.flex-between(2);
 
@@ -47,6 +120,12 @@
       margin: 0;
       padding-left: map.get(variables.$spacing, 4);
       font-size: map.get(variables.$font-size, 'xs');
+      color: variables.$textSecondary;
+    }
+
+    &__label {
+      font-size: map.get(variables.$font-size, 'xs');
+      font-weight: map.get(variables.$font-weight, 'semibold');
       color: variables.$textSecondary;
     }
 

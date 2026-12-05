@@ -13,7 +13,7 @@
     line-height: map.get(variables.$leading, 'body');
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   button {
