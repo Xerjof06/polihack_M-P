@@ -22,8 +22,12 @@
     &__aside {
       position: sticky;
       top: calc(#{map.get(variables.$layout, 'topbar-height')} + #{map.get(variables.$spacing, 4)});
+      align-self: start;
       height: calc(
         100vh - #{map.get(variables.$layout, 'topbar-height')} - #{map.get(variables.$spacing, 7)}
+      );
+      max-height: calc(
+        100dvh - #{map.get(variables.$layout, 'topbar-height')} - #{map.get(variables.$spacing, 7)}
       );
       min-width: 0;
     }

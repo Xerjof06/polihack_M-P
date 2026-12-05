@@ -67,10 +67,15 @@ export class CnExplorePage implements OnInit {
 
   private readonly _searchTrigger$ = new Subject<CoreModels.PropertyFilters>();
   private readonly _pendingA2UiCards = signal<CoreModels.A2UiPayload[]>([]);
+  private readonly _agentBusy = signal<boolean>(false);
   private _activeSearchId = 0;
+  private _currentRunFailed = false;
+  private _lastHandledAssistantMessageId: string | null = null;
 
   protected readonly state = inject(CnWorkspaceStateService);
-  protected readonly isAgentRunning = computed(() => this._agentStore().isRunning());
+  protected readonly isAgentRunning = computed(
+    () => this._agentBusy() || this._agentStore().isRunning(),
+  );
   protected readonly viewingBusy = signal<boolean>(false);
 
   public constructor() {
@@ -322,12 +327,24 @@ export class CnExplorePage implements OnInit {
   }
 
   protected onSendPrompt(prompt: string): void {
-    this.state.addUserChatEntry(prompt);
-    void this.dispatchAgentRun(prompt);
+    const trimmed = prompt.trim();
+
+    if (trimmed.length === 0 || this.isAgentRunning()) {
+      return;
+    }
+
+    this.state.notice.set(null);
+    this.state.addUserChatEntry(trimmed);
+    void this.dispatchAgentRun(trimmed);
   }
 
   protected onUploadInspiration(upload: InspirationPhotoUpload): void {
+    if (this.isAgentRunning()) {
+      return;
+    }
+
     const prompt = `Am încărcat poza „${upload.fileName}” de inspirație. Caută apartamente cu vibe: ${upload.vibeHints.join(', ')}.`;
+    this.state.notice.set(null);
     this.state.addUserChatEntry(prompt, upload.imageDataUrl);
     void this.dispatchAgentRun(prompt, {
       inspirationImage: upload.imageDataUrl,
@@ -336,6 +353,9 @@ export class CnExplorePage implements OnInit {
   }
 
   protected onResetChat(): void {
+    this._pendingA2UiCards.set([]);
+    this._currentRunFailed = false;
+    this._lastHandledAssistantMessageId = null;
     this.state.resetChat();
     this._agentStore().agent.setMessages([]);
   }
@@ -350,8 +370,10 @@ export class CnExplorePage implements OnInit {
       return;
     }
 
+    this._agentBusy.set(true);
+    this._currentRunFailed = false;
     this._pendingA2UiCards.set([]);
-    this.state.activeStep.set('Conectare la CozyNest Agent...');
+    this.state.activeStep.set('Analizez preferințele tale...');
     coreAgent.setState(this.state.sharedStateSnapshot());
     coreAgent.addMessage({
       id: `user-${Date.now()}`,
@@ -365,11 +387,17 @@ export class CnExplorePage implements OnInit {
         forwardedProps,
       });
     } catch (error: unknown) {
+      this._currentRunFailed = true;
+      this._pendingA2UiCards.set([]);
+      const fallback = `${this._errorHandler.handleError(error)} Încearcă din nou.`;
+      const detail =
+        error instanceof Error && error.message.trim().length > 0 ? error.message.trim() : fallback;
       this.state.notice.set({
         kind: 'danger',
-        text: this._errorHandler.handleError(error),
+        text: detail,
       });
     } finally {
+      this._agentBusy.set(false);
       this.state.activeStep.set(null);
     }
   }
@@ -511,21 +539,40 @@ export class CnExplorePage implements OnInit {
         }
       },
       onRunFinalized: ({ messages }) => {
+        this._agentBusy.set(false);
         this.state.activeStep.set(null);
+
+        if (this._currentRunFailed) {
+          this._pendingA2UiCards.set([]);
+
+          return;
+        }
+
         const latestAssistant = [...messages]
           .reverse()
           .find(msg => msg.role === 'assistant' && typeof msg.content === 'string');
 
-        if (latestAssistant && typeof latestAssistant.content === 'string') {
+        if (
+          latestAssistant &&
+          typeof latestAssistant.content === 'string' &&
+          latestAssistant.id !== this._lastHandledAssistantMessageId
+        ) {
+          this._lastHandledAssistantMessageId = latestAssistant.id;
           this.state.addAssistantChatEntry(latestAssistant.content, this._pendingA2UiCards());
           this._pendingA2UiCards.set([]);
         }
       },
       onRunFailed: ({ error }) => {
+        this._currentRunFailed = true;
+        this._agentBusy.set(false);
+        this._pendingA2UiCards.set([]);
         this.state.activeStep.set(null);
         this.state.notice.set({
           kind: 'danger',
-          text: error.message || 'Eroare la rularea CozyNest Agent.',
+          text:
+            error.message.trim().length > 0
+              ? error.message.trim()
+              : 'Eroare la rularea asistentului. Încearcă din nou.',
         });
       },
     });
