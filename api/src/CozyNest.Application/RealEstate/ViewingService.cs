@@ -70,4 +70,7 @@ internal sealed class ViewingService(
             Status: entity.Status,
             CreatedAt: entity.CreatedAt));
     }
+
+    public Task ResetAll(CancellationToken cancellationToken = default) =>
+        viewingRequestRepository.DeleteAllAsync(cancellationToken);
 }

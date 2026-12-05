@@ -8,7 +8,9 @@ namespace CozyNest.Api.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-public sealed class ViewingsController(IViewingService viewingService) : ControllerBase
+public sealed class ViewingsController(
+    IViewingService viewingService,
+    IHostEnvironment hostEnvironment) : ControllerBase
 {
     [HttpGet]
     [ProducesResponseType<IReadOnlyList<ViewingRequestResponseDto>>(StatusCodes.Status200OK)]
@@ -30,5 +32,20 @@ public sealed class ViewingsController(IViewingService viewingService) : Control
         Outcome<ViewingRequestResponseDto> outcome = await viewingService.Create(request, cancellationToken);
 
         return OutcomeResults.Ok(outcome);
+    }
+
+    [HttpDelete]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Delete(CancellationToken cancellationToken)
+    {
+        if (!hostEnvironment.IsDevelopment())
+        {
+            return NotFound();
+        }
+
+        await viewingService.ResetAll(cancellationToken);
+
+        return NoContent();
     }
 }

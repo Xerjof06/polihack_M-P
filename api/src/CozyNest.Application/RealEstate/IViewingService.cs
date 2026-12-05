@@ -9,4 +9,6 @@ public interface IViewingService
     Task<Outcome<ViewingRequestResponseDto>> Create(
         CreateViewingRequestDto request,
         CancellationToken cancellationToken = default);
+
+    Task ResetAll(CancellationToken cancellationToken = default);
 }

@@ -35,6 +35,7 @@ if (app.Environment.IsDevelopment())
 
 app.UseMiddleware<RequestCorrelationMiddleware>();
 app.UseExceptionHandler(new ExceptionHandlerOptions { ExceptionHandler = _ => Task.CompletedTask });
+app.UseStaticFiles();
 app.UseRouting();
 app.UseCors("CozyNestCors");
 app.MapControllers();

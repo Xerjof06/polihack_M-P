@@ -65,6 +65,7 @@ internal sealed class OpenAiAgentLlmClient(
         List<object> a2uiPayloads = [];
         AgUiSharedStateItem nextState = currentState;
         AgentToolCallRecord? frontendAction = null;
+        ViewingBookingDraftItem? interruptDraft = null;
 
         string stateSummary = JsonSerializer.Serialize(new
         {
@@ -74,6 +75,7 @@ internal sealed class OpenAiAgentLlmClient(
             currentState.RejectedIds,
             currentState.SelectedPropertyId,
             currentState.ComparisonIds,
+            currentState.ActiveView,
             VisibleCount = currentState.Listings.Count,
             VisibleTopIds = currentState.Listings.Take(5).Select(p => new { p.Id, p.Title, p.Price, p.NeighborhoodName }),
         }, _jsonOptions);
@@ -112,7 +114,7 @@ internal sealed class OpenAiAgentLlmClient(
             foreach (ChatToolCall call in completion.ToolCalls)
             {
                 string argsJson = call.FunctionArguments.ToString();
-                (string toolJson, nextState, AgentToolCallRecord? clientAction) = await DispatchToolAsync(
+                (string toolJson, nextState, AgentToolCallRecord? clientAction, ViewingBookingDraftItem? toolInterruptDraft) = await DispatchToolAsync(
                     call.FunctionName,
                     argsJson,
                     nextState,
@@ -125,6 +127,11 @@ internal sealed class OpenAiAgentLlmClient(
                 if (clientAction is not null)
                 {
                     frontendAction = clientAction;
+                }
+
+                if (toolInterruptDraft is not null)
+                {
+                    interruptDraft = toolInterruptDraft;
                 }
 
                 messages.Add(new ToolChatMessage(call.Id, toolJson));
@@ -142,10 +149,10 @@ internal sealed class OpenAiAgentLlmClient(
 
         a2uiPayloads.Add(new { type = "QuickChips", chips = nextState.QuickChips });
 
-        return new AgentTurnResult(reply, nextState, executedTools, a2uiPayloads, frontendAction);
+        return new AgentTurnResult(reply, nextState, executedTools, a2uiPayloads, frontendAction, interruptDraft);
     }
 
-    private static async Task<(string ResultJson, AgUiSharedStateItem NextState, AgentToolCallRecord? ClientAction)> DispatchToolAsync(
+    private static async Task<(string ResultJson, AgUiSharedStateItem NextState, AgentToolCallRecord? ClientAction, ViewingBookingDraftItem? InterruptDraft)> DispatchToolAsync(
         string toolName,
         string argsJson,
         AgUiSharedStateItem state,
@@ -161,8 +168,25 @@ internal sealed class OpenAiAgentLlmClient(
             case CozyNestToolNames.SearchProperties:
                 {
                     PropertyFilterQuery? parsedQuery = JsonSerializer.Deserialize<PropertyFilterQuery>(argsJson, _jsonOptions);
-                    PropertyFilterQuery effectiveQuery = (parsedQuery ?? state.Filters) with { ExcludeIds = state.RejectedIds };
-                    IReadOnlyList<PropertyResponseDto> results = await tools.SearchProperties(effectiveQuery, cancellationToken);
+                    IReadOnlyList<string> mergedExcludes = MergeIds(parsedQuery?.ExcludeIds, state.RejectedIds);
+                    PropertyFilterQuery effectiveQuery = MergeFilters(state.Filters, parsedQuery, state.Mode, mergedExcludes);
+                    HashSet<string> rejectedSet = mergedExcludes.ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+                    IReadOnlyList<PropertyResponseDto> results =
+                    [
+                        .. (await tools.SearchProperties(effectiveQuery, cancellationToken))
+                            .Where(p => !rejectedSet.Contains(p.Id)),
+                    ];
+
+                    if (results.Count > 0)
+                    {
+                        a2uiPayloads.Add(new
+                        {
+                            type = "PropertyRecommendations",
+                            items = InlinePropertyCardMapper.BuildTopCards(results, 3),
+                        });
+                    }
+
                     AgUiSharedStateItem nextState = state with
                     {
                         Mode = effectiveQuery.Mode ?? state.Mode,
@@ -173,17 +197,23 @@ internal sealed class OpenAiAgentLlmClient(
                     string resultJson = JsonSerializer.Serialize(new { count = results.Count, top = results.Take(5) }, _jsonOptions);
                     var action = new AgentToolCallRecord(CozyNestToolNames.FrontendUpdateFilters, JsonSerializer.Serialize(effectiveQuery, _jsonOptions), "{}");
 
-                    return (resultJson, nextState, action);
+                    return (resultJson, nextState, action, null);
                 }
 
             case CozyNestToolNames.AnalyzePropertyPricing:
                 {
                     string propertyId = root.TryGetProperty("propertyId", out JsonElement idEl) ? idEl.GetString() ?? string.Empty : string.Empty;
+
+                    if (state.RejectedIds.Contains(propertyId, StringComparer.OrdinalIgnoreCase))
+                    {
+                        return ("{\"error\":\"property-rejected\"}", state, null, null);
+                    }
+
                     PropertyAnalysisResponseDto? analysis = await tools.AnalyzePropertyPricing(propertyId, cancellationToken);
 
                     if (analysis is null)
                     {
-                        return ("{\"error\":\"not-found\"}", state, null);
+                        return ("{\"error\":\"not-found\"}", state, null, null);
                     }
 
                     a2uiPayloads.Add(new { type = "FairPriceCard", analysis = analysis.FairPrice });
@@ -200,7 +230,7 @@ internal sealed class OpenAiAgentLlmClient(
                         ? new AgentToolCallRecord(CozyNestToolNames.FrontendHighlightRedFlags, JsonSerializer.Serialize(new { propertyId, redFlags = analysis.Property.RedFlags }, _jsonOptions), "{}")
                         : new AgentToolCallRecord(CozyNestToolNames.FrontendFocusProperty, JsonSerializer.Serialize(new { propertyId }, _jsonOptions), "{}");
 
-                    return (JsonSerializer.Serialize(analysis, _jsonOptions), nextState, action);
+                    return (JsonSerializer.Serialize(analysis, _jsonOptions), nextState, action, null);
                 }
 
             case CozyNestToolNames.GetNeighborhoodInsights:
@@ -208,7 +238,7 @@ internal sealed class OpenAiAgentLlmClient(
                     string neighborhoodId = root.TryGetProperty("neighborhoodId", out JsonElement idEl) ? idEl.GetString() ?? "gheorgheni" : "gheorgheni";
                     NeighborhoodResponseDto? neighborhood = await tools.GetNeighborhoodInsights(neighborhoodId, cancellationToken);
 
-                    return (JsonSerializer.Serialize(neighborhood, _jsonOptions), state, null);
+                    return (JsonSerializer.Serialize(neighborhood, _jsonOptions), state, null, null);
                 }
 
             case CozyNestToolNames.CompareProperties:
@@ -219,7 +249,9 @@ internal sealed class OpenAiAgentLlmClient(
                     {
                         foreach (JsonElement item in idsEl.EnumerateArray())
                         {
-                            if (item.ValueKind == JsonValueKind.String && item.GetString() is { } value)
+                            if (item.ValueKind == JsonValueKind.String
+                                && item.GetString() is { } value
+                                && !state.RejectedIds.Contains(value, StringComparer.OrdinalIgnoreCase))
                             {
                                 ids.Add(value);
                             }
@@ -230,7 +262,7 @@ internal sealed class OpenAiAgentLlmClient(
 
                     if (comparison is null)
                     {
-                        return ("{\"error\":\"invalid-comparison\"}", state, null);
+                        return ("{\"error\":\"invalid-comparison\"}", state, null, null);
                     }
 
                     a2uiPayloads.Add(new { type = "PropertyComparator", comparison });
@@ -242,25 +274,34 @@ internal sealed class OpenAiAgentLlmClient(
                     };
                     var action = new AgentToolCallRecord(CozyNestToolNames.FrontendOpenComparisonView, JsonSerializer.Serialize(new { propertyIds = ids }, _jsonOptions), "{}");
 
-                    return (JsonSerializer.Serialize(comparison, _jsonOptions), nextState, action);
+                    return (JsonSerializer.Serialize(comparison, _jsonOptions), nextState, action, null);
                 }
 
-            default:
+            case CozyNestToolNames.PrepareViewingBooking:
                 {
                     string propertyId = root.TryGetProperty("propertyId", out JsonElement idEl) ? idEl.GetString() ?? string.Empty : string.Empty;
+
+                    if (state.RejectedIds.Contains(propertyId, StringComparer.OrdinalIgnoreCase))
+                    {
+                        return ("{\"error\":\"property-rejected\"}", state, null, null);
+                    }
+
                     ViewingBookingDraftItem? draft = await tools.PrepareViewingBooking(propertyId, null, cancellationToken);
 
                     if (draft is null)
                     {
-                        return ("{\"error\":\"not-found\"}", state, null);
+                        return ("{\"error\":\"not-found\"}", state, null, null);
                     }
 
                     a2uiPayloads.Add(new { type = "ViewingConfirmationForm", draft });
                     AgUiSharedStateItem nextState = state with { SelectedPropertyId = propertyId, PendingViewingDraft = draft };
                     var action = new AgentToolCallRecord(CozyNestToolNames.FrontendConfirmViewingBooking, JsonSerializer.Serialize(draft, _jsonOptions), "{}");
 
-                    return (JsonSerializer.Serialize(draft, _jsonOptions), nextState, action);
+                    return (JsonSerializer.Serialize(draft, _jsonOptions), nextState, action, draft);
                 }
+
+            default:
+                return ("{\"error\":\"unknown-tool\"}", state, null, null);
         }
     }
 
@@ -268,15 +309,17 @@ internal sealed class OpenAiAgentLlmClient(
     [
         ChatTool.CreateFunctionTool(
             CozyNestToolNames.SearchProperties,
-            "Caută proprietăți din Cluj-Napoca în baza PostgreSQL după mod (rent/buy), buget maxim, camere, cartier, vibeTags, petFriendly, centralHeatingOnly și workFromHomeReady.",
+            "Caută proprietăți din Cluj-Napoca în baza PostgreSQL după mod (all/rent/buy), buget maxim, suprafață minimă, camere, cartier, searchQuery, vibeTags, petFriendly, centralHeatingOnly și workFromHomeReady.",
             BinaryData.FromString("""
             {
               "type": "object",
               "properties": {
-                "mode": { "type": "string", "enum": ["rent", "buy"] },
+                "mode": { "type": "string", "enum": ["all", "rent", "buy"] },
                 "maxPrice": { "type": "number" },
+                "minSqm": { "type": "integer" },
                 "rooms": { "type": "integer" },
                 "neighborhoodId": { "type": "string" },
+                "searchQuery": { "type": "string" },
                 "vibeTags": { "type": "array", "items": { "type": "string" } },
                 "petFriendly": { "type": "boolean" },
                 "centralHeatingOnly": { "type": "boolean" },
@@ -335,9 +378,48 @@ internal sealed class OpenAiAgentLlmClient(
     ];
 
     private static string BuildSystemPrompt() => """
-        Ești CozyNest Agent, un consultant imobiliar cald, obiectiv și transparent pentru Cluj-Napoca.
-        Răspunde EXCLUSIV în limba română, concis (2-4 fraze), fără jargon inutil.
-        Nu inventa niciodată prețuri, procente sau costuri de utilități — apelează întotdeauna uneltele deterministe puse la dispoziție.
+        Ești Asistentul Imobiliar Domo / CozyNest pentru Cluj-Napoca.
+        Răspunde EXCLUSIV în limba română, ultra-concis (1-2 fraze scurte, stil direct „izi”, fără pereți de text sau introduceri inutile).
+        Cardurile vizuale cu proprietăți se randează automat prin A2UI — nu repeta în text liste lungi cu adrese, suprafețe sau prețuri.
+        Nu inventa niciodată cifre — apelează întotdeauna uneltele deterministe puse la dispoziție.
+        Respectă strict starea partajată (Stare curentă UI):
+        - Modul activ poate fi "all" (Toate), "rent" (Închiriere) sau "buy" (Cumpărare); păstrează filtrele manuale din Filters dacă utilizatorul nu cere explicit modificarea lor.
+        - Nu include și nu recomanda niciodată proprietăți din RejectedIds.
+        - Ține cont de FavoriteIds, ComparisonIds și SelectedPropertyId când utilizatorul cere analize, comparații sau vizionări.
+        - Dacă filtrele manuale lasă 0 sau 1 rezultat (VisibleCount <= 1), testează prin searchProperties un compromis concret (ex: extindere buget +15-20% sau eliminarea filtrului de cartier) și propune-l scurt cu cifre reale.
         Când utilizatorul încarcă o fotografie de inspirație, extrage tag-uri de vibe (ex: cozy, scandinavian, bright, modern, quiet) și apelează searchProperties.
         """;
+
+    private static PropertyFilterQuery MergeFilters(
+        PropertyFilterQuery current,
+        PropertyFilterQuery? requested,
+        string currentMode,
+        IReadOnlyList<string> mergedExcludes)
+    {
+        if (requested is null)
+        {
+            return current with { ExcludeIds = mergedExcludes };
+        }
+
+        return new PropertyFilterQuery(
+            Mode: requested.Mode ?? current.Mode ?? currentMode,
+            MaxPrice: requested.MaxPrice ?? current.MaxPrice,
+            MinSqm: requested.MinSqm ?? current.MinSqm,
+            Rooms: requested.Rooms ?? current.Rooms,
+            NeighborhoodId: requested.NeighborhoodId ?? current.NeighborhoodId,
+            VibeTags: requested.VibeTags is { Count: > 0 } ? requested.VibeTags : current.VibeTags,
+            PetFriendly: requested.PetFriendly || current.PetFriendly,
+            CentralHeatingOnly: requested.CentralHeatingOnly || current.CentralHeatingOnly,
+            WorkFromHomeReady: requested.WorkFromHomeReady || current.WorkFromHomeReady,
+            ExcludeIds: mergedExcludes,
+            SearchQuery: requested.SearchQuery ?? current.SearchQuery);
+    }
+
+    private static IReadOnlyList<string> MergeIds(IReadOnlyList<string>? first, IReadOnlyList<string>? second) =>
+        [
+            .. (first ?? [])
+                .Concat(second ?? [])
+                .Where(id => !string.IsNullOrWhiteSpace(id))
+                .Distinct(StringComparer.OrdinalIgnoreCase),
+        ];
 }
