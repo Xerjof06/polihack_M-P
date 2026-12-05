@@ -24,7 +24,7 @@ internal sealed class FairPriceService : IFairPriceService
         decimal adjustmentSum = 0m;
         adjustmentSum += ApplyBuildYearAdjustment(property.BuildYear, factors);
         adjustmentSum += ApplyHeatingAdjustment(property.HeatingType, factors);
-        adjustmentSum += ApplyFloorAndElevatorAdjustment(property.Floor, property.HasElevator, factors);
+        adjustmentSum += ApplyFloorAndElevatorAdjustment(property, factors);
         adjustmentSum += ApplyInsulationAdjustment(property.Insulated, factors);
         adjustmentSum += ApplyVibeAndConditionAdjustment(property, factors);
 
@@ -102,23 +102,25 @@ internal sealed class FairPriceService : IFairPriceService
         return 0m;
     }
 
-    private static decimal ApplyFloorAndElevatorAdjustment(int floor, bool hasElevator, List<string> factors)
+    private static decimal ApplyFloorAndElevatorAdjustment(PropertyListing property, List<string> factors)
     {
-        if (floor >= 4 && !hasElevator)
+        if (property.Floor >= 4 && !property.HasElevator)
         {
-            factors.Add($"Etaj {floor} fără lift: -9%");
+            factors.Add($"Etaj {property.Floor} fără lift: -9%");
 
             return -0.09m;
         }
 
-        if (floor == 0)
+        bool isHouse = property.TotalFloors <= 2 && property.Rooms >= 4;
+
+        if (property.Floor == 0 && !isHouse)
         {
             factors.Add("Poziționare la parter: -4%");
 
             return -0.04m;
         }
 
-        if (hasElevator && floor >= 2)
+        if (property.HasElevator && property.Floor >= 2)
         {
             factors.Add("Bloc dotat cu lift: +2%");
 
@@ -170,8 +172,14 @@ internal sealed class FairPriceService : IFairPriceService
 
     private static string ResolveVerdict(PropertyListing property, decimal deltaPercent)
     {
+        bool isHighWalkupWithoutCentralOwn = property.Floor >= 4
+            && !property.HasElevator
+            && !property.Insulated
+            && !string.Equals(property.HeatingType, HeatingTypes.CentralOwn, StringComparison.Ordinal);
+
         if (property.RedFlags.Count >= 2
-            || (property.Floor >= 4 && !property.HasElevator && string.Equals(property.HeatingType, HeatingTypes.Electric, StringComparison.Ordinal)))
+            || (property.Floor >= 4 && !property.HasElevator && string.Equals(property.HeatingType, HeatingTypes.Electric, StringComparison.Ordinal))
+            || isHighWalkupWithoutCentralOwn)
         {
             return FairPriceVerdicts.SuspiciousRedFlags;
         }
@@ -232,10 +240,14 @@ internal sealed class FairPriceService : IFairPriceService
     {
         string unit = string.Equals(property.Mode, ListingModes.Rent, StringComparison.Ordinal) ? "EUR/lună" : "EUR";
 
+        string riskSummary = property.RedFlags.Count > 0
+            ? string.Join("; ", property.RedFlags)
+            : "etaj superior fără lift, izolație sau încălzire deficitară";
+
         return verdict switch
         {
             FairPriceVerdicts.SuspiciousRedFlags =>
-                $"Atenție: proprietatea are semnale de risc ({string.Join("; ", property.RedFlags)}). Dacă decizi să mergi mai departe, propune maxim {target:0} {unit} pentru a compensa costurile ascunse.",
+                $"Atenție: proprietatea are semnale de risc ({riskSummary}). Dacă decizi să mergi mai departe, propune maxim {target:0} {unit} pentru a compensa costurile ascunse.",
             FairPriceVerdicts.SlightlyOverpriced or FairPriceVerdicts.Overpriced =>
                 $"Prețul listat este cu {deltaPercent:+0.0;-0.0;0}% peste valoarea corectă estimată în {neighborhood.Name} ({expectedFairPrice:0} {unit}). Ai argument solid să negociezi spre {target:0} {unit}.",
             FairPriceVerdicts.GreatDeal =>

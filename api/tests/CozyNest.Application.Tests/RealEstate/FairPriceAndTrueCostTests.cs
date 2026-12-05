@@ -201,4 +201,79 @@ public sealed class FairPriceAndTrueCostTests
         Assert.Equal(127500m, buyCost.UpfrontMoveInCost);
         Assert.Equal(neighborhood.DevelopmentPotentialScore, buyCost.DevelopmentPotentialScore);
     }
+
+    [Fact]
+    public void FairPriceDoesNotPenalizeSingleStoryHouseAsGroundFloorApartment()
+    {
+        var service = new FairPriceService();
+        Neighborhood neighborhood = CreateGheorgheni();
+        var house = new PropertyListing(
+            "prop-house",
+            "Casă 4 camere cu grădină",
+            ListingModes.Buy,
+            265000m,
+            138,
+            4,
+            0,
+            1,
+            false,
+            2022,
+            "gheorgheni",
+            "Str. Făgetului 10",
+            46.74,
+            23.59,
+            HeatingTypes.CentralOwn,
+            true,
+            true,
+            true,
+            9,
+            9,
+            ["cozy", "modern"],
+            ["/images/properties/prop-cj-34.jpg"],
+            "Casă luminoasă cu curte",
+            [],
+            "Elena");
+
+        FairPriceAnalysisDto analysis = service.Analyze(house, neighborhood);
+
+        Assert.DoesNotContain(analysis.ReasoningFactors, f => f.Contains("parter", StringComparison.OrdinalIgnoreCase));
+    }
+
+    [Fact]
+    public void FairPriceFlagsHighUninsulatedWalkupWithoutExplicitRedFlagsAndAvoidsEmptyParentheses()
+    {
+        var service = new FairPriceService();
+        Neighborhood neighborhood = CreateGheorgheni();
+        var structuralTrap = new PropertyListing(
+            "prop-walkup-district",
+            "Apartament etaj 4 fără lift",
+            ListingModes.Rent,
+            410m,
+            46,
+            2,
+            4,
+            4,
+            false,
+            1974,
+            "gheorgheni",
+            "Str. Test 8",
+            46.77,
+            23.62,
+            HeatingTypes.District,
+            false,
+            false,
+            false,
+            6,
+            5,
+            ["budget"],
+            ["/images/properties/prop-cj-04.jpg"],
+            "Fără lift și izolație",
+            [],
+            "Radu");
+
+        FairPriceAnalysisDto analysis = service.Analyze(structuralTrap, neighborhood);
+
+        Assert.Equal(FairPriceVerdicts.SuspiciousRedFlags, analysis.Verdict);
+        Assert.DoesNotContain("()", analysis.NegotiationArgument, StringComparison.Ordinal);
+    }
 }
