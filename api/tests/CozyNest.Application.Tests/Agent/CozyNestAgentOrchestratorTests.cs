@@ -63,6 +63,9 @@ public sealed class CozyNestAgentOrchestratorTests
             CreateViewingRequestDto request,
             CancellationToken cancellationToken = default) =>
             throw new NotSupportedException();
+
+        public Task ResetAll(CancellationToken cancellationToken = default) =>
+            Task.CompletedTask;
     }
 
     private sealed class StubAgentTools : ICozyNestAgentTools

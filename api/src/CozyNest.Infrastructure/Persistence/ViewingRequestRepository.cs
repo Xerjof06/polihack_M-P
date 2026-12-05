@@ -20,4 +20,17 @@ internal sealed class ViewingRequestRepository(CozyNestDbContext dbContext) : IV
         await dbContext.ViewingRequests.AddAsync(viewingRequest, cancellationToken);
         await dbContext.SaveChangesAsync(cancellationToken);
     }
+
+    public async Task DeleteAllAsync(CancellationToken cancellationToken = default)
+    {
+        List<ViewingRequest> existing = await dbContext.ViewingRequests.ToListAsync(cancellationToken);
+
+        if (existing.Count == 0)
+        {
+            return;
+        }
+
+        dbContext.ViewingRequests.RemoveRange(existing);
+        await dbContext.SaveChangesAsync(cancellationToken);
+    }
 }
