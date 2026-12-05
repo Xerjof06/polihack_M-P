@@ -17,12 +17,6 @@
   </div>
 </div>
 
-@if (isRunning()) {
-  <div class="cnAssistantDock__step" role="status" aria-live="polite">
-    {{ activeStep() ?? 'Analizez preferințele tale...' }}
-  </div>
-}
-
 <div #messagesContainer class="cnAssistantDock__messages">
   @for (entry of messages(); track entry.id) {
     <div
@@ -181,62 +175,17 @@
     }
   }
 
-  @if (pendingDraft(); as draft) {
-    <form
-      class="cnA2uiCard"
-      [formGroup]="viewingForm"
-      cnFocusFirstInvalid
-      (ngSubmit)="submitViewingApproval()"
-    >
-      <div class="cnA2uiCard__header">
-        <span class="cnA2uiCard__title">Confirmare vizionare</span>
-        <span class="cnA2uiCard__badge">Aprobare necesară</span>
-      </div>
-      <p class="cnA2uiCard__strong">{{ draft.propertyTitle }}</p>
-
-      <label class="cnA2uiCard__label" for="cn-hitl-date">Data și ora propusă</label>
-      <input
-        id="cn-hitl-date"
-        type="datetime-local"
-        class="cnA2uiCard__input"
-        formControlName="proposedDateTime"
-      />
-
-      <label class="cnA2uiCard__label" for="cn-hitl-price">
-        Preț propus (opțional, € — listat {{ formatAmount(draft.listingPrice) }} €)
-      </label>
-      <input
-        id="cn-hitl-price"
-        type="number"
-        class="cnA2uiCard__input"
-        formControlName="proposedPrice"
-      />
-
-      <label class="cnA2uiCard__label" for="cn-hitl-msg">Mesaj către proprietar</label>
-      <textarea
-        id="cn-hitl-msg"
-        rows="3"
-        class="cnA2uiCard__textarea"
-        formControlName="messageToOwner"
-      ></textarea>
-
-      <div class="cnA2uiCard__actions">
-        <cn-button
-          type="submit"
-          size="sm"
-          variant="primary"
-          [loading]="viewingBusy()"
-          label="Aprobă și programează"
-        />
-        <cn-button
-          type="button"
-          size="sm"
-          variant="secondary"
-          label="Anulează"
-          (click)="cancelViewing.emit()"
-        />
-      </div>
-    </form>
+  @if (isRunning()) {
+    <div class="cnAssistantDock__typing" role="status" aria-live="polite" aria-busy="true">
+      <span class="cnAssistantDock__dots" aria-hidden="true">
+        <span class="cnAssistantDock__dot"></span>
+        <span class="cnAssistantDock__dot"></span>
+        <span class="cnAssistantDock__dot"></span>
+      </span>
+      <span class="cnAssistantDock__typing-label">
+        {{ activeStep() ?? 'Analizez preferințele tale...' }}
+      </span>
+    </div>
   }
 
   @if (quickChips().length > 0) {
@@ -257,7 +206,63 @@
 </div>
 
 <div class="cnAssistantDock__composer">
+  @if (pendingImage(); as attached) {
+    <div class="cnAssistantDock__attachment">
+      <img
+        class="cnAssistantDock__attachment-thumb"
+        [src]="attached.imageDataUrl"
+        [alt]="attached.fileName"
+      />
+      <div class="cnAssistantDock__attachment-info">
+        <span class="cnAssistantDock__attachment-name">{{ attached.fileName }}</span>
+        <span class="cnAssistantDock__attachment-hint">Poză de referință pregătită</span>
+      </div>
+      <button
+        type="button"
+        class="cnAssistantDock__attachment-remove"
+        aria-label="Elimină poza de referință"
+        (click)="removePendingImage()"
+      >
+        ×
+      </button>
+    </div>
+  }
+
   <div class="cnAssistantDock__composer-box">
+    <input
+      #photoInput
+      type="file"
+      accept="image/*"
+      class="cnSrOnly"
+      aria-label="Selectează o imagine de referință"
+      (change)="onReferenceFileChange($event)"
+    />
+
+    <button
+      type="button"
+      class="cnAssistantDock__attach"
+      aria-label="Încarcă o poză de referință"
+      title="Încarcă o poză de referință"
+      [disabled]="isRunning()"
+      (click)="photoInput.click()"
+    >
+      <svg
+        class="cnAssistantDock__attach-icon"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <rect x="3" y="4" width="18" height="16" rx="2" />
+        <circle cx="8.5" cy="9.5" r="1.5" />
+        <path d="m21 15-5-5L5 20" />
+      </svg>
+    </button>
+
     <textarea
       #composerInput
       rows="2"
@@ -273,7 +278,7 @@
       type="button"
       class="cnAssistantDock__send"
       aria-label="Trimite mesaj"
-      [disabled]="promptText().trim().length === 0 || isRunning()"
+      [disabled]="(promptText().trim().length === 0 && pendingImage() === null) || isRunning()"
       (click)="submitPrompt()"
     >
       →

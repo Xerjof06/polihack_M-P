@@ -11,14 +11,12 @@ import { ROUTES } from '@App/app.routes';
 import { EXPLORE_ROUTES } from '@App/features/explore/explore.routes';
 import { CnExplorePage } from '@App/features/explore/pages/explore/explore.page';
 import { CnMockPropertiesApiService } from '@App/features/explore/services/mock-properties-api.service';
-import { CnMockViewingsApiService } from '@App/features/explore/services/mock-viewings-api.service';
 import { CnWorkspaceStateService } from '@App/features/explore/services/workspace-state.service';
 import { CoreConstants } from '@Core/constants';
 import { CnHealthApiService } from '@Core/services/health-api.service';
 import { CnBaseMockApiService, MOCK_LATENCY_MS } from '@Core/services/mocks/base-mock-api.service';
 import { CnMockHealthApiService } from '@Core/services/mocks/mock-health-api.service';
 import { CnPropertiesApiService } from '@Core/services/properties-api.service';
-import { CnViewingsApiService } from '@Core/services/viewings-api.service';
 
 describe('Explore Routes Mock Providers', () => {
   let httpTesting: HttpTestingController;
@@ -76,16 +74,9 @@ describe('Explore Routes Mock Providers', () => {
       provide: CnPropertiesApiService,
       useClass: CnMockPropertiesApiService,
     });
-    expect(routeProviders).toContainEqual({
-      provide: CnViewingsApiService,
-      useClass: CnMockViewingsApiService,
-    });
 
     const rootPropertiesApi = TestBed.inject(CnPropertiesApiService);
-    const rootViewingsApi = TestBed.inject(CnViewingsApiService);
     expect(rootPropertiesApi).toBeInstanceOf(CnPropertiesApiService);
     expect(rootPropertiesApi).not.toBeInstanceOf(CnMockPropertiesApiService);
-    expect(rootViewingsApi).toBeInstanceOf(CnViewingsApiService);
-    expect(rootViewingsApi).not.toBeInstanceOf(CnMockViewingsApiService);
   });
 });

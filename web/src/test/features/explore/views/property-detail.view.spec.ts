@@ -83,9 +83,15 @@ describe('CnPropertyDetailView', () => {
     }).compileComponents();
   });
 
-  it('AC-CN-03-5: moves focus to the detail heading on open and renders description, analysis, and photo', () => {
+  it('AC-CN-03-5: moves focus to the detail heading on open and renders description, analysis, and photo without red-flag banners', () => {
     const fixture = TestBed.createComponent(CnPropertyDetailView);
-    fixture.componentRef.setInput('analysis', ANALYSIS_FIXTURE);
+    fixture.componentRef.setInput('analysis', {
+      ...ANALYSIS_FIXTURE,
+      property: {
+        ...ANALYSIS_FIXTURE.property,
+        redFlags: ['Semnal de risc test'],
+      },
+    });
     fixture.componentRef.setInput('isFavorite', false);
     fixture.detectChanges();
 
@@ -100,6 +106,9 @@ describe('CnPropertyDetailView', () => {
     expect(el.textContent).toContain('650 €');
     expect(el.textContent).not.toContain('650 €/lună');
     expect(el.textContent).toContain('Analiză Fair-Price');
+    expect(el.textContent).not.toContain('Programează vizionare');
+    expect(el.textContent).not.toContain('Semnale de risc');
+    expect(el.querySelector('.cnPropertyDetail__redflags')).toBeNull();
     expect(el.querySelector<HTMLImageElement>('.cnPropertyDetail__img')?.getAttribute('src')).toBe(
       '/images/properties/prop-cj-29.jpg',
     );

@@ -9,9 +9,11 @@
     [totalCount]="state.visibleListings().length"
     [loading]="state.loadingListings()"
     [favoritesOnly]="state.favoritesOnly()"
+    [favoriteCount]="state.favoriteIds().length"
     (modeChange)="onModeChange($event)"
     (filtersChange)="onFiltersChange($event)"
     (resetFilters)="onResetFilters()"
+    (favoritesOnlyToggle)="onToggleFavoritesOnly()"
   />
 
   @switch (state.activeView()) {
@@ -20,10 +22,8 @@
         <cn-property-detail-view
           [analysis]="analysis"
           [isFavorite]="state.favoriteIds().includes(analysis.property.id)"
-          [redFlagHighlighted]="state.highlightedRedFlagPropertyId() === analysis.property.id"
           (backToGrid)="state.activeView.set('grid')"
           (toggleFavorite)="onToggleFavorite($event)"
-          (requestViewing)="onRequestViewing($event)"
         />
       }
     }
@@ -40,13 +40,11 @@
       <cn-property-grid-view
         [properties]="state.visibleListings()"
         [favoriteIds]="state.favoriteIds()"
-        [comparisonIds]="state.comparisonIds()"
         [activeMode]="state.mode()"
-        [highlightedId]="state.highlightedRedFlagPropertyId()"
+        [favoritesOnly]="state.favoritesOnly()"
         [loading]="state.loadingListings()"
         (selectProperty)="onSelectProperty($event)"
         (toggleFavorite)="onToggleFavorite($event)"
-        (toggleCompare)="onToggleCompare($event)"
         (dismissProperty)="onDismissProperty($event)"
         (resetFilters)="onResetFilters()"
       />
@@ -61,12 +59,8 @@
       [quickChips]="state.quickChips()"
       [isRunning]="isAgentRunning()"
       [activeStep]="state.activeStep()"
-      [pendingDraft]="state.pendingViewingDraft()"
-      [viewingBusy]="viewingBusy()"
       (sendPrompt)="onSendPrompt($event)"
       (uploadInspiration)="onUploadInspiration($event)"
-      (approveViewing)="onApproveViewing($event)"
-      (cancelViewing)="onCancelViewing()"
       (resetChat)="onResetChat()"
       (collapse)="state.assistantOpen.set(false)"
       (focusProperty)="onSelectProperty($event)"

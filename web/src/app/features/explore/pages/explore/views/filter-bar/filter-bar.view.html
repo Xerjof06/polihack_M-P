@@ -1,5 +1,15 @@
 <div class="cnFilterBar__header">
   <h1 class="cnFilterBar__heading">{{ headingText() }}</h1>
+
+  <button
+    type="button"
+    class="cnFilterBar__favorites-btn"
+    [class.is-active]="favoritesOnly()"
+    [attr.aria-pressed]="favoritesOnly() ? 'true' : 'false'"
+    (click)="onToggleFavorites()"
+  >
+    {{ favoritesOnly() ? '♥' : '♡' }} Favorite ({{ favoriteCount() }})
+  </button>
 </div>
 
 <form class="cnFilterBar__row" novalidate (submit)="onSubmit($event)">
@@ -7,8 +17,8 @@
     <button
       type="button"
       class="cnFilterBar__mode-btn"
-      [class.is-active]="mode() === 'all'"
-      [attr.aria-pressed]="mode() === 'all' ? 'true' : 'false'"
+      [class.is-active]="!favoritesOnly() && mode() === 'all'"
+      [attr.aria-pressed]="!favoritesOnly() && mode() === 'all' ? 'true' : 'false'"
       (click)="onModeSelect('all')"
     >
       Toate
@@ -16,8 +26,8 @@
     <button
       type="button"
       class="cnFilterBar__mode-btn"
-      [class.is-active]="mode() === 'buy'"
-      [attr.aria-pressed]="mode() === 'buy' ? 'true' : 'false'"
+      [class.is-active]="!favoritesOnly() && mode() === 'buy'"
+      [attr.aria-pressed]="!favoritesOnly() && mode() === 'buy' ? 'true' : 'false'"
       (click)="onModeSelect('buy')"
     >
       Cumpărare
@@ -25,8 +35,8 @@
     <button
       type="button"
       class="cnFilterBar__mode-btn"
-      [class.is-active]="mode() === 'rent'"
-      [attr.aria-pressed]="mode() === 'rent' ? 'true' : 'false'"
+      [class.is-active]="!favoritesOnly() && mode() === 'rent'"
+      [attr.aria-pressed]="!favoritesOnly() && mode() === 'rent' ? 'true' : 'false'"
       (click)="onModeSelect('rent')"
     >
       Închiriere
@@ -34,7 +44,7 @@
   </div>
 
   <div class="cnFilterBar__search">
-    <label class="cnSrOnly" for="cn-search-input">Caută zonă sau stradă</label>
+    <label class="cnSrOnly" for="cn-search-input">Caută oraș, zonă sau stradă</label>
     <svg
       class="cnFilterBar__search-icon"
       viewBox="0 0 24 24"
@@ -53,7 +63,7 @@
       id="cn-search-input"
       type="search"
       class="cnFilterBar__search-input"
-      placeholder="Caută zonă sau stradă"
+      placeholder="Caută oraș, zonă sau stradă"
       [value]="searchDraft()"
       (input)="onSearchInput($event)"
     />

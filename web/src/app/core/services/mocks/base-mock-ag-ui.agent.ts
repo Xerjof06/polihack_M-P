@@ -10,7 +10,7 @@ import { Observable, concat, defer, of, throwError, timer } from 'rxjs';
 import { mergeMap } from 'rxjs/operators';
 import type { CoreModels } from '@Core/models';
 
-export const MOCK_AGENT_STEP_DELAY_MS = 300;
+export const MOCK_AGENT_STEP_DELAY_MS = 750;
 
 export type AgUiEventStream = ReturnType<AbstractAgent['run']>;
 
@@ -90,6 +90,14 @@ export abstract class CnBaseMockAgUiAgent extends AbstractAgent {
   protected extractSharedState(input: RunAgentInput): Partial<CoreModels.CozyNestSharedState> {
     if (typeof input.state === 'object' && input.state !== null) {
       return input.state as Partial<CoreModels.CozyNestSharedState>;
+    }
+
+    return {};
+  }
+
+  protected extractForwardedProps(input: RunAgentInput): Record<string, unknown> {
+    if (typeof input.forwardedProps === 'object' && input.forwardedProps !== null) {
+      return input.forwardedProps as Record<string, unknown>;
     }
 
     return {};

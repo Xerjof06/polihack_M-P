@@ -15,7 +15,6 @@ import {
   connectAgentContext,
   injectAgentStore,
   registerFrontendTool,
-  registerHumanInTheLoop,
 } from '@copilotkit/angular';
 import { Observable, Subject, of } from 'rxjs';
 import { catchError, finalize, switchMap, tap } from 'rxjs/operators';
@@ -23,19 +22,16 @@ import { z } from 'zod';
 import {
   CnAssistantDockView,
   InspirationPhotoUpload,
-  ViewingApprovalSubmission,
 } from '@App/features/explore/pages/explore/views/assistant-dock/assistant-dock.view';
 import { CnFilterBarView } from '@App/features/explore/pages/explore/views/filter-bar/filter-bar.view';
 import { CnPropertyCompareView } from '@App/features/explore/pages/explore/views/property-compare/property-compare.view';
 import { CnPropertyDetailView } from '@App/features/explore/pages/explore/views/property-detail/property-detail.view';
 import { CnPropertyGridView } from '@App/features/explore/pages/explore/views/property-grid/property-grid.view';
-import { CnViewingConfirmToolComponent } from '@App/features/explore/pages/explore/views/viewing-confirm-tool/viewing-confirm-tool.component';
 import { CnWorkspaceStateService } from '@App/features/explore/services/workspace-state.service';
 import type { CoreModels } from '@Core/models';
 import { CnErrorHandlerService } from '@Core/services/error-handler.service';
 import { CnLoadingService } from '@Core/services/loading.service';
 import { CnPropertiesApiService } from '@Core/services/properties-api.service';
-import { CnViewingsApiService } from '@Core/services/viewings-api.service';
 import { CnNoticeComponent } from '@Ui/index';
 
 @Component({
@@ -60,7 +56,6 @@ export class CnExplorePage implements OnInit {
   private readonly _copilotKit = inject(CopilotKit);
   private readonly _agentStore = injectAgentStore('default');
   private readonly _propertiesApi = inject(CnPropertiesApiService);
-  private readonly _viewingsApi = inject(CnViewingsApiService);
   private readonly _loading = inject(CnLoadingService);
   private readonly _errorHandler = inject(CnErrorHandlerService);
   private readonly _destroyRef = inject(DestroyRef);
@@ -76,7 +71,6 @@ export class CnExplorePage implements OnInit {
   protected readonly isAgentRunning = computed(
     () => this._agentBusy() || this._agentStore().isRunning(),
   );
-  protected readonly viewingBusy = signal<boolean>(false);
 
   public constructor() {
     this.registerCopilotTools();
@@ -98,14 +92,6 @@ export class CnExplorePage implements OnInit {
       )
       .subscribe(items => this.state.neighborhoods.set(items));
 
-    this._viewingsApi
-      .getViewings()
-      .pipe(
-        catchError(() => of([])),
-        takeUntilDestroyed(this._destroyRef),
-      )
-      .subscribe(items => this.state.scheduledViewings.set(items));
-
     this._searchTrigger$.next(this.state.filters());
   }
 
@@ -122,6 +108,7 @@ export class CnExplorePage implements OnInit {
             ? null
             : currentMaxPrice;
 
+    this.state.favoritesOnly.set(false);
     this.state.mode.set(mode);
     this.state.activeView.set('grid');
     this.state.selectedPropertyId.set(null);
@@ -140,16 +127,27 @@ export class CnExplorePage implements OnInit {
 
   protected onFiltersChange(patch: Partial<CoreModels.PropertyFilters>): void {
     const nextMode = patch.mode ?? this.state.filters().mode;
+    const nextNeighborhoodId =
+      patch.searchQuery !== undefined && patch.neighborhoodId === undefined
+        ? null
+        : (patch.neighborhoodId ?? this.state.filters().neighborhoodId);
     const updated: CoreModels.PropertyFilters = {
       ...this.state.filters(),
       ...patch,
       mode: nextMode,
+      neighborhoodId: nextNeighborhoodId,
       excludeIds: this.state.rejectedIds(),
     };
+    this.state.favoritesOnly.set(false);
     this.state.mode.set(nextMode);
     this.state.filters.set(updated);
     this.state.activeView.set('grid');
     this._searchTrigger$.next(updated);
+  }
+
+  protected onToggleFavoritesOnly(): void {
+    this.state.favoritesOnly.update(current => !current);
+    this.state.activeView.set('grid');
   }
 
   protected onResetFilters(): void {
@@ -199,28 +197,28 @@ export class CnExplorePage implements OnInit {
   }
 
   protected onToggleFavorite(propertyId: string): void {
-    this.state.favoriteIds.update(ids =>
-      ids.includes(propertyId) ? ids.filter(id => id !== propertyId) : [...ids, propertyId],
-    );
-  }
+    const activeProperty = this.state.activeAnalysis()?.property;
+    const property =
+      this.state.listings().find(item => item.id === propertyId) ??
+      (activeProperty?.id === propertyId ? activeProperty : undefined) ??
+      this.state.favoriteProperties().find(item => item.id === propertyId);
 
-  protected onToggleCompare(propertyId: string): void {
-    this.state.comparisonIds.update(ids => {
-      if (ids.includes(propertyId)) {
-        return ids.filter(id => id !== propertyId);
-      }
+    if (property !== undefined) {
+      this.state.toggleFavorite(property);
 
-      if (ids.length >= 3) {
-        return [...ids.slice(1), propertyId];
-      }
+      return;
+    }
 
-      return [...ids, propertyId];
-    });
+    if (this.state.favoriteIds().includes(propertyId)) {
+      this.state.removeFavorite(propertyId);
+    } else {
+      this.state.favoriteIds.update(ids => [...ids, propertyId]);
+    }
   }
 
   protected onDismissProperty(propertyId: string): void {
     this.state.rejectedIds.update(ids => (ids.includes(propertyId) ? ids : [...ids, propertyId]));
-    this.state.favoriteIds.update(ids => ids.filter(id => id !== propertyId));
+    this.state.removeFavorite(propertyId);
     this.state.comparisonIds.update(ids => ids.filter(id => id !== propertyId));
     this.state.filters.update(current => ({
       ...current,
@@ -255,77 +253,6 @@ export class CnExplorePage implements OnInit {
       });
   }
 
-  protected onRequestViewing(propertyId: string): void {
-    const listing = this.state.listings().find(item => item.id === propertyId);
-    const analysis = this.state.activeAnalysis();
-
-    if (!listing) {
-      return;
-    }
-
-    const tomorrow = new Date(Date.now() + 86_400_000);
-    tomorrow.setHours(17, 0, 0, 0);
-    const fairPrice = analysis?.property.id === propertyId ? analysis.fairPrice : null;
-    const suggestedPrice =
-      fairPrice && fairPrice.deltaPercent > 4 ? fairPrice.suggestedNegotiationTarget : null;
-    const unit = listing.mode === 'rent' ? 'EUR/lună' : 'EUR';
-
-    const messageToOwner =
-      suggestedPrice !== null
-        ? `Bună ziua! Sunt interesat(ă) de „${listing.title}” în ${listing.neighborhoodName}. Doresc să programăm o vizionare și propunem o ofertă de ${suggestedPrice} ${unit} pe termen lung.`
-        : `Bună ziua! Sunt interesat(ă) de apartamentul „${listing.title}” din ${listing.neighborhoodName} și aș dori să stabilim o vizionare.`;
-
-    this.state.pendingViewingDraft.set({
-      propertyId: listing.id,
-      propertyTitle: listing.title,
-      listingPrice: listing.price,
-      suggestedPrice,
-      proposedDateTime: tomorrow.toISOString(),
-      messageToOwner,
-    });
-    this.state.assistantOpen.set(true);
-  }
-
-  protected onApproveViewing(submission: ViewingApprovalSubmission): void {
-    this.viewingBusy.set(true);
-
-    this._viewingsApi
-      .createViewing({
-        propertyId: submission.propertyId,
-        userId: 'home-seeker-cluj',
-        proposedDateTime: submission.proposedDateTime,
-        proposedPrice: submission.proposedPrice,
-        messageToOwner: submission.messageToOwner,
-      })
-      .pipe(
-        catchError((error: unknown) => {
-          this.state.notice.set({ kind: 'danger', text: this._errorHandler.handleError(error) });
-
-          return of(null);
-        }),
-        finalize(() => this.viewingBusy.set(false)),
-        takeUntilDestroyed(this._destroyRef),
-      )
-      .subscribe(created => {
-        if (created !== null) {
-          this.state.scheduledViewings.update(items => [created, ...items]);
-          this.state.pendingViewingDraft.set(null);
-          this.state.notice.set({
-            kind: 'success',
-            text: `Vizionare confirmată pentru ${created.propertyTitle}.`,
-          });
-          this.state.addAssistantChatEntry(
-            `Vizionarea pentru **${created.propertyTitle}** a fost aprobată și salvată în baza PostgreSQL!`,
-          );
-        }
-      });
-  }
-
-  protected onCancelViewing(): void {
-    this.state.pendingViewingDraft.set(null);
-    this.state.addAssistantChatEntry('Am anulat cererea de vizionare înainte de trimitere.');
-  }
-
   protected onSendPrompt(prompt: string): void {
     const trimmed = prompt.trim();
 
@@ -343,12 +270,17 @@ export class CnExplorePage implements OnInit {
       return;
     }
 
-    const prompt = `Am încărcat poza „${upload.fileName}” de inspirație. Caută apartamente cu vibe: ${upload.vibeHints.join(', ')}.`;
+    const customNote = upload.customPrompt?.trim() ?? '';
+    const prompt =
+      customNote.length > 0
+        ? customNote
+        : `Caut locuințe cu stil similar pozei de referință „${upload.fileName}”.`;
     this.state.notice.set(null);
     this.state.addUserChatEntry(prompt, upload.imageDataUrl);
     void this.dispatchAgentRun(prompt, {
       inspirationImage: upload.imageDataUrl,
       inspirationVibeHints: upload.vibeHints,
+      inspirationFileName: upload.fileName,
     });
   }
 
@@ -459,35 +391,6 @@ export class CnExplorePage implements OnInit {
         return { opened: args.propertyIds };
       },
     });
-
-    registerFrontendTool({
-      name: 'highlightRedFlags',
-      description: 'Evidențiază semnalele de risc ascunse ale unui apartament.',
-      parameters: z.object({
-        propertyId: z.string(),
-        redFlags: z.array(z.string()).optional(),
-      }),
-      handler: async args => {
-        this.state.highlightedRedFlagPropertyId.set(args.propertyId);
-        this.onSelectProperty(args.propertyId);
-
-        return { highlighted: args.propertyId };
-      },
-    });
-
-    registerHumanInTheLoop({
-      name: 'confirmViewingBooking',
-      description: 'Solicită aprobarea utilizatorului (HITL) înainte de salvarea vizionării.',
-      parameters: z.object({
-        propertyId: z.string(),
-        propertyTitle: z.string(),
-        listingPrice: z.number(),
-        suggestedPrice: z.number().nullable(),
-        proposedDateTime: z.string(),
-        messageToOwner: z.string(),
-      }),
-      component: CnViewingConfirmToolComponent,
-    });
   }
 
   private bindAgentContextAndSync(): void {
@@ -532,9 +435,7 @@ export class CnExplorePage implements OnInit {
 
           if (payload.type === 'QuickChips') {
             this.state.quickChips.set(payload.chips);
-          } else if (payload.type === 'ViewingConfirmationForm') {
-            this.state.pendingViewingDraft.set(payload.draft);
-          } else {
+          } else if (payload.type !== 'ViewingConfirmationForm') {
             this._pendingA2UiCards.update(cards => [...cards, payload]);
           }
         }

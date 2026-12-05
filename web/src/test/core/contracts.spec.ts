@@ -4,14 +4,18 @@ import properties from '@Datasets/cluj-properties.json';
 
 describe('CozyNest Cluj-Napoca Shared Datasets', () => {
   describe('Cluj Neighborhoods Dataset', () => {
-    it('defines at least 6 Cluj-Napoca neighborhoods with pricing medians and development scores', () => {
+    it('defines neighborhoods across Cluj-Napoca and other Romanian cities with pricing medians and development scores', () => {
       expect(Array.isArray(neighborhoods)).toBe(true);
       expect(neighborhoods.length).toBeGreaterThanOrEqual(6);
+
+      const cities = new Set(neighborhoods.map(item => item.city));
+      expect(cities.has('Cluj-Napoca')).toBe(true);
+      expect(cities.size).toBeGreaterThanOrEqual(4);
 
       neighborhoods.forEach(item => {
         expect(item.id).toBeTruthy();
         expect(item.name).toBeTruthy();
-        expect(item.city).toBe('Cluj-Napoca');
+        expect(item.city.trim().length).toBeGreaterThan(0);
         expect(item.avgRentPerSqm).toBeGreaterThan(0);
         expect(item.avgBuyPerSqm).toBeGreaterThan(0);
         expect(item.upcomingProjects.length).toBeGreaterThan(0);

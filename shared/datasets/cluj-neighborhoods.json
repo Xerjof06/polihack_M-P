@@ -103,5 +103,117 @@
       "Stații de metrou Aurel Vlaicu și Piața Mărăști",
       "Noi clădiri de birouri și hub-uri tech pe Bulevardul 21 Decembrie"
     ]
+  },
+  {
+    "id": "bucuresti-floreasca",
+    "name": "Floreasca",
+    "city": "București",
+    "avgRentPerSqm": 15.2,
+    "avgBuyPerSqm": 3100,
+    "developmentPotentialScore": 9,
+    "quietnessScore": 8,
+    "transitScore": 9,
+    "upcomingProjects": [
+      "Modernizarea coridorului verde Parcul Floreasca – Lacul Tei",
+      "Extinderea hub-urilor de birouri și cafenele pe Calea Floreasca"
+    ]
+  },
+  {
+    "id": "bucuresti-tineretului",
+    "name": "Tineretului",
+    "city": "București",
+    "avgRentPerSqm": 12.6,
+    "avgBuyPerSqm": 2480,
+    "developmentPotentialScore": 8,
+    "quietnessScore": 8,
+    "transitScore": 10,
+    "upcomingProjects": [
+      "Reabilitarea aleilor pietonale și pistelor de alergare din Parcul Tineretului",
+      "Acces rapid la stațiile de metrou Tineretului și Timpuri Noi"
+    ]
+  },
+  {
+    "id": "brasov-tractorul",
+    "name": "Tractorul",
+    "city": "Brașov",
+    "avgRentPerSqm": 10.8,
+    "avgBuyPerSqm": 2250,
+    "developmentPotentialScore": 9,
+    "quietnessScore": 8,
+    "transitScore": 8,
+    "upcomingProjects": [
+      "Extinderea parcului urban Tractorul și zonelor pietonale Coresi",
+      "Benzi dedicate de transport electric către Centrul Civic"
+    ]
+  },
+  {
+    "id": "brasov-schei",
+    "name": "Șchei",
+    "city": "Brașov",
+    "avgRentPerSqm": 11.6,
+    "avgBuyPerSqm": 2450,
+    "developmentPotentialScore": 7,
+    "quietnessScore": 10,
+    "transitScore": 7,
+    "upcomingProjects": [
+      "Restaurarea traseelor istorice și a zonelor verzi de sub Tâmpa",
+      "Reabilitarea străzilor rezidențiale liniștite cu acces rapid spre Piața Sfatului"
+    ]
+  },
+  {
+    "id": "timisoara-aradului",
+    "name": "Calea Aradului",
+    "city": "Timișoara",
+    "avgRentPerSqm": 9.6,
+    "avgBuyPerSqm": 1950,
+    "developmentPotentialScore": 8,
+    "quietnessScore": 7,
+    "transitScore": 9,
+    "upcomingProjects": [
+      "Modernizarea bulevardului și a pistelor de biciclete spre Iulius Town",
+      "Noi spații verzi și zone de coworking în nordul orașului"
+    ]
+  },
+  {
+    "id": "timisoara-elisabetin",
+    "name": "Elisabetin",
+    "city": "Timișoara",
+    "avgRentPerSqm": 10.4,
+    "avgBuyPerSqm": 2150,
+    "developmentPotentialScore": 8,
+    "quietnessScore": 9,
+    "transitScore": 9,
+    "upcomingProjects": [
+      "Reabilitarea clădirilor istorice și a promenadei de pe malul Begăi",
+      "Extinderea rețelei pietonale în jurul Pieței Bălcescu"
+    ]
+  },
+  {
+    "id": "sibiu-centru",
+    "name": "Centrul Istoric",
+    "city": "Sibiu",
+    "avgRentPerSqm": 10.2,
+    "avgBuyPerSqm": 2180,
+    "developmentPotentialScore": 8,
+    "quietnessScore": 8,
+    "transitScore": 9,
+    "upcomingProjects": [
+      "Pietonalizarea extinsă a străzilor adiacente Pieței Mari",
+      "Amenajarea malurilor Cibinului cu piste de biciclete"
+    ]
+  },
+  {
+    "id": "iasi-copou",
+    "name": "Copou",
+    "city": "Iași",
+    "avgRentPerSqm": 9.8,
+    "avgBuyPerSqm": 2050,
+    "developmentPotentialScore": 8,
+    "quietnessScore": 9,
+    "transitScore": 9,
+    "upcomingProjects": [
+      "Modernizarea transportului electric pe Bulevardul Carol I",
+      "Extinderea zonelor de agrement din jurul Parcului Copou și Grădinii Botanice"
+    ]
   }
 ]

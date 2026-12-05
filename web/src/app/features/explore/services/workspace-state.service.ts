@@ -44,7 +44,7 @@ const DEFAULT_QUICK_CHIPS: readonly CoreModels.QuickChip[] = [
 const INITIAL_ASSISTANT_MESSAGE: AssistantChatEntry = {
   id: 'welcome-msg',
   role: 'assistant',
-  text: 'Bună! Spune-mi ce locuință cauți în Cluj-Napoca sau alege o opțiune de pornire de mai jos.',
+  text: 'Bună! Spune-mi ce locuință cauți (oraș, zonă, buget), încarcă o poză de referință sau alege o opțiune de pornire de mai jos.',
 };
 
 @Injectable()
@@ -66,17 +66,15 @@ export class CnWorkspaceStateService {
 
   public readonly listings = signal<readonly CoreModels.Property[]>([]);
   public readonly neighborhoods = signal<readonly CoreModels.Neighborhood[]>([]);
+  public readonly favoriteProperties = signal<readonly CoreModels.Property[]>([]);
   public readonly favoriteIds = signal<readonly string[]>([]);
   public readonly rejectedIds = signal<readonly string[]>([]);
   public readonly selectedPropertyId = signal<string | null>(null);
   public readonly comparisonIds = signal<readonly string[]>([]);
   public readonly activeView = signal<CoreModels.ActiveWorkspaceView>('grid');
-  public readonly scheduledViewings = signal<readonly CoreModels.ViewingRequest[]>([]);
   public readonly quickChips = signal<readonly CoreModels.QuickChip[]>(DEFAULT_QUICK_CHIPS);
   public readonly activeAnalysis = signal<CoreModels.PropertyAnalysis | null>(null);
   public readonly activeComparison = signal<CoreModels.PropertyComparison | null>(null);
-  public readonly highlightedRedFlagPropertyId = signal<string | null>(null);
-  public readonly pendingViewingDraft = signal<CoreModels.ViewingBookingDraft | null>(null);
 
   public readonly assistantOpen = signal<boolean>(true);
   public readonly favoritesOnly = signal<boolean>(false);
@@ -87,20 +85,27 @@ export class CnWorkspaceStateService {
 
   public readonly visibleListings = computed(() => {
     const rejected = new Set(this.rejectedIds());
-    const favorites = new Set(this.favoriteIds());
-    const onlyFavs = this.favoritesOnly();
 
-    return this.listings().filter(item => {
-      if (rejected.has(item.id)) {
-        return false;
+    if (this.favoritesOnly()) {
+      const favoriteIdSet = new Set(this.favoriteIds());
+      const byId = new Map<string, CoreModels.Property>();
+
+      for (const item of this.favoriteProperties()) {
+        if (favoriteIdSet.has(item.id) && !rejected.has(item.id)) {
+          byId.set(item.id, item);
+        }
       }
 
-      if (onlyFavs && !favorites.has(item.id)) {
-        return false;
+      for (const item of this.listings()) {
+        if (favoriteIdSet.has(item.id) && !rejected.has(item.id) && !byId.has(item.id)) {
+          byId.set(item.id, item);
+        }
       }
 
-      return true;
-    });
+      return Array.from(byId.values());
+    }
+
+    return this.listings().filter(item => !rejected.has(item.id));
   });
 
   public readonly sharedStateSnapshot = computed<CoreModels.CozyNestSharedState>(() => ({
@@ -112,12 +117,12 @@ export class CnWorkspaceStateService {
     selectedPropertyId: this.selectedPropertyId(),
     comparisonIds: this.comparisonIds(),
     activeView: this.activeView(),
-    scheduledViewings: this.scheduledViewings(),
+    scheduledViewings: [],
     quickChips: this.quickChips(),
     activeAnalysis: this.activeAnalysis(),
     activeComparison: this.activeComparison(),
-    highlightedRedFlagPropertyId: this.highlightedRedFlagPropertyId(),
-    pendingViewingDraft: this.pendingViewingDraft(),
+    highlightedRedFlagPropertyId: null,
+    pendingViewingDraft: null,
   }));
 
   public applySnapshotFromAgent(snapshot: Partial<CoreModels.CozyNestSharedState>): void {
@@ -151,6 +156,20 @@ export class CnWorkspaceStateService {
 
     if (snapshot.favoriteIds !== undefined) {
       this.favoriteIds.set(snapshot.favoriteIds);
+      const idSet = new Set(snapshot.favoriteIds);
+      const existing = new Map(this.favoriteProperties().map(item => [item.id, item]));
+
+      for (const item of snapshot.listings ?? this.listings()) {
+        if (idSet.has(item.id) && !existing.has(item.id)) {
+          existing.set(item.id, item);
+        }
+      }
+
+      this.favoriteProperties.set(
+        snapshot.favoriteIds
+          .map(id => existing.get(id))
+          .filter((item): item is CoreModels.Property => item !== undefined),
+      );
     }
 
     if (snapshot.selectedPropertyId !== undefined) {
@@ -165,10 +184,6 @@ export class CnWorkspaceStateService {
       this.activeView.set(snapshot.activeView);
     }
 
-    if (snapshot.scheduledViewings !== undefined) {
-      this.scheduledViewings.set(snapshot.scheduledViewings);
-    }
-
     if (snapshot.quickChips !== undefined && snapshot.quickChips.length > 0) {
       this.quickChips.set(snapshot.quickChips);
     }
@@ -180,14 +195,27 @@ export class CnWorkspaceStateService {
     if (snapshot.activeComparison !== undefined) {
       this.activeComparison.set(snapshot.activeComparison);
     }
+  }
 
-    if (snapshot.highlightedRedFlagPropertyId !== undefined) {
-      this.highlightedRedFlagPropertyId.set(snapshot.highlightedRedFlagPropertyId);
+  public toggleFavorite(property: CoreModels.Property): void {
+    const alreadySaved = this.favoriteIds().includes(property.id);
+
+    if (alreadySaved) {
+      this.removeFavorite(property.id);
+
+      return;
     }
 
-    if (snapshot.pendingViewingDraft !== undefined) {
-      this.pendingViewingDraft.set(snapshot.pendingViewingDraft);
-    }
+    this.favoriteIds.update(ids => [...ids, property.id]);
+    this.favoriteProperties.update(items => [
+      ...items.filter(item => item.id !== property.id),
+      property,
+    ]);
+  }
+
+  public removeFavorite(propertyId: string): void {
+    this.favoriteIds.update(ids => ids.filter(id => id !== propertyId));
+    this.favoriteProperties.update(items => items.filter(item => item.id !== propertyId));
   }
 
   public addUserChatEntry(text: string, imagePreviewUrl?: string): void {
@@ -220,7 +248,6 @@ export class CnWorkspaceStateService {
   public resetChat(): void {
     this.chatEntries.set([INITIAL_ASSISTANT_MESSAGE]);
     this.quickChips.set(DEFAULT_QUICK_CHIPS);
-    this.pendingViewingDraft.set(null);
     this.activeStep.set(null);
     this.notice.set(null);
   }

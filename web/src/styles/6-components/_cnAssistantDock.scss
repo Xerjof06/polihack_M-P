@@ -88,14 +88,50 @@
       }
     }
 
-    &__step {
-      flex-shrink: 0;
-      padding: map.get(variables.$spacing, 2) map.get(variables.$spacing, 5);
-      border-bottom: 1px solid variables.$borderSubtle;
-      background: variables.$bgSubtle;
+    &__typing {
+      @include t.flex-row(2, $inline: true);
+
+      align-self: flex-start;
+      max-width: 92%;
+      padding: map.get(variables.$spacing, 2) map.get(variables.$spacing, 3);
+      border: 1px solid variables.$borderSubtle;
+      border-radius: map.get(variables.$radius, 'md');
+      background: variables.$bgPage;
       color: variables.$textSecondary;
+    }
+
+    &__dots {
+      @include t.flex-row(1, $inline: true);
+
+      flex-shrink: 0;
+    }
+
+    &__dot {
+      width: 6px;
+      height: 6px;
+      border-radius: map.get(variables.$radius, 'pill');
+      background: variables.$accentPrimary;
+      opacity: 0.35;
+      animation: cn-assistant-typing-pulse 1.2s ease-in-out infinite;
+
+      &:nth-child(2) {
+        animation-delay: 0.2s;
+      }
+
+      &:nth-child(3) {
+        animation-delay: 0.4s;
+      }
+
+      @include t.reduced-motion {
+        animation: none;
+        opacity: 0.7;
+      }
+    }
+
+    &__typing-label {
       font-size: map.get(variables.$font-size, 'xs');
       font-weight: map.get(variables.$font-weight, 'medium');
+      line-height: map.get(variables.$leading, 'tight');
     }
 
     &__messages {
@@ -189,18 +225,82 @@
     }
 
     &__composer {
+      @include t.flex-col(2);
+
       flex-shrink: 0;
       padding: map.get(variables.$spacing, 4) map.get(variables.$spacing, 5);
       border-top: 1px solid variables.$borderSubtle;
       background: variables.$bgSurface;
     }
 
+    &__attachment {
+      @include t.flex-row(2);
+
+      padding: map.get(variables.$spacing, 2);
+      border: 1px solid variables.$borderSubtle;
+      border-radius: map.get(variables.$radius, 'sm');
+      background: variables.$bgPage;
+    }
+
+    &__attachment-thumb {
+      width: 44px;
+      height: 36px;
+      object-fit: cover;
+      flex-shrink: 0;
+      border-radius: map.get(variables.$radius, 'sm');
+      display: block;
+    }
+
+    &__attachment-info {
+      @include t.flex-col(0);
+
+      flex: 1;
+      min-width: 0;
+    }
+
+    &__attachment-name {
+      font-size: map.get(variables.$font-size, 'xs');
+      font-weight: map.get(variables.$font-weight, 'semibold');
+      color: variables.$textPrimary;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    &__attachment-hint {
+      font-size: map.get(variables.$font-size, 'xs');
+      color: variables.$textMuted;
+    }
+
+    &__attachment-remove {
+      @include t.flex-center(0, $inline: true);
+
+      width: 24px;
+      height: 24px;
+      flex-shrink: 0;
+      border: 0;
+      border-radius: map.get(variables.$radius, 'sm');
+      background: transparent;
+      color: variables.$textMuted;
+      font: inherit;
+      font-size: map.get(variables.$font-size, 'md');
+      cursor: pointer;
+
+      &:hover {
+        background: variables.$bgSubtle;
+        color: variables.$textPrimary;
+      }
+
+      &:focus-visible {
+        @include t.focus-ring;
+      }
+    }
+
     &__composer-box {
       display: flex;
       align-items: flex-end;
       gap: map.get(variables.$spacing, 2);
-      padding: map.get(variables.$spacing, 2) map.get(variables.$spacing, 2)
-        map.get(variables.$spacing, 2) map.get(variables.$spacing, 3);
+      padding: map.get(variables.$spacing, 2);
       border: 1px solid variables.$borderSubtle;
       border-radius: map.get(variables.$radius, 'md');
       background: variables.$bgSubtle;
@@ -210,6 +310,43 @@
       &:focus-within {
         border-color: variables.$accentPrimary;
       }
+    }
+
+    &__attach {
+      @include t.flex-center(0, $inline: true);
+
+      flex-shrink: 0;
+      width: 36px;
+      height: 36px;
+      border: 1px solid variables.$borderSubtle;
+      border-radius: map.get(variables.$radius, 'sm');
+      background: variables.$bgSurface;
+      color: variables.$textSecondary;
+      cursor: pointer;
+      transition:
+        border-color map.get(variables.$motion, 'fast') map.get(variables.$motion, 'easing'),
+        color map.get(variables.$motion, 'fast') map.get(variables.$motion, 'easing'),
+        background-color map.get(variables.$motion, 'fast') map.get(variables.$motion, 'easing');
+
+      &:hover:not(:disabled) {
+        border-color: variables.$borderStrong;
+        color: variables.$textPrimary;
+      }
+
+      &:focus-visible {
+        @include t.focus-ring;
+      }
+
+      &:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+    }
+
+    &__attach-icon {
+      width: 18px;
+      height: 18px;
+      display: block;
     }
 
     &__textarea {
@@ -278,6 +415,20 @@
       &__composer {
         padding: map.get(variables.$spacing, 3) map.get(variables.$spacing, 4);
       }
+    }
+  }
+
+  @keyframes cn-assistant-typing-pulse {
+    0%,
+    80%,
+    100% {
+      opacity: 0.3;
+      transform: translateY(0);
+    }
+
+    40% {
+      opacity: 1;
+      transform: translateY(-2px);
     }
   }
 }

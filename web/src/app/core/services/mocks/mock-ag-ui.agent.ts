@@ -34,6 +34,23 @@ const DEFAULT_FILTERS: CoreModels.PropertyFilters = {
   searchQuery: null,
 };
 
+interface InspirationReferencePayload {
+  readonly imageDataUrl: string;
+  readonly vibeHints: readonly string[];
+  readonly fileName: string;
+}
+
+const VIBE_HINT_LABELS: Readonly<Record<string, string>> = {
+  modern: 'modern',
+  cozy: 'cald și primitor',
+  bright: 'luminos',
+  scandinavian: 'scandinav',
+  quiet: 'liniștit',
+  balcony: 'cu balcon/terasă',
+  house: 'casă individuală',
+  garden: 'cu curte/grădină',
+};
+
 const RELAX_QUICK_CHIPS: readonly CoreModels.QuickChip[] = [
   {
     id: 'chip-relax-budget',
@@ -64,6 +81,10 @@ export class CnMockAgUiAgent extends CnBaseMockAgUiAgent {
   }
 
   protected override resolveStepName(input: RunAgentInput): string {
+    if (this.extractInspirationReference(input) !== null) {
+      return 'Analizez imaginea de referință și caut locuințe similare...';
+    }
+
     const parsed = parseRomanianPreferences(this.extractLatestUserText(input));
 
     switch (parsed.intent) {
@@ -71,8 +92,6 @@ export class CnMockAgUiAgent extends CnBaseMockAgUiAgent {
         return 'Compar proprietățile selectate...';
       case 'fair_price':
         return 'Calculez prețul corect...';
-      case 'viewing':
-        return 'Pregătesc programarea vizionării...';
       case 'reset':
         return 'Resetez preferințele de căutare...';
       case 'error':
@@ -86,6 +105,7 @@ export class CnMockAgUiAgent extends CnBaseMockAgUiAgent {
     const sharedState = this.extractSharedState(input);
     const baseFilters = sharedState.filters ?? DEFAULT_FILTERS;
     const parsed = parseRomanianPreferences(latestText);
+    const inspiration = this.extractInspirationReference(input);
 
     if (parsed.intent === 'error') {
       return {
@@ -95,16 +115,16 @@ export class CnMockAgUiAgent extends CnBaseMockAgUiAgent {
       };
     }
 
+    if (inspiration !== null) {
+      return this.buildInspirationImagePlan(inspiration, baseFilters, parsed);
+    }
+
     if (parsed.intent === 'compare') {
       return this.buildComparePlan(sharedState, baseFilters);
     }
 
     if (parsed.intent === 'fair_price') {
       return this.buildFairPricePlan(sharedState, baseFilters);
-    }
-
-    if (parsed.intent === 'viewing') {
-      return this.buildViewingPlan(sharedState, baseFilters);
     }
 
     const mergedFilters = mergeParsedPreferences(baseFilters, parsed);
@@ -176,6 +196,134 @@ export class CnMockAgUiAgent extends CnBaseMockAgUiAgent {
     };
   }
 
+  private buildInspirationImagePlan(
+    inspiration: InspirationReferencePayload,
+    baseFilters: CoreModels.PropertyFilters,
+    parsed: ParsedPreferences,
+  ): MockAgentTurnPlan {
+    const mergedFromText = mergeParsedPreferences(baseFilters, parsed);
+    const normalizedHints = Array.from(
+      new Set(
+        [...inspiration.vibeHints, ...parsed.vibeTags]
+          .map(hint => normalizeRomanianText(hint))
+          .filter(hint => hint.length > 0),
+      ),
+    );
+    const effectiveVibes =
+      normalizedHints.length > 0 ? normalizedHints : ['modern', 'cozy', 'bright'];
+    const wantsHouse = parsed.houseOnly || effectiveVibes.includes('house');
+    const searchFilters: CoreModels.PropertyFilters = {
+      ...mergedFromText,
+      vibeTags: effectiveVibes,
+    };
+
+    let matched = this.findMatchingProperties(searchFilters, {
+      ...parsed,
+      houseOnly: wantsHouse,
+    });
+    let appliedFilters = searchFilters;
+
+    if (matched.length === 0) {
+      appliedFilters = {
+        ...DEFAULT_FILTERS,
+        mode: mergedFromText.mode,
+        excludeIds: mergedFromText.excludeIds,
+        vibeTags: effectiveVibes,
+      };
+      matched = this.findMatchingProperties(appliedFilters, {
+        ...parsed,
+        houseOnly: wantsHouse,
+      });
+    }
+
+    if (matched.length === 0) {
+      appliedFilters = {
+        ...DEFAULT_FILTERS,
+        excludeIds: mergedFromText.excludeIds,
+        vibeTags: ['modern', 'cozy'],
+      };
+      matched = filterMockProperties(appliedFilters);
+    }
+
+    const ranked = [...matched].sort((left, right) => {
+      const visualDiff =
+        this.scoreVisualSimilarity(right, effectiveVibes) -
+        this.scoreVisualSimilarity(left, effectiveVibes);
+
+      if (visualDiff !== 0) {
+        return visualDiff;
+      }
+
+      return right.vibeMatchPercent - left.vibeMatchPercent;
+    });
+
+    const topRecommendations = ranked.slice(0, 3);
+    const styleSummary = effectiveVibes
+      .slice(0, 3)
+      .map(tag => VIBE_HINT_LABELS[tag] ?? tag)
+      .join(', ');
+    const recommendationCard: CoreModels.RecommendedPropertiesCard = {
+      type: 'RecommendedPropertiesCard',
+      heading: 'Locuințe similare cu poza de referință',
+      items: topRecommendations.map(property => this.toRecommendedItem(property)),
+    };
+    const quickChips = this.buildContextualQuickChips(appliedFilters, ranked);
+
+    return {
+      kind: 'success',
+      stateSnapshot: {
+        mode: appliedFilters.mode,
+        filters: appliedFilters,
+        listings: ranked,
+      },
+      a2uiPayloads: [recommendationCard, { type: 'QuickChips', chips: quickChips }],
+      assistantText: `Am analizat poza de referință „${inspiration.fileName}” (stil ${styleSummary}) și am găsit ${topRecommendations.length} locuințe cu atmosferă similară:`,
+    };
+  }
+
+  private extractInspirationReference(input: RunAgentInput): InspirationReferencePayload | null {
+    const props = this.extractForwardedProps(input);
+    const rawImage = props['inspirationImage'];
+
+    if (typeof rawImage !== 'string' || rawImage.trim().length === 0) {
+      return null;
+    }
+
+    const rawHints = props['inspirationVibeHints'];
+    const vibeHints = Array.isArray(rawHints)
+      ? rawHints.filter(
+          (item): item is string => typeof item === 'string' && item.trim().length > 0,
+        )
+      : [];
+    const rawFileName = props['inspirationFileName'];
+    const fileName =
+      typeof rawFileName === 'string' && rawFileName.trim().length > 0
+        ? rawFileName.trim()
+        : 'poza-referinta.jpg';
+
+    return {
+      imageDataUrl: rawImage,
+      vibeHints,
+      fileName,
+    };
+  }
+
+  private scoreVisualSimilarity(property: CoreModels.Property, hints: readonly string[]): number {
+    let score = property.cozyScore + property.naturalLightScore;
+
+    for (const hint of hints) {
+      if (property.vibeTags.some(tag => tag.toLowerCase() === hint)) {
+        score += 6;
+      }
+    }
+
+    if (property.vibeTags.some(tag => tag.toLowerCase() === 'outdated-furniture')) {
+      score -= 15;
+    }
+
+    return score;
+  }
+
   private buildComparePlan(
     sharedState: Partial<CoreModels.CozyNestSharedState>,
     baseFilters: CoreModels.PropertyFilters,
@@ -188,22 +336,22 @@ export class CnMockAgUiAgent extends CnBaseMockAgUiAgent {
         kind: 'success',
         a2uiPayloads: [{ type: 'QuickChips', chips: RELAX_QUICK_CHIPS }],
         assistantText:
-          'Selectează cel puțin 2 proprietăți din listă sau relaxează filtrele pentru a le compara.',
+          'Nu sunt suficiente proprietăți în lista curentă pentru comparație. Relaxează filtrele pentru a compara opțiunile.',
       };
     }
 
     const chips: readonly CoreModels.QuickChip[] = [
       {
-        id: 'chip-compare-viewing',
-        label: 'Programează vizionare',
-        prompt: 'Programează vizionare pentru prima opțiune',
-        icon: 'calendar',
-      },
-      {
         id: 'chip-compare-price',
         label: 'Analiză preț corect',
         prompt: 'Care este prețul corect?',
         icon: 'scale',
+      },
+      {
+        id: 'chip-compare-reset',
+        label: 'Resetează preferințele',
+        prompt: 'Resetează preferințele',
+        icon: 'rotate-ccw',
       },
     ];
 
@@ -234,16 +382,16 @@ export class CnMockAgUiAgent extends CnBaseMockAgUiAgent {
 
     const chips: readonly CoreModels.QuickChip[] = [
       {
-        id: 'chip-price-viewing',
-        label: 'Programează vizionare',
-        prompt: 'Programează vizionare',
-        icon: 'calendar',
-      },
-      {
         id: 'chip-price-compare',
         label: 'Compară opțiunile',
         prompt: 'Compară opțiunile disponibile',
         icon: 'columns',
+      },
+      {
+        id: 'chip-price-reset',
+        label: 'Resetează preferințele',
+        prompt: 'Resetează preferințele',
+        icon: 'rotate-ccw',
       },
     ];
 
@@ -254,49 +402,6 @@ export class CnMockAgUiAgent extends CnBaseMockAgUiAgent {
         { type: 'QuickChips', chips },
       ],
       assistantText: analysis.fairPrice.negotiationArgument,
-    };
-  }
-
-  private buildViewingPlan(
-    sharedState: Partial<CoreModels.CozyNestSharedState>,
-    baseFilters: CoreModels.PropertyFilters,
-  ): MockAgentTurnPlan {
-    const targetId = this.resolvePrimaryPropertyId(sharedState, baseFilters);
-    const analysis = targetId === null ? null : buildMockPropertyAnalysis(targetId);
-
-    if (analysis === null) {
-      return {
-        kind: 'success',
-        a2uiPayloads: [{ type: 'QuickChips', chips: RELAX_QUICK_CHIPS }],
-        assistantText:
-          'Nu am găsit o proprietate selectată pentru vizionare. Alege mai întâi un apartament.',
-      };
-    }
-
-    const tomorrow = new Date(Date.now() + 86_400_000);
-    tomorrow.setHours(17, 0, 0, 0);
-    const suggestedPrice =
-      analysis.fairPrice.deltaPercent > 4 ? analysis.fairPrice.suggestedNegotiationTarget : null;
-    const unit = analysis.property.mode === 'rent' ? 'EUR/lună' : 'EUR';
-
-    const messageToOwner =
-      suggestedPrice !== null
-        ? `Bună ziua! Sunt interesat(ă) de „${analysis.property.title}” în ${analysis.neighborhood.name}. Doresc să programăm o vizionare și propun o ofertă de ${suggestedPrice} ${unit} pe termen lung.`
-        : `Bună ziua! Sunt interesat(ă) de apartamentul „${analysis.property.title}” din ${analysis.neighborhood.name} și aș dori să stabilim o vizionare.`;
-
-    const draft: CoreModels.ViewingBookingDraft = {
-      propertyId: analysis.property.id,
-      propertyTitle: analysis.property.title,
-      listingPrice: analysis.property.price,
-      suggestedPrice,
-      proposedDateTime: tomorrow.toISOString(),
-      messageToOwner,
-    };
-
-    return {
-      kind: 'success',
-      a2uiPayloads: [{ type: 'ViewingConfirmationForm', draft }],
-      assistantText: `Am pregătit cererea de vizionare pentru „${analysis.property.title}”. Verifică detaliile și confirmă trimiterea.`,
     };
   }
 
@@ -339,13 +444,18 @@ export class CnMockAgUiAgent extends CnBaseMockAgUiAgent {
     return {
       type: 'PreferenceQuestionCard',
       questionId: 'neighborhood',
-      question: 'În ce cartier din Cluj-Napoca preferi?',
+      question: 'În ce oraș sau cartier preferi?',
       options: [
-        { id: 'opt-gheorgheni', label: 'Gheorgheni', prompt: 'Prefer în cartierul Gheorgheni' },
-        { id: 'opt-zorilor', label: 'Zorilor', prompt: 'Prefer în cartierul Zorilor' },
-        { id: 'opt-manastur', label: 'Mănăștur', prompt: 'Prefer în cartierul Mănăștur' },
-        { id: 'opt-centru', label: 'Centru', prompt: 'Prefer în Centru' },
-        { id: 'opt-grigorescu', label: 'Grigorescu', prompt: 'Prefer în cartierul Grigorescu' },
+        {
+          id: 'opt-gheorgheni',
+          label: 'Cluj-Napoca · Gheorgheni',
+          prompt: 'Prefer în cartierul Gheorgheni',
+        },
+        { id: 'opt-bucuresti', label: 'București', prompt: 'Prefer în București' },
+        { id: 'opt-brasov', label: 'Brașov', prompt: 'Prefer în Brașov' },
+        { id: 'opt-timisoara', label: 'Timișoara', prompt: 'Prefer în Timișoara' },
+        { id: 'opt-sibiu', label: 'Sibiu', prompt: 'Prefer în Sibiu' },
+        { id: 'opt-iasi', label: 'Iași', prompt: 'Prefer în Iași' },
       ],
     };
   }
@@ -541,17 +651,29 @@ export class CnMockAgUiAgent extends CnBaseMockAgUiAgent {
       return `Recomandări în ${neighborhood}`;
     }
 
+    const queryLocation = filters.searchQuery?.trim();
+
+    if (queryLocation && queryLocation.length > 0) {
+      return `Recomandări în ${queryLocation}`;
+    }
+
     return 'Recomandări potrivite';
   }
 
   private buildMatchSummaryText(filters: CoreModels.PropertyFilters, count: number): string {
-    const noun = count === 1 ? 'apartament potrivit' : 'apartamente potrivite';
+    const noun = count === 1 ? 'locuință potrivită' : 'locuințe potrivite';
     const neighborhood = filters.neighborhoodId
       ? findMockNeighborhoodById(filters.neighborhoodId)?.name
       : undefined;
 
     if (neighborhood) {
       return `Am selectat ${count} ${noun} în ${neighborhood}:`;
+    }
+
+    const queryLocation = filters.searchQuery?.trim();
+
+    if (queryLocation && queryLocation.length > 0) {
+      return `Am selectat ${count} ${noun} în ${queryLocation}:`;
     }
 
     return `Am selectat ${count} ${noun} pentru preferințele tale:`;
@@ -597,10 +719,10 @@ export class CnMockAgUiAgent extends CnBaseMockAgUiAgent {
     }
 
     chips.push({
-      id: 'chip-schedule-viewing',
-      label: 'Programează vizionare',
-      prompt: 'Programează vizionare',
-      icon: 'calendar',
+      id: 'chip-fair-price',
+      label: 'Analiză preț corect',
+      prompt: 'Care este prețul corect?',
+      icon: 'scale',
     });
 
     return chips;

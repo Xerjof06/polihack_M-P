@@ -26,11 +26,13 @@ import { AGENT_ERROR_TRIGGER } from '@Core/services/mocks/preference-parser.help
 function createRunInput(
   userMessage: string,
   state?: Partial<CoreModels.CozyNestSharedState>,
+  forwardedProps?: Record<string, unknown>,
 ): RunAgentInput {
   return {
     threadId: 'thread-cn-04',
     runId: 'run-cn-04',
     state: state ?? {},
+    forwardedProps,
     messages: [
       {
         id: 'user-msg-1',
@@ -67,6 +69,7 @@ describe('CnMockAgUiAgent', () => {
   async function collectStream(
     userMessage: string,
     state?: Partial<CoreModels.CozyNestSharedState>,
+    forwardedProps?: Record<string, unknown>,
   ): Promise<{
     readonly events: BaseEvent[];
     readonly completed: boolean;
@@ -78,7 +81,7 @@ describe('CnMockAgUiAgent', () => {
     let error: unknown = null;
 
     agent
-      .run(createRunInput(userMessage, state))
+      .run(createRunInput(userMessage, state, forwardedProps))
       .pipe(enforceEvents(), verifyEvents())
       .subscribe({
         next: event => events.push(event),
@@ -268,28 +271,26 @@ describe('CnMockAgUiAgent', () => {
     expect(textEvent?.delta).toContain('Nu am găsit');
   });
 
-  it('AC-CN-04-7: emits PropertyComparator, FairPriceCard, and ViewingConfirmationForm on follow-up prompts', async () => {
+  it('AC-CN-04-7: emits PropertyComparator and FairPriceCard on follow-up prompts without viewing scheduling chips', async () => {
     const compareResult = await collectStream('Compară opțiunile', {
       comparisonIds: ['prop-cj-32', 'prop-cj-33'],
     });
     const comparePayloads = extractA2UiPayloads(compareResult.events);
     expect(comparePayloads.some(p => p.type === 'PropertyComparator')).toBe(true);
+    const compareChips = comparePayloads.find(
+      (p): p is Extract<CoreModels.A2UiPayload, { type: 'QuickChips' }> => p.type === 'QuickChips',
+    );
+    expect(compareChips?.chips.some(c => c.label.toLowerCase().includes('vizionar'))).toBe(false);
 
     const fairPriceResult = await collectStream('Care este prețul corect?', {
       selectedPropertyId: 'prop-cj-32',
     });
     const fairPricePayloads = extractA2UiPayloads(fairPriceResult.events);
     expect(fairPricePayloads.some(p => p.type === 'FairPriceCard')).toBe(true);
-
-    const viewingResult = await collectStream('Programează vizionare', {
-      selectedPropertyId: 'prop-cj-32',
-    });
-    const viewingPayloads = extractA2UiPayloads(viewingResult.events);
-    const viewingPayload = viewingPayloads.find(
-      (p): p is Extract<CoreModels.A2UiPayload, { type: 'ViewingConfirmationForm' }> =>
-        p.type === 'ViewingConfirmationForm',
+    const priceChips = fairPricePayloads.find(
+      (p): p is Extract<CoreModels.A2UiPayload, { type: 'QuickChips' }> => p.type === 'QuickChips',
     );
-    expect(viewingPayload?.draft.propertyId).toBe('prop-cj-32');
+    expect(priceChips?.chips.some(c => c.label.toLowerCase().includes('vizionar'))).toBe(false);
   });
 
   it('AC-CN-04-8: fails stream cleanly on __agent_error__ without throwing synchronously', async () => {
@@ -312,5 +313,40 @@ describe('CnMockAgUiAgent', () => {
 
     expect(handled).toBeInstanceOf(Error);
     expect(onRunFailed).toHaveBeenCalledTimes(1);
+  });
+
+  it('uses uploaded reference images and multi-city prompts to return visually matched recommendations', async () => {
+    const imageResult = await collectStream(
+      'Caut ceva similar în Brașov',
+      {},
+      {
+        inspirationImage: 'data:image/jpeg;base64,DEMO',
+        inspirationVibeHints: ['scandinavian', 'bright', 'cozy'],
+        inspirationFileName: 'living-nordic.jpg',
+      },
+    );
+
+    expect(imageResult.error).toBeNull();
+    expect(imageResult.completed).toBe(true);
+
+    const payloads = extractA2UiPayloads(imageResult.events);
+    const recCard = payloads.find(
+      (p): p is CoreModels.RecommendedPropertiesCard => p.type === 'RecommendedPropertiesCard',
+    );
+    expect(recCard?.heading).toBe('Locuințe similare cu poza de referință');
+    expect(recCard?.items.length).toBeGreaterThanOrEqual(1);
+    expect(recCard?.items.some(item => item.neighborhoodName === 'Tractorul')).toBe(true);
+
+    const textEvent = imageResult.events.find(
+      (event): event is TextMessageContentEvent => event.type === EventType.TEXT_MESSAGE_CONTENT,
+    );
+    expect(textEvent?.delta).toContain('living-nordic.jpg');
+
+    const cityResult = await collectStream('Caut apartament de închiriat în București');
+    const citySnapshot = cityResult.events.find(
+      (event): event is StateSnapshotEvent => event.type === EventType.STATE_SNAPSHOT,
+    )?.snapshot as Partial<CoreModels.CozyNestSharedState>;
+    expect(citySnapshot.listings?.length).toBeGreaterThanOrEqual(1);
+    expect(citySnapshot.listings?.every(item => item.address.includes('București'))).toBe(true);
   });
 });

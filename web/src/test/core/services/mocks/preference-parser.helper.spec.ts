@@ -58,6 +58,14 @@ describe('parseRomanianPreferences', () => {
     );
     expect(streetParsed.searchQuery).toBe('observator');
     expect(streetParsed.maxPrice).toBe(700);
+
+    const bucharestParsed = parseRomanianPreferences('Apartament de închiriat în bucuresti');
+    expect(bucharestParsed.mode).toBe('rent');
+    expect(bucharestParsed.searchQuery).toBe('București');
+
+    const brasovParsed = parseRomanianPreferences('Casă în Brașov');
+    expect(brasovParsed.houseOnly).toBe(true);
+    expect(brasovParsed.searchQuery).toBe('Brașov');
   });
 
   it('AC-CN-04-5: recognizes broad queries, follow-up intents, and __agent_error__', () => {
@@ -67,7 +75,6 @@ describe('parseRomanianPreferences', () => {
 
     expect(parseRomanianPreferences('Compară opțiunile').intent).toBe('compare');
     expect(parseRomanianPreferences('Care este prețul corect?').intent).toBe('fair_price');
-    expect(parseRomanianPreferences('Programează vizionare').intent).toBe('viewing');
     expect(parseRomanianPreferences(AGENT_ERROR_TRIGGER).intent).toBe('error');
   });
 

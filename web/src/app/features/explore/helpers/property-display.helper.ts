@@ -41,9 +41,23 @@ export function resolveKeyFeature(property: CoreModels.Property): string {
   }
 }
 
+const EXTERNAL_CITIES: readonly string[] = ['București', 'Brașov', 'Timișoara', 'Sibiu', 'Iași'];
+
+function resolveLocationLabel(property: CoreModels.Property): string {
+  const matchedCity = EXTERNAL_CITIES.find(city =>
+    property.address.toLowerCase().includes(city.toLowerCase()),
+  );
+
+  if (matchedCity !== undefined) {
+    return `${property.neighborhoodName}, ${matchedCity}`;
+  }
+
+  return property.neighborhoodName;
+}
+
 export function formatPropertyMetadata(property: CoreModels.Property): string {
   return [
-    property.neighborhoodName,
+    resolveLocationLabel(property),
     `${property.sqm} mp`,
     formatFloorLabel(property.floor),
     resolveKeyFeature(property),
