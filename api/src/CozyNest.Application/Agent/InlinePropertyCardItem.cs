@@ -7,8 +7,6 @@ public sealed record InlinePropertyCardItem(
     int Sqm,
     int Floor,
     string Highlight,
-    string Mode,
-    string Image,
     decimal Price,
-    int Rooms);
-
+    string Mode,
+    string ImageUrl);

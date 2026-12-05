@@ -85,9 +85,17 @@ internal sealed class OpenAiAgentLlmClient(
             ChatMessageContentPart.CreateTextPart($"Stare curentă UI: {stateSummary}\nCerere utilizator: {userPrompt}"),
         ];
 
-        if (!string.IsNullOrWhiteSpace(inspirationImageDataUrl) && Uri.TryCreate(inspirationImageDataUrl, UriKind.Absolute, out Uri? imageUri))
+        if (!string.IsNullOrWhiteSpace(inspirationImageDataUrl))
         {
-            userParts.Add(ChatMessageContentPart.CreateImagePart(imageUri));
+            if (OpenAiImagePartParser.TryCreateImagePart(inspirationImageDataUrl, out ChatMessageContentPart? imagePart)
+                && imagePart is not null)
+            {
+                userParts.Add(imagePart);
+            }
+            else
+            {
+                logger.InvalidInspirationImageSkipped();
+            }
         }
 
         List<ChatMessage> messages =
@@ -147,7 +155,10 @@ internal sealed class OpenAiAgentLlmClient(
             return null;
         }
 
-        a2uiPayloads.Add(new { type = "QuickChips", chips = nextState.QuickChips });
+        if (!a2uiPayloads.Any(payload => HasPayloadType(payload, "QuickChips")))
+        {
+            a2uiPayloads.Add(new { type = "QuickChips", chips = nextState.QuickChips });
+        }
 
         return new AgentTurnResult(reply, nextState, executedTools, a2uiPayloads, frontendAction, interruptDraft);
     }
@@ -178,21 +189,27 @@ internal sealed class OpenAiAgentLlmClient(
                             .Where(p => !rejectedSet.Contains(p.Id)),
                     ];
 
+                    string nextMode = effectiveQuery.Mode ?? state.Mode;
+                    IReadOnlyList<QuickChipItem> chips = CozyNestQuickChips.ForSearch(nextMode);
+
                     if (results.Count > 0)
                     {
-                        a2uiPayloads.Add(new
-                        {
-                            type = "PropertyRecommendations",
-                            items = InlinePropertyCardMapper.BuildTopCards(results, 3),
-                        });
+                        string heading = results.Count == 1
+                            ? $"Recomandare în {results[0].NeighborhoodName}"
+                            : $"Top {Math.Min(results.Count, 3)} opțiuni potrivite";
+
+                        a2uiPayloads.Add(InlinePropertyCardMapper.BuildCardPayload(results, heading, 3));
                     }
+
+                    a2uiPayloads.Add(CozyNestPreferenceQuestions.BuildForSearch(effectiveQuery, results.Count));
 
                     AgUiSharedStateItem nextState = state with
                     {
-                        Mode = effectiveQuery.Mode ?? state.Mode,
+                        Mode = nextMode,
                         Filters = effectiveQuery,
                         Listings = results,
                         ActiveView = "grid",
+                        QuickChips = chips,
                     };
                     string resultJson = JsonSerializer.Serialize(new { count = results.Count, top = results.Take(5) }, _jsonOptions);
                     var action = new AgentToolCallRecord(CozyNestToolNames.FrontendUpdateFilters, JsonSerializer.Serialize(effectiveQuery, _jsonOptions), "{}");
@@ -218,6 +235,7 @@ internal sealed class OpenAiAgentLlmClient(
 
                     a2uiPayloads.Add(new { type = "FairPriceCard", analysis = analysis.FairPrice });
                     a2uiPayloads.Add(new { type = "TrueCostCard", breakdown = analysis.TrueCost });
+                    IReadOnlyList<QuickChipItem> analysisChips = CozyNestQuickChips.ForAnalysis(analysis.Neighborhood.Name);
                     bool hasRedFlags = analysis.Property.RedFlags.Count > 0;
                     AgUiSharedStateItem nextState = state with
                     {
@@ -225,6 +243,7 @@ internal sealed class OpenAiAgentLlmClient(
                         ActiveView = "detail",
                         ActiveAnalysis = analysis,
                         HighlightedRedFlagPropertyId = hasRedFlags ? propertyId : null,
+                        QuickChips = analysisChips,
                     };
                     AgentToolCallRecord action = hasRedFlags
                         ? new AgentToolCallRecord(CozyNestToolNames.FrontendHighlightRedFlags, JsonSerializer.Serialize(new { propertyId, redFlags = analysis.Property.RedFlags }, _jsonOptions), "{}")
@@ -266,11 +285,13 @@ internal sealed class OpenAiAgentLlmClient(
                     }
 
                     a2uiPayloads.Add(new { type = "PropertyComparator", comparison });
+                    IReadOnlyList<QuickChipItem> compareChips = CozyNestQuickChips.ForComparison();
                     AgUiSharedStateItem nextState = state with
                     {
                         ComparisonIds = ids,
                         ActiveView = "compare",
                         ActiveComparison = comparison,
+                        QuickChips = compareChips,
                     };
                     var action = new AgentToolCallRecord(CozyNestToolNames.FrontendOpenComparisonView, JsonSerializer.Serialize(new { propertyIds = ids }, _jsonOptions), "{}");
 
@@ -379,9 +400,9 @@ internal sealed class OpenAiAgentLlmClient(
 
     private static string BuildSystemPrompt() => """
         Ești Asistentul Imobiliar Domo / CozyNest pentru Cluj-Napoca.
-        Răspunde EXCLUSIV în limba română, ultra-concis (1-2 fraze scurte, stil direct „izi”, fără pereți de text sau introduceri inutile).
-        Cardurile vizuale cu proprietăți se randează automat prin A2UI — nu repeta în text liste lungi cu adrese, suprafețe sau prețuri.
-        Nu inventa niciodată cifre — apelează întotdeauna uneltele deterministe puse la dispoziție.
+        Răspunde EXCLUSIV în limba română, ultra-concis (1-2 propoziții scurte, stil direct „izi”, fără pereți Markdown sau introduceri inutile).
+        Cardurile vizuale cu proprietăți se randează automat prin A2UI (RecommendedPropertiesCard) — nu enumera în text adrese, suprafețe sau prețuri lungi.
+        Nu inventa niciodată cifre, procente sau costuri — apelează întotdeauna uneltele deterministe puse la dispoziție.
         Respectă strict starea partajată (Stare curentă UI):
         - Modul activ poate fi "all" (Toate), "rent" (Închiriere) sau "buy" (Cumpărare); păstrează filtrele manuale din Filters dacă utilizatorul nu cere explicit modificarea lor.
         - Nu include și nu recomanda niciodată proprietăți din RejectedIds.
@@ -389,6 +410,15 @@ internal sealed class OpenAiAgentLlmClient(
         - Dacă filtrele manuale lasă 0 sau 1 rezultat (VisibleCount <= 1), testează prin searchProperties un compromis concret (ex: extindere buget +15-20% sau eliminarea filtrului de cartier) și propune-l scurt cu cifre reale.
         Când utilizatorul încarcă o fotografie de inspirație, extrage tag-uri de vibe (ex: cozy, scandinavian, bright, modern, quiet) și apelează searchProperties.
         """;
+
+    private static bool HasPayloadType(object payload, string expectedType)
+    {
+        using JsonDocument doc = JsonSerializer.SerializeToDocument(payload, _jsonOptions);
+
+        return doc.RootElement.ValueKind == JsonValueKind.Object
+            && doc.RootElement.TryGetProperty("type", out JsonElement typeEl)
+            && string.Equals(typeEl.GetString(), expectedType, StringComparison.Ordinal);
+    }
 
     private static PropertyFilterQuery MergeFilters(
         PropertyFilterQuery current,
