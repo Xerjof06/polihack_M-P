@@ -66,6 +66,46 @@
               </div>
             </section>
           }
+          @case ('RecommendedPropertiesCard') {
+            <section
+              class="cnA2uiCard cnA2uiCard--recommendations"
+              [attr.aria-label]="card.heading"
+            >
+              <div class="cnA2uiCard__list">
+                @for (item of card.items; track item.id) {
+                  <button
+                    type="button"
+                    class="cnA2uiCard__item"
+                    [disabled]="isRunning()"
+                    (click)="focusProperty.emit(item.id)"
+                    (keydown.enter)="onRecommendationKeydown($event, item.id)"
+                  >
+                    <img
+                      class="cnA2uiCard__thumb"
+                      [src]="resolveRecommendationImageSrc(item)"
+                      [alt]="item.title"
+                      loading="lazy"
+                      (error)="onRecommendationImageError(item.id, $event)"
+                    />
+                    <span class="cnA2uiCard__content">
+                      <span class="cnA2uiCard__item-title">{{ item.title }}</span>
+                      <span class="cnA2uiCard__meta">{{ formatRecommendationMeta(item) }}</span>
+                      <span class="cnA2uiCard__footer">
+                        <span class="cnA2uiCard__price">{{ formatRecommendationPrice(item) }}</span>
+                        <span
+                          class="cnA2uiCard__mode"
+                          [class.is-rent]="item.mode === 'rent'"
+                          [class.is-buy]="item.mode === 'buy'"
+                        >
+                          {{ modeLabel(item.mode) }}
+                        </span>
+                      </span>
+                    </span>
+                  </button>
+                }
+              </div>
+            </section>
+          }
           @case ('FairPriceCard') {
             <section class="cnA2uiCard">
               <div class="cnA2uiCard__header">

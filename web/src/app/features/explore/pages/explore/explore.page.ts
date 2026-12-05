@@ -192,7 +192,7 @@ export class CnExplorePage implements OnInit {
         takeUntilDestroyed(this._destroyRef),
       )
       .subscribe(analysis => {
-        if (analysis !== null) {
+        if (analysis !== null && this.state.selectedPropertyId() === propertyId) {
           this.state.activeAnalysis.set(analysis);
         }
       });
@@ -397,6 +397,7 @@ export class CnExplorePage implements OnInit {
         text: detail,
       });
     } finally {
+      this._pendingA2UiCards.set([]);
       this._agentBusy.set(false);
       this.state.activeStep.set(null);
     }
@@ -538,6 +539,16 @@ export class CnExplorePage implements OnInit {
           }
         }
       },
+      onRunFinishedEvent: ({ outcome }) => {
+        if (outcome === 'cancelled') {
+          this._currentRunFailed = true;
+          this._pendingA2UiCards.set([]);
+        }
+      },
+      onRunErrorEvent: () => {
+        this._currentRunFailed = true;
+        this._pendingA2UiCards.set([]);
+      },
       onRunFinalized: ({ messages }) => {
         this._agentBusy.set(false);
         this.state.activeStep.set(null);
@@ -559,8 +570,9 @@ export class CnExplorePage implements OnInit {
         ) {
           this._lastHandledAssistantMessageId = latestAssistant.id;
           this.state.addAssistantChatEntry(latestAssistant.content, this._pendingA2UiCards());
-          this._pendingA2UiCards.set([]);
         }
+
+        this._pendingA2UiCards.set([]);
       },
       onRunFailed: ({ error }) => {
         this._currentRunFailed = true;

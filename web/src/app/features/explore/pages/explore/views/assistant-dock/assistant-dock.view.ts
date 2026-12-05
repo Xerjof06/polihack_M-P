@@ -113,6 +113,10 @@ export class CnAssistantDockView extends CnBaseAssistantView {
     this.resetChat.emit();
   }
 
+  protected override emitFocusProperty(propertyId: string): void {
+    this.focusProperty.emit(propertyId);
+  }
+
   protected onResetChat(): void {
     this.resetConversation(this._composerInput()?.nativeElement);
   }

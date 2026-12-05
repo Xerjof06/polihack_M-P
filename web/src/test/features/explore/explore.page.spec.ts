@@ -1,10 +1,13 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { HttpAgent } from '@ag-ui/client';
-import { provideCopilotKit } from '@copilotkit/angular';
+import { HttpAgent, EventType } from '@ag-ui/client';
+import { CopilotKit, provideCopilotKit } from '@copilotkit/angular';
+import { By } from '@angular/platform-browser';
+import { of } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CnExplorePage } from '@App/features/explore/pages/explore/explore.page';
+import { CnPropertyGridView } from '@App/features/explore/pages/explore/views/property-grid/property-grid.view';
 import { CnMockPropertiesApiService } from '@App/features/explore/services/mock-properties-api.service';
 import { CnMockViewingsApiService } from '@App/features/explore/services/mock-viewings-api.service';
 import { CoreConstants } from '@Core/constants';
@@ -563,5 +566,458 @@ describe('CnExplorePage Assistant Dock Flow (CN-05)', () => {
 
     expect(el.querySelector('cn-notice')).toBeNull();
     expect(el.querySelectorAll('.cnAssistantDock__bubble.is-assistant').length).toBeGreaterThan(1);
+  });
+});
+
+describe('CnExplorePage Bidirectional Sync & Inline Recommendations (CN-06)', () => {
+  let propertiesApi: CnPropertiesApiService;
+  let copilotKit: CopilotKit;
+
+  beforeEach(async () => {
+    vi.useFakeTimers();
+    await TestBed.configureTestingModule({
+      imports: [CnExplorePage],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: CnPropertiesApiService, useClass: CnMockPropertiesApiService },
+        { provide: CnViewingsApiService, useClass: CnMockViewingsApiService },
+        provideCopilotKit({
+          selfManagedAgents: {
+            default: new CnMockAgUiAgent({ agentId: 'default' }),
+          },
+          enableInspector: false,
+        }),
+      ],
+    }).compileComponents();
+
+    propertiesApi = TestBed.inject(CnPropertiesApiService);
+    copilotKit = TestBed.inject(CopilotKit);
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
+
+  async function settleAgentTurn(detect: () => void): Promise<void> {
+    await vi.advanceTimersByTimeAsync(MOCK_AGENT_STEP_DELAY_MS + 50);
+    await Promise.resolve();
+    detect();
+  }
+
+  it('AC-CN-06-1 & AC-CN-06-3: renders inline RecommendedPropertiesCard and syncs left filter bar and listings without redundant searchProperties calls', async () => {
+    const searchSpy = vi.spyOn(propertiesApi, 'searchProperties');
+
+    const fixture = TestBed.createComponent(CnExplorePage);
+    fixture.detectChanges();
+    await vi.advanceTimersByTimeAsync(MOCK_LATENCY_MS);
+    fixture.detectChanges();
+
+    searchSpy.mockClear();
+
+    const el = fixture.nativeElement as HTMLElement;
+    const textarea = el.querySelector<HTMLTextAreaElement>('.cnAssistantDock__textarea');
+    const sendBtn = el.querySelector<HTMLButtonElement>('.cnAssistantDock__send');
+    if (!textarea || !sendBtn) {
+      throw new Error('Expected assistant composer controls');
+    }
+
+    textarea.value = 'Vreau un apartament de 2 camere de închiriat în Gheorgheni, mobilat modern.';
+    textarea.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    sendBtn.click();
+    fixture.detectChanges();
+    await settleAgentTurn(() => fixture.detectChanges());
+
+    const recItems = Array.from(
+      el.querySelectorAll<HTMLButtonElement>('.cnA2uiCard--recommendations .cnA2uiCard__item'),
+    );
+    expect(recItems.length).toBeGreaterThanOrEqual(2);
+    expect(recItems.length).toBeLessThanOrEqual(3);
+
+    const recTitles = recItems.map(
+      item => item.querySelector('.cnA2uiCard__item-title')?.textContent?.trim() ?? '',
+    );
+    expect(recTitles).toContain('Apartament 2 camere, Str. Albini');
+    expect(recTitles).toContain('Apartament 2 camere, Str. Unirii');
+
+    for (const item of recItems) {
+      expect(item.querySelector('.cnA2uiCard__thumb')?.getAttribute('src')).toBeTruthy();
+      expect(item.querySelector('.cnA2uiCard__meta')?.textContent).toContain('·');
+      expect(item.querySelector('.cnA2uiCard__price')?.textContent).toContain('€');
+      expect(item.querySelector('.cnA2uiCard__mode')?.textContent?.trim()).toBe('De închiriat');
+    }
+
+    const activeModeBtn = el.querySelector('.cnFilterBar__mode-btn.is-active');
+    expect(activeModeBtn?.textContent?.trim()).toBe('Închiriere');
+    expect(el.querySelector<HTMLSelectElement>('#cn-rooms-select')?.value).toBe('2');
+
+    const leftCards = Array.from(el.querySelectorAll('.cnPropertyCard'));
+    expect(leftCards.length).toBeGreaterThanOrEqual(2);
+    expect(
+      leftCards.every(
+        card =>
+          card.querySelector('.cnPropertyCard__meta')?.textContent?.includes('Gheorgheni') ?? false,
+      ),
+    ).toBe(true);
+    expect(el.querySelector('.cnFilterBar__heading')?.textContent?.trim()).toBe(
+      `Apartamente de închiriat (${leftCards.length})`,
+    );
+    expect(searchSpy).not.toHaveBeenCalled();
+  });
+
+  it('AC-CN-06-2: falls back broken recommendation thumbnails to placeholder.jpg', async () => {
+    const fixture = TestBed.createComponent(CnExplorePage);
+    fixture.detectChanges();
+    await vi.advanceTimersByTimeAsync(MOCK_LATENCY_MS);
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    const textarea = el.querySelector<HTMLTextAreaElement>('.cnAssistantDock__textarea');
+    const sendBtn = el.querySelector<HTMLButtonElement>('.cnAssistantDock__send');
+    if (!textarea || !sendBtn) {
+      throw new Error('Expected assistant composer controls');
+    }
+
+    textarea.value = 'Vreau un apartament de 2 camere de închiriat în Gheorgheni, mobilat modern.';
+    textarea.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    sendBtn.click();
+    fixture.detectChanges();
+    await settleAgentTurn(() => fixture.detectChanges());
+
+    const firstThumb = el.querySelector<HTMLImageElement>(
+      '.cnA2uiCard--recommendations .cnA2uiCard__thumb',
+    );
+    expect(firstThumb).not.toBeNull();
+    firstThumb?.dispatchEvent(new Event('error'));
+    fixture.detectChanges();
+
+    expect(firstThumb?.getAttribute('src')).toBe('/images/properties/placeholder.jpg');
+  });
+
+  it('AC-CN-06-4: clicking or pressing Enter on an inline recommendation opens CnPropertyDetailView and focuses its heading', async () => {
+    const fixture = TestBed.createComponent(CnExplorePage);
+    fixture.detectChanges();
+    await vi.advanceTimersByTimeAsync(MOCK_LATENCY_MS);
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    const textarea = el.querySelector<HTMLTextAreaElement>('.cnAssistantDock__textarea');
+    const sendBtn = el.querySelector<HTMLButtonElement>('.cnAssistantDock__send');
+    if (!textarea || !sendBtn) {
+      throw new Error('Expected assistant composer controls');
+    }
+
+    textarea.value = 'Vreau un apartament de 2 camere de închiriat în Gheorgheni, mobilat modern.';
+    textarea.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    sendBtn.click();
+    fixture.detectChanges();
+    await settleAgentTurn(() => fixture.detectChanges());
+
+    const albiniCard = Array.from(
+      el.querySelectorAll<HTMLButtonElement>('.cnA2uiCard--recommendations .cnA2uiCard__item'),
+    ).find(item => item.textContent?.includes('Apartament 2 camere, Str. Albini'));
+    expect(albiniCard).toBeDefined();
+
+    albiniCard?.click();
+    fixture.detectChanges();
+    await vi.advanceTimersByTimeAsync(MOCK_LATENCY_MS);
+    fixture.detectChanges();
+
+    const detailTitle = el.querySelector<HTMLHeadingElement>('.cnPropertyDetail__title');
+    expect(detailTitle?.textContent?.trim()).toBe('Apartament 2 camere, Str. Albini');
+    expect(document.activeElement).toBe(detailTitle);
+
+    el.querySelector<HTMLButtonElement>('.cnPropertyDetail__topbar button')?.click();
+    fixture.detectChanges();
+    expect(el.querySelector('.cnPropertyDetail')).toBeNull();
+
+    const uniriiCard = Array.from(
+      el.querySelectorAll<HTMLButtonElement>('.cnA2uiCard--recommendations .cnA2uiCard__item'),
+    ).find(item => item.textContent?.includes('Apartament 2 camere, Str. Unirii'));
+    uniriiCard?.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Enter', cancelable: true, bubbles: true }),
+    );
+    fixture.detectChanges();
+    await vi.advanceTimersByTimeAsync(MOCK_LATENCY_MS);
+    fixture.detectChanges();
+
+    const uniriiHeading = el.querySelector<HTMLHeadingElement>('.cnPropertyDetail__title');
+    expect(uniriiHeading?.textContent?.trim()).toBe('Apartament 2 camere, Str. Unirii');
+    expect(document.activeElement).toBe(uniriiHeading);
+  });
+
+  it('AC-CN-06-5: syncs left filter bar mode changes and dismissed properties to the agent state snapshot before the next prompt', async () => {
+    const fixture = TestBed.createComponent(CnExplorePage);
+    fixture.detectChanges();
+    await vi.advanceTimersByTimeAsync(MOCK_LATENCY_MS);
+    fixture.detectChanges();
+
+    const coreAgent = copilotKit.core.getAgent('default');
+    if (!coreAgent) {
+      throw new Error('Expected default CopilotKit agent');
+    }
+    const runSpy = vi.spyOn(coreAgent, 'run');
+
+    const el = fixture.nativeElement as HTMLElement;
+    const buyBtn = Array.from(
+      el.querySelectorAll<HTMLButtonElement>('.cnFilterBar__mode-btn'),
+    ).find(btn => btn.textContent?.trim() === 'Cumpărare');
+    buyBtn?.click();
+    fixture.detectChanges();
+    await vi.advanceTimersByTimeAsync(MOCK_LATENCY_MS);
+    fixture.detectChanges();
+
+    const gridView = fixture.debugElement.query(By.directive(CnPropertyGridView))
+      .componentInstance as CnPropertyGridView;
+    gridView.dismissProperty.emit('prop-cj-17');
+    fixture.detectChanges();
+
+    const textarea = el.querySelector<HTMLTextAreaElement>('.cnAssistantDock__textarea');
+    const sendBtn = el.querySelector<HTMLButtonElement>('.cnAssistantDock__send');
+    if (!textarea || !sendBtn) {
+      throw new Error('Expected assistant composer controls');
+    }
+
+    textarea.value = 'Ce opțiuni am?';
+    textarea.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    sendBtn.click();
+    fixture.detectChanges();
+    await settleAgentTurn(() => fixture.detectChanges());
+
+    expect(runSpy).toHaveBeenCalledTimes(1);
+    const passedState = runSpy.mock.calls[0]?.[0].state as Partial<CoreModels.CozyNestSharedState>;
+    expect(passedState.mode).toBe('buy');
+    expect(passedState.filters?.mode).toBe('buy');
+    expect(passedState.rejectedIds).toContain('prop-cj-17');
+    expect(passedState.filters?.excludeIds).toContain('prop-cj-17');
+  });
+
+  it('AC-CN-06-6: renders FairPriceCard, PropertyComparator, and ViewingConfirmationForm in editorial style without ✦ or BETA', async () => {
+    const fixture = TestBed.createComponent(CnExplorePage);
+    fixture.detectChanges();
+    await vi.advanceTimersByTimeAsync(MOCK_LATENCY_MS);
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    const textarea = el.querySelector<HTMLTextAreaElement>('.cnAssistantDock__textarea');
+    const sendBtn = el.querySelector<HTMLButtonElement>('.cnAssistantDock__send');
+    if (!textarea || !sendBtn) {
+      throw new Error('Expected assistant composer controls');
+    }
+
+    for (const prompt of [
+      'Compară opțiunile',
+      'Care este prețul corect?',
+      'Programează vizionare',
+    ]) {
+      textarea.value = prompt;
+      textarea.dispatchEvent(new Event('input'));
+      fixture.detectChanges();
+      sendBtn.click();
+      fixture.detectChanges();
+      await settleAgentTurn(() => fixture.detectChanges());
+    }
+
+    expect(el.textContent).toContain('Comparație');
+    expect(el.textContent).toContain('Evaluare Fair-Price');
+    expect(el.textContent).toContain('Confirmare vizionare');
+    expect(el.textContent).not.toContain('✦');
+    expect(el.textContent).not.toContain('BETA');
+  });
+
+  it('AC-CN-06-7: clears _pendingA2UiCards on failed or cancelled runs so stale cards never attach to later messages', async () => {
+    const fixture = TestBed.createComponent(CnExplorePage);
+    fixture.detectChanges();
+    await vi.advanceTimersByTimeAsync(MOCK_LATENCY_MS);
+    fixture.detectChanges();
+
+    const coreAgent = copilotKit.core.getAgent('default');
+    if (!coreAgent) {
+      throw new Error('Expected default CopilotKit agent');
+    }
+
+    const originalRun = coreAgent.run.bind(coreAgent);
+    vi.spyOn(coreAgent, 'run').mockImplementationOnce(input => {
+      const staleCard: CoreModels.FairPriceAnalysis = {
+        propertyId: 'prop-cj-32',
+        listingPrice: 620,
+        pricePerSqm: 12.4,
+        neighborhoodMedianPerSqm: 11.5,
+        expectedFairPrice: 650,
+        verdict: 'fair',
+        deltaPercent: -4.6,
+        suggestedNegotiationTarget: 600,
+        negotiationArgument: 'Card expirat care nu trebuie să apară ulterior.',
+        reasoningFactors: [],
+      };
+
+      return of(
+        { type: EventType.RUN_STARTED, threadId: input.threadId, runId: input.runId },
+        { type: EventType.STEP_STARTED, stepName: 'Analizez...' },
+        {
+          type: EventType.CUSTOM,
+          name: 'a2ui',
+          value: { type: 'FairPriceCard', analysis: staleCard },
+        },
+        { type: EventType.STEP_FINISHED, stepName: 'Analizez...' },
+        { type: EventType.RUN_ERROR, message: 'Eroare simulată după card', code: 'mock-err' },
+      ) as unknown as ReturnType<typeof originalRun>;
+    });
+
+    const el = fixture.nativeElement as HTMLElement;
+    const textarea = el.querySelector<HTMLTextAreaElement>('.cnAssistantDock__textarea');
+    const sendBtn = el.querySelector<HTMLButtonElement>('.cnAssistantDock__send');
+    if (!textarea || !sendBtn) {
+      throw new Error('Expected assistant composer controls');
+    }
+
+    textarea.value = 'Declanșează eroare';
+    textarea.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    sendBtn.click();
+    await settleAgentTurn(() => fixture.detectChanges());
+
+    expect(el.textContent).not.toContain('Evaluare Fair-Price');
+
+    vi.spyOn(coreAgent, 'run').mockImplementationOnce(
+      input =>
+        of(
+          { type: EventType.RUN_STARTED, threadId: input.threadId, runId: input.runId },
+          { type: EventType.STEP_STARTED, stepName: 'Anulat' },
+          {
+            type: EventType.CUSTOM,
+            name: 'a2ui',
+            value: {
+              type: 'FairPriceCard',
+              analysis: {
+                propertyId: 'prop-cj-32',
+                listingPrice: 620,
+                pricePerSqm: 12.4,
+                neighborhoodMedianPerSqm: 11.5,
+                expectedFairPrice: 650,
+                verdict: 'fair',
+                deltaPercent: -4.6,
+                suggestedNegotiationTarget: 600,
+                negotiationArgument: 'Card anulat.',
+                reasoningFactors: [],
+              },
+            },
+          },
+          { type: EventType.STEP_FINISHED, stepName: 'Anulat' },
+          {
+            type: EventType.RUN_FINISHED,
+            threadId: input.threadId,
+            runId: input.runId,
+            outcome: { type: 'cancelled' },
+          },
+        ) as unknown as ReturnType<typeof originalRun>,
+    );
+
+    textarea.value = 'Cerere anulată';
+    textarea.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    sendBtn.click();
+    await settleAgentTurn(() => fixture.detectChanges());
+    expect(el.textContent).not.toContain('Evaluare Fair-Price');
+
+    vi.spyOn(coreAgent, 'run').mockImplementation(originalRun);
+
+    textarea.value = '2 camere în Gheorgheni';
+    textarea.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    sendBtn.click();
+    await settleAgentTurn(() => fixture.detectChanges());
+
+    expect(el.textContent).not.toContain('Evaluare Fair-Price');
+    expect(
+      el.querySelectorAll('.cnA2uiCard--recommendations .cnA2uiCard__item').length,
+    ).toBeGreaterThanOrEqual(2);
+  });
+
+  it('AC-CN-06-8: executes end-to-end keyboard flow with left filters, izi question, mockup prompt, detail view, and zero console errors', async () => {
+    const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+
+    const fixture = TestBed.createComponent(CnExplorePage);
+    fixture.detectChanges();
+    await vi.advanceTimersByTimeAsync(MOCK_LATENCY_MS);
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+
+    const searchInput = el.querySelector<HTMLInputElement>('#cn-search-input');
+    const filterForm = el.querySelector<HTMLFormElement>('form.cnFilterBar__row');
+    if (!searchInput || !filterForm) {
+      throw new Error('Expected left filter controls');
+    }
+    searchInput.value = 'Cluj';
+    searchInput.dispatchEvent(new Event('input'));
+    filterForm.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    fixture.detectChanges();
+    await vi.advanceTimersByTimeAsync(MOCK_LATENCY_MS);
+    fixture.detectChanges();
+
+    el.querySelector<HTMLButtonElement>('.cnFilterBar__reset')?.click();
+    fixture.detectChanges();
+    await vi.advanceTimersByTimeAsync(MOCK_LATENCY_MS);
+    fixture.detectChanges();
+
+    const textarea = el.querySelector<HTMLTextAreaElement>('.cnAssistantDock__textarea');
+    if (!textarea) {
+      throw new Error('Expected assistant textarea');
+    }
+
+    textarea.value = 'Vreau să caut o locuință';
+    textarea.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    textarea.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Enter', cancelable: true, bubbles: true }),
+    );
+    fixture.detectChanges();
+    await settleAgentTurn(() => fixture.detectChanges());
+
+    const rentOption = Array.from(
+      el.querySelectorAll<HTMLButtonElement>('.cnA2uiCard__option'),
+    ).find(btn => btn.textContent?.includes('De închiriat'));
+    rentOption?.click();
+    fixture.detectChanges();
+    await settleAgentTurn(() => fixture.detectChanges());
+
+    textarea.value = 'Vreau un apartament de 2 camere de închiriat în Gheorgheni, mobilat modern.';
+    textarea.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    textarea.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Enter', cancelable: true, bubbles: true }),
+    );
+    fixture.detectChanges();
+    await settleAgentTurn(() => fixture.detectChanges());
+
+    const recItem = el.querySelector<HTMLButtonElement>(
+      '.cnA2uiCard--recommendations .cnA2uiCard__item',
+    );
+    expect(recItem).not.toBeNull();
+    expect(el.querySelectorAll('.cnPropertyCard').length).toBeGreaterThanOrEqual(2);
+
+    recItem?.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Enter', cancelable: true, bubbles: true }),
+    );
+    fixture.detectChanges();
+    await vi.advanceTimersByTimeAsync(MOCK_LATENCY_MS);
+    fixture.detectChanges();
+
+    const detailHeading = el.querySelector<HTMLHeadingElement>('.cnPropertyDetail__title');
+    expect(detailHeading).not.toBeNull();
+    expect(document.activeElement).toBe(detailHeading);
+
+    el.querySelector<HTMLButtonElement>('.cnPropertyDetail__topbar button')?.click();
+    fixture.detectChanges();
+    expect(el.querySelector('.cnPropertyDetail')).toBeNull();
+    expect(el.querySelectorAll('.cnPropertyCard').length).toBeGreaterThanOrEqual(2);
+    expect(consoleErrorSpy).not.toHaveBeenCalled();
   });
 });

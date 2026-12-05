@@ -22,6 +22,21 @@
       }
     }
 
+    &--recommendations {
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      box-shadow: none;
+
+      .cnA2uiCard__list {
+        @include t.flex-col(0);
+
+        padding-left: 0;
+        border-top: 1px solid variables.$borderSubtle;
+      }
+    }
+
     &__question {
       font-size: map.get(variables.$font-size, 'base');
       font-weight: map.get(variables.$font-weight, 'semibold');
@@ -79,8 +94,107 @@
       color: variables.$textMuted;
     }
 
+    &__item {
+      display: flex;
+      align-items: flex-start;
+      gap: map.get(variables.$spacing, 3);
+      width: 100%;
+      padding: map.get(variables.$spacing, 3) map.get(variables.$spacing, 1);
+      border: 0;
+      border-bottom: 1px solid variables.$borderSubtle;
+      border-radius: 0;
+      background: transparent;
+      color: variables.$textPrimary;
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+      transition: background-color map.get(variables.$motion, 'fast')
+        map.get(variables.$motion, 'easing');
+
+      &:hover:not(:disabled) {
+        background: variables.$bgPage;
+      }
+
+      &:focus-visible {
+        @include t.focus-ring;
+
+        border-radius: map.get(variables.$radius, 'sm');
+      }
+
+      &:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+    }
+
+    &__thumb {
+      width: 68px;
+      height: 56px;
+      object-fit: cover;
+      flex-shrink: 0;
+      border-radius: map.get(variables.$radius, 'sm');
+      background: variables.$bgSubtle;
+      display: block;
+    }
+
+    &__content {
+      @include t.flex-col(1);
+
+      flex: 1;
+      min-width: 0;
+    }
+
+    &__item-title {
+      font-size: map.get(variables.$font-size, 'sm');
+      font-weight: map.get(variables.$font-weight, 'bold');
+      color: variables.$textPrimary;
+      line-height: map.get(variables.$leading, 'tight');
+    }
+
+    &__meta {
+      font-size: map.get(variables.$font-size, 'xs');
+      color: variables.$textSecondary;
+      line-height: map.get(variables.$leading, 'tight');
+    }
+
+    &__footer {
+      @include t.flex-between(2);
+
+      margin-top: map.get(variables.$spacing, 1);
+    }
+
+    &__price {
+      font-size: map.get(variables.$font-size, 'sm');
+      font-weight: map.get(variables.$font-weight, 'bold');
+      color: variables.$textPrimary;
+      white-space: nowrap;
+    }
+
+    &__mode {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px map.get(variables.$spacing, 2);
+      border-radius: map.get(variables.$radius, 'pill');
+      font-size: map.get(variables.$font-size, 'xs');
+      font-weight: map.get(variables.$font-weight, 'semibold');
+      white-space: nowrap;
+
+      &.is-rent {
+        background: variables.$accentSoft;
+        color: variables.$accentPrimary;
+      }
+
+      &.is-buy {
+        background: variables.$statusOkBg;
+        color: variables.$statusOk;
+      }
+    }
+
     &__header {
       @include t.flex-between(2);
+
+      padding-bottom: map.get(variables.$spacing, 2);
+      border-bottom: 1px solid variables.$borderSubtle;
     }
 
     &__title {
@@ -107,8 +221,14 @@
     &__row {
       @include t.flex-between(2);
 
+      padding: map.get(variables.$spacing, 1) 0;
+      border-bottom: 1px solid variables.$borderSubtle;
       font-size: map.get(variables.$font-size, 'xs');
       color: variables.$textSecondary;
+
+      &:last-of-type {
+        border-bottom: 0;
+      }
     }
 
     &__strong {
@@ -139,12 +259,47 @@
       color: variables.$textPrimary;
       font: inherit;
       font-size: map.get(variables.$font-size, 'xs');
+
+      &:focus-visible {
+        @include t.focus-ring;
+
+        border-color: variables.$accentPrimary;
+      }
     }
 
     &__actions {
       @include t.flex-row(2);
 
+      flex-wrap: wrap;
       margin-top: map.get(variables.$spacing, 1);
+    }
+
+    &__action {
+      padding: map.get(variables.$spacing, '1h') map.get(variables.$spacing, 3);
+      border: 1px solid variables.$borderStrong;
+      border-radius: map.get(variables.$radius, 'sm');
+      background: variables.$bgSurface;
+      color: variables.$textPrimary;
+      font: inherit;
+      font-size: map.get(variables.$font-size, 'xs');
+      font-weight: map.get(variables.$font-weight, 'medium');
+      cursor: pointer;
+
+      &:focus-visible {
+        @include t.focus-ring;
+      }
+
+      &.is-active {
+        border-color: variables.$accentPrimary;
+        background: variables.$accentPrimary;
+        color: variables.$accentOnPrimary;
+      }
+    }
+
+    @include t.respond-below(variables.$bp-mobile) {
+      &__footer {
+        flex-wrap: wrap;
+      }
     }
   }
 }
