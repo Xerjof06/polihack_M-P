@@ -56,7 +56,7 @@ describe('CnFilterBarView', () => {
     ]);
 
     const searchInput = el.querySelector<HTMLInputElement>('#cn-search-input');
-    expect(searchInput?.getAttribute('placeholder')).toBe('Caută zonă sau stradă');
+    expect(searchInput?.getAttribute('placeholder')).toBe('Caută oraș, zonă sau stradă');
     expect(el.querySelector('svg.cnFilterBar__search-icon')).not.toBeNull();
 
     const roomsSelect = el.querySelector<HTMLSelectElement>('#cn-rooms-select');
@@ -189,6 +189,37 @@ describe('CnFilterBarView', () => {
     expect(el.querySelector('.cnFilterBar__reset')).not.toBeNull();
   });
 
+  it('toggles Favorites mode via Favorite (N) button, updates heading, and allows exiting via mode buttons', () => {
+    const favoritesToggleSpy = vi.fn();
+    const modeChangeSpy = vi.fn();
+    fixture.componentInstance.favoritesOnlyToggle.subscribe(favoritesToggleSpy);
+    fixture.componentInstance.modeChange.subscribe(modeChangeSpy);
+
+    fixture.componentRef.setInput('favoriteCount', 2);
+    fixture.detectChanges();
+
+    const favBtn = el.querySelector<HTMLButtonElement>('.cnFilterBar__favorites-btn');
+    expect(favBtn?.textContent?.trim()).toBe('♡ Favorite (2)');
+    expect(favBtn?.getAttribute('aria-pressed')).toBe('false');
+
+    favBtn?.click();
+    expect(favoritesToggleSpy).toHaveBeenCalledTimes(1);
+
+    fixture.componentRef.setInput('favoritesOnly', true);
+    fixture.componentRef.setInput('totalCount', 2);
+    fixture.detectChanges();
+
+    expect(favBtn?.textContent?.trim()).toBe('♥ Favorite (2)');
+    expect(favBtn?.classList.contains('is-active')).toBe(true);
+    expect(favBtn?.getAttribute('aria-pressed')).toBe('true');
+    expect(el.querySelector('.cnFilterBar__heading')?.textContent?.trim()).toBe('Favorite (2)');
+
+    const allBtn = el.querySelector<HTMLButtonElement>('.cnFilterBar__mode-btn');
+    expect(allBtn?.classList.contains('is-active')).toBe(false);
+    allBtn?.click();
+    expect(modeChangeSpy).toHaveBeenCalledWith('all');
+  });
+
   it('AC-CN-02-8: provides accessible labels and logical keyboard control order without console errors', () => {
     const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
 
@@ -200,7 +231,7 @@ describe('CnFilterBarView', () => {
     expect(group?.getAttribute('aria-label')).toBe('Mod tranzacție');
 
     const searchLabel = el.querySelector('label[for="cn-search-input"]');
-    expect(searchLabel?.textContent?.trim()).toBe('Caută zonă sau stradă');
+    expect(searchLabel?.textContent?.trim()).toBe('Caută oraș, zonă sau stradă');
 
     const roomsLabel = el.querySelector('label[for="cn-rooms-select"]');
     expect(roomsLabel?.textContent?.trim()).toBe('Camere');

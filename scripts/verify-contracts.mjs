@@ -31,11 +31,13 @@ function assert(condition, message) {
 const neighborhoodsPath = path.join(rootDir, 'shared/datasets/cluj-neighborhoods.json');
 try {
   const neighborhoods = JSON.parse(fs.readFileSync(neighborhoodsPath, 'utf8'));
-  assert(Array.isArray(neighborhoods) && neighborhoods.length >= 6, 'cluj-neighborhoods.json: minim 6 cartiere din Cluj-Napoca definite');
+  assert(Array.isArray(neighborhoods) && neighborhoods.length >= 6, 'cluj-neighborhoods.json: minim 6 cartiere definite');
+  const cities = new Set(neighborhoods.map(n => n.city).filter(Boolean));
+  assert(cities.has('Cluj-Napoca') && cities.size >= 4, 'cluj-neighborhoods.json: acoperă Cluj-Napoca și alte orașe din România');
   for (const n of neighborhoods) {
     assert(
-      n.id && n.name && n.city === 'Cluj-Napoca' && typeof n.avgRentPerSqm === 'number' && typeof n.avgBuyPerSqm === 'number',
-      `Cartier '${n.name || n.id}': medii de preț și scoruri complete`,
+      n.id && n.name && typeof n.city === 'string' && n.city.trim().length > 0 && typeof n.avgRentPerSqm === 'number' && typeof n.avgBuyPerSqm === 'number',
+      `Cartier '${n.name || n.id}' (${n.city || 'fără oraș'}): medii de preț și scoruri complete`,
     );
   }
 } catch (err) {

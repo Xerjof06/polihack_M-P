@@ -25,16 +25,22 @@ export class CnFilterBarView {
   public readonly totalCount = input.required<number>();
   public readonly loading = input<boolean>(false);
   public readonly favoritesOnly = input<boolean>(false);
+  public readonly favoriteCount = input<number>(0);
 
   public readonly modeChange = output<CoreModels.ListingFilterMode>();
   public readonly filtersChange = output<Partial<CoreModels.PropertyFilters>>();
   public readonly resetFilters = output<void>();
+  public readonly favoritesOnlyToggle = output<void>();
 
   protected readonly searchDraft = signal<string>('');
   private readonly _appliedSearchQuery = computed(() => this.filters().searchQuery ?? '');
 
   protected readonly headingText = computed(() => {
     const count = this.totalCount();
+
+    if (this.favoritesOnly()) {
+      return `Favorite (${count})`;
+    }
 
     switch (this.mode()) {
       case 'buy':
@@ -78,9 +84,13 @@ export class CnFilterBarView {
   }
 
   protected onModeSelect(nextMode: CoreModels.ListingFilterMode): void {
-    if (nextMode !== this.mode()) {
+    if (nextMode !== this.mode() || this.favoritesOnly()) {
       this.modeChange.emit(nextMode);
     }
+  }
+
+  protected onToggleFavorites(): void {
+    this.favoritesOnlyToggle.emit();
   }
 
   protected onSearchInput(event: Event): void {

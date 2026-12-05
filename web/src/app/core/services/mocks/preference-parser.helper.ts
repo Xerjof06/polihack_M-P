@@ -7,7 +7,7 @@ import {
 
 export const AGENT_ERROR_TRIGGER = '__agent_error__';
 
-export type ParsedAgentIntent = 'error' | 'reset' | 'compare' | 'fair_price' | 'viewing' | 'search';
+export type ParsedAgentIntent = 'error' | 'reset' | 'compare' | 'fair_price' | 'search';
 
 export interface ParsedPreferences {
   readonly intent: ParsedAgentIntent;
@@ -27,6 +27,15 @@ export interface ParsedPreferences {
   readonly hasExplicitCriteria: boolean;
 }
 
+const CITY_KEYWORDS: readonly { readonly pattern: RegExp; readonly query: string }[] = [
+  { pattern: /\bcluj(?:\s*-\s*napoca|\s+napoca)?\b/, query: 'Cluj-Napoca' },
+  { pattern: /\bbucuresti\b/, query: 'București' },
+  { pattern: /\bbrasov\b/, query: 'Brașov' },
+  { pattern: /\btimisoara\b/, query: 'Timișoara' },
+  { pattern: /\bsibiu\b/, query: 'Sibiu' },
+  { pattern: /\biasi\b/, query: 'Iași' },
+];
+
 const STREET_KEYWORDS: readonly { readonly pattern: RegExp; readonly query: string }[] = [
   { pattern: /\bnapoca\b/, query: 'napoca' },
   { pattern: /\balbini\b/, query: 'albini' },
@@ -37,6 +46,8 @@ const STREET_KEYWORDS: readonly { readonly pattern: RegExp; readonly query: stri
   { pattern: /\bdetunata\b/, query: 'detunata' },
   { pattern: /\bfaget(?:ului)?\b/, query: 'faget' },
   { pattern: /\bdonath\b/, query: 'donath' },
+  { pattern: /\bcarol\b/, query: 'carol' },
+  { pattern: /\bmitropoliei\b/, query: 'mitropoliei' },
 ];
 
 function parseBudgetNumber(raw: string): number | null {
@@ -110,8 +121,32 @@ function extractMode(normalized: string): CoreModels.ListingFilterMode | null {
   return null;
 }
 
-function extractNeighborhoodId(normalized: string): string | null {
-  for (const neighborhood of getMockNeighborhoods()) {
+function extractCityQuery(normalized: string): string | null {
+  for (const entry of CITY_KEYWORDS) {
+    if (entry.pattern.test(normalized)) {
+      return entry.query;
+    }
+  }
+
+  return null;
+}
+
+function extractNeighborhoodId(normalized: string, cityQuery: string | null): string | null {
+  const normalizedCity = cityQuery !== null ? normalizeRomanianText(cityQuery) : null;
+  const candidates = [...getMockNeighborhoods()].sort((left, right) => {
+    const leftCityMatch =
+      normalizedCity !== null && normalizeRomanianText(left.city) === normalizedCity ? 1 : 0;
+    const rightCityMatch =
+      normalizedCity !== null && normalizeRomanianText(right.city) === normalizedCity ? 1 : 0;
+
+    if (rightCityMatch !== leftCityMatch) {
+      return rightCityMatch - leftCityMatch;
+    }
+
+    return right.name.length - left.name.length;
+  });
+
+  for (const neighborhood of candidates) {
     const normalizedName = normalizeRomanianText(neighborhood.name);
     const normalizedId = normalizeRomanianText(neighborhood.id);
 
@@ -125,7 +160,7 @@ function extractNeighborhoodId(normalized: string): string | null {
   }
 
   if (/\bcentral\b/.test(normalized)) {
-    return 'centru';
+    return normalizedCity === 'sibiu' ? 'sibiu-centru' : 'centru';
   }
 
   return null;
@@ -134,6 +169,10 @@ function extractNeighborhoodId(normalized: string): string | null {
 function extractStreetQuery(normalized: string): string | null {
   for (const entry of STREET_KEYWORDS) {
     if (entry.pattern.test(normalized)) {
+      if (entry.query === 'napoca' && /\bcluj[\s-]+napoca\b/.test(normalized)) {
+        continue;
+      }
+
       return entry.query;
     }
   }
@@ -155,10 +194,6 @@ function resolveIntent(normalized: string, maxPrice: number | null): ParsedAgent
 
   if (/\b(?:compara|comparati|fata in fata)/.test(normalized)) {
     return 'compare';
-  }
-
-  if (/\b(?:vizionar|programeaz|rezerv)/.test(normalized)) {
-    return 'viewing';
   }
 
   if (
@@ -197,10 +232,15 @@ export function parseRomanianPreferences(message: string): ParsedPreferences {
   }
 
   const mode = extractMode(normalized);
-  const relaxAllNeighborhoods = /\btoate cartierele\b/.test(normalized);
+  const relaxAllNeighborhoods = /\b(?:toate cartierele|toate orasele)\b/.test(normalized);
   const relaxBudget = /\bmareste bugetul\b/.test(normalized);
-  const neighborhoodId = relaxAllNeighborhoods ? null : extractNeighborhoodId(normalized);
-  const searchQuery = relaxAllNeighborhoods ? null : extractStreetQuery(normalized);
+  const cityQuery = relaxAllNeighborhoods ? null : extractCityQuery(normalized);
+  const neighborhoodId = relaxAllNeighborhoods
+    ? null
+    : extractNeighborhoodId(normalized, cityQuery);
+  const streetQuery = relaxAllNeighborhoods ? null : extractStreetQuery(normalized);
+  const searchQuery =
+    streetQuery ?? (neighborhoodId === null && cityQuery !== null ? cityQuery : null);
   const rooms = extractRooms(normalized);
 
   const vibeTags: string[] = [];
@@ -336,8 +376,18 @@ export function mergeParsedPreferences(
     rooms: parsed.rooms ?? base.rooms,
     neighborhoodId: parsed.relaxAllNeighborhoods
       ? null
-      : (parsed.neighborhoodId ?? base.neighborhoodId),
-    searchQuery: parsed.relaxAllNeighborhoods ? null : (parsed.searchQuery ?? base.searchQuery),
+      : parsed.neighborhoodId !== null
+        ? parsed.neighborhoodId
+        : parsed.searchQuery !== null
+          ? null
+          : base.neighborhoodId,
+    searchQuery: parsed.relaxAllNeighborhoods
+      ? null
+      : parsed.searchQuery !== null
+        ? parsed.searchQuery
+        : parsed.neighborhoodId !== null
+          ? null
+          : base.searchQuery,
     vibeTags: parsed.vibeTags.length > 0 ? parsed.vibeTags : base.vibeTags,
     petFriendly: parsed.petFriendly ?? base.petFriendly,
     centralHeatingOnly: parsed.centralHeatingOnly ?? base.centralHeatingOnly,

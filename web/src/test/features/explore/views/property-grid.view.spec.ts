@@ -95,15 +95,15 @@ describe('CnPropertyGridView', () => {
   function createView(options: {
     properties?: readonly CoreModels.Property[];
     favoriteIds?: readonly string[];
-    comparisonIds?: readonly string[];
     activeMode?: CoreModels.ListingFilterMode;
+    favoritesOnly?: boolean;
     loading?: boolean;
   }) {
     const fixture = TestBed.createComponent(CnPropertyGridView);
     fixture.componentRef.setInput('properties', options.properties ?? []);
     fixture.componentRef.setInput('favoriteIds', options.favoriteIds ?? []);
-    fixture.componentRef.setInput('comparisonIds', options.comparisonIds ?? []);
     fixture.componentRef.setInput('activeMode', options.activeMode ?? 'all');
+    fixture.componentRef.setInput('favoritesOnly', options.favoritesOnly ?? false);
     fixture.componentRef.setInput('loading', options.loading ?? false);
     fixture.detectChanges();
 
@@ -193,35 +193,59 @@ describe('CnPropertyGridView', () => {
     expect(brokenImg?.getAttribute('src')).toBe(PLACEHOLDER_PROPERTY_IMAGE);
   });
 
-  it('AC-CN-03-4: clicking Favorit or Compară emits their outputs and toggles active state without emitting selectProperty', () => {
+  it('AC-CN-03-4: clicking Favorit emits toggleFavorite and toggles active state without emitting selectProperty and renders no Compară button', () => {
     const fixture = createView({ properties: [RENT_PROPERTY] });
     const selectSpy = vi.fn();
     const favoriteSpy = vi.fn();
-    const compareSpy = vi.fn();
 
     fixture.componentInstance.selectProperty.subscribe(selectSpy);
     fixture.componentInstance.toggleFavorite.subscribe(favoriteSpy);
-    fixture.componentInstance.toggleCompare.subscribe(compareSpy);
 
     const el = fixture.nativeElement as HTMLElement;
     const buttons = Array.from(
       el.querySelectorAll<HTMLButtonElement>('.cnPropertyCard__action-btn'),
     );
-    expect(buttons.length).toBe(2);
+    expect(buttons.length).toBe(1);
+    expect(el.textContent).not.toContain('Compară');
 
     buttons[0]?.click();
-    buttons[1]?.click();
 
     expect(favoriteSpy).toHaveBeenCalledWith('prop-cj-29');
-    expect(compareSpy).toHaveBeenCalledWith('prop-cj-29');
     expect(selectSpy).not.toHaveBeenCalled();
 
     fixture.componentRef.setInput('favoriteIds', ['prop-cj-29']);
-    fixture.componentRef.setInput('comparisonIds', ['prop-cj-29']);
     fixture.detectChanges();
 
     expect(buttons[0]?.classList.contains('is-active')).toBe(true);
-    expect(buttons[1]?.classList.contains('is-active')).toBe(true);
+    expect(buttons[0]?.textContent?.trim()).toBe('♥ Salvat');
+  });
+
+  it('displays dedicated Favorites empty state and shows mode pills inside Favorites view', () => {
+    const emptyFixture = createView({ properties: [], favoritesOnly: true });
+    const resetSpy = vi.fn();
+    emptyFixture.componentInstance.resetFilters.subscribe(resetSpy);
+
+    const emptyEl = emptyFixture.nativeElement as HTMLElement;
+    expect(emptyEl.querySelector('.cnPropertyGrid__title')?.textContent?.trim()).toBe(
+      'Locuințe salvate la favorite',
+    );
+    expect(emptyEl.querySelector('.cnPropertyGrid__empty')?.textContent).toContain(
+      'Nu ai salvat încă nicio locuință la favorite.',
+    );
+
+    const actionButton = emptyEl.querySelector<HTMLButtonElement>('.cnPropertyGrid__empty button');
+    expect(actionButton?.textContent?.trim()).toBe('Vezi toate locuințele');
+    actionButton?.click();
+    expect(resetSpy).toHaveBeenCalledTimes(1);
+
+    const filledFixture = createView({
+      properties: [RENT_PROPERTY, BUY_PROPERTY],
+      favoriteIds: [RENT_PROPERTY.id, BUY_PROPERTY.id],
+      activeMode: 'buy',
+      favoritesOnly: true,
+    });
+    const filledEl = filledFixture.nativeElement as HTMLElement;
+    expect(filledEl.querySelectorAll('.cnPropertyCard__mode').length).toBe(2);
   });
 
   it('AC-CN-03-5: emits selectProperty when clicking the card or pressing Enter/Space on it', () => {
@@ -268,5 +292,15 @@ describe('CnPropertyGridView', () => {
     expect(el.querySelector('.cnPropertyGrid__items')).not.toBeNull();
     expect(el.querySelectorAll('.cnPropertyCard__media').length).toBe(2);
     expect(el.querySelectorAll('.cnPropertyCard__body').length).toBe(2);
+
+    const flaggedFixture = createView({
+      properties: [{ ...RENT_PROPERTY, redFlags: ['Etaj 4/4 fără lift'] }],
+    });
+    expect(
+      (flaggedFixture.nativeElement as HTMLElement).querySelector('.cnPropertyCard__flag'),
+    ).toBeNull();
+    expect((flaggedFixture.nativeElement as HTMLElement).textContent).not.toContain(
+      'Etaj 4/4 fără lift',
+    );
   });
 });

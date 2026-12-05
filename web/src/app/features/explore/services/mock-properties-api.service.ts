@@ -3,15 +3,9 @@ import { Injectable } from '@angular/core';
 import { Observable, of } from 'rxjs';
 import {
   ERROR_TRIGGER_QUERY,
-  RENT_SCALE_PRICE_THRESHOLD,
-  computeFairPrice,
-  computeTrueCost,
-  findMockNeighborhoodById,
-  findMockRawPropertyById,
+  buildMockPropertyAnalysis,
+  filterMockProperties,
   getMockNeighborhoods,
-  getMockRawProperties,
-  normalizeRomanianText,
-  toPropertyModel,
 } from '@App/features/explore/helpers/mock-dataset.helper';
 import { CoreConstants } from '@Core/constants';
 import type { CoreModels } from '@Core/models';
@@ -38,117 +32,12 @@ export class CnMockPropertiesApiService
       );
     }
 
-    const excludedIds = new Set(filters.excludeIds.map(id => id.toLowerCase()));
-    const normalizedQuery = normalizeRomanianText(trimmedQuery);
-    const normalizedNeighborhoodId = filters.neighborhoodId?.trim().toLowerCase() ?? '';
-    const shouldApplyMaxPrice =
-      filters.maxPrice !== null &&
-      filters.maxPrice > 0 &&
-      !(filters.mode === 'all' && filters.maxPrice <= RENT_SCALE_PRICE_THRESHOLD);
-
-    const excludesOutdatedFurniture = filters.vibeTags.some(tag => {
-      const normalized = tag.toLowerCase();
-
-      return normalized === 'cozy' || normalized === 'modern' || normalized === 'scandinavian';
-    });
-
-    const results: CoreModels.Property[] = [];
-
-    for (const raw of getMockRawProperties()) {
-      const neighborhood = findMockNeighborhoodById(raw.neighborhoodId);
-
-      if (neighborhood === undefined) {
-        continue;
-      }
-
-      if (filters.mode !== 'all' && raw.mode !== filters.mode) {
-        continue;
-      }
-
-      if (shouldApplyMaxPrice && filters.maxPrice !== null && raw.price > filters.maxPrice) {
-        continue;
-      }
-
-      if (filters.minSqm !== null && filters.minSqm > 0 && raw.sqm < filters.minSqm) {
-        continue;
-      }
-
-      if (filters.rooms !== null && filters.rooms > 0) {
-        const matchesRooms = filters.rooms === 3 ? raw.rooms >= 3 : raw.rooms === filters.rooms;
-
-        if (!matchesRooms) {
-          continue;
-        }
-      }
-
-      if (
-        normalizedNeighborhoodId.length > 0 &&
-        raw.neighborhoodId.toLowerCase() !== normalizedNeighborhoodId
-      ) {
-        continue;
-      }
-
-      if (filters.petFriendly && !raw.petFriendly) {
-        continue;
-      }
-
-      if (filters.centralHeatingOnly && raw.heatingType !== 'central_own') {
-        continue;
-      }
-
-      if (filters.workFromHomeReady && !raw.workFromHomeReady) {
-        continue;
-      }
-
-      if (excludedIds.size > 0 && excludedIds.has(raw.id.toLowerCase())) {
-        continue;
-      }
-
-      if (filters.vibeTags.length > 0) {
-        if (
-          excludesOutdatedFurniture &&
-          raw.vibeTags.some(tag => tag.toLowerCase() === 'outdated-furniture')
-        ) {
-          continue;
-        }
-
-        const matchesAnyTag = filters.vibeTags.some(requested =>
-          raw.vibeTags.some(tag => tag.toLowerCase() === requested.toLowerCase()),
-        );
-
-        if (!matchesAnyTag) {
-          continue;
-        }
-      }
-
-      if (normalizedQuery.length > 0) {
-        const searchableFields = [raw.title, raw.address, neighborhood.name, raw.description].map(
-          normalizeRomanianText,
-        );
-
-        if (!searchableFields.some(field => field.includes(normalizedQuery))) {
-          continue;
-        }
-      }
-
-      const fairPrice = computeFairPrice(raw, neighborhood);
-      results.push(toPropertyModel(raw, neighborhood, fairPrice, filters.vibeTags));
-    }
-
-    results.sort((left, right) => {
-      if (right.vibeMatchPercent !== left.vibeMatchPercent) {
-        return right.vibeMatchPercent - left.vibeMatchPercent;
-      }
-
-      return left.deltaPercent - right.deltaPercent;
-    });
-
-    return this.respond(results);
+    return this.respond(filterMockProperties(filters));
   }
 
   public getPropertyAnalysis(id: string): Observable<CoreModels.PropertyAnalysis> {
     return this.deferResponse(() => {
-      const analysis = this.buildAnalysisSync(id);
+      const analysis = buildMockPropertyAnalysis(id);
 
       if (analysis === null) {
         return this.failWithProblem('property-not-found');
@@ -188,7 +77,7 @@ export class CnMockPropertiesApiService
       const items: CoreModels.PropertyComparisonItem[] = [];
 
       for (const id of uniqueIds) {
-        const analysis = this.buildAnalysisSync(id);
+        const analysis = buildMockPropertyAnalysis(id);
 
         if (analysis === null) {
           return this.failWithProblem('property-not-found');
@@ -257,35 +146,5 @@ export class CnMockPropertiesApiService
 
   public getNeighborhoods(): Observable<readonly CoreModels.Neighborhood[]> {
     return this.respond(getMockNeighborhoods());
-  }
-
-  private buildAnalysisSync(id: string): CoreModels.PropertyAnalysis | null {
-    const trimmedId = id.trim();
-
-    if (trimmedId.length === 0) {
-      return null;
-    }
-
-    const raw = findMockRawPropertyById(trimmedId);
-
-    if (raw === undefined) {
-      return null;
-    }
-
-    const neighborhood = findMockNeighborhoodById(raw.neighborhoodId);
-
-    if (neighborhood === undefined) {
-      return null;
-    }
-
-    const fairPrice = computeFairPrice(raw, neighborhood);
-    const trueCost = computeTrueCost(raw, neighborhood);
-
-    return {
-      property: toPropertyModel(raw, neighborhood, fairPrice),
-      neighborhood,
-      fairPrice,
-      trueCost,
-    };
   }
 }

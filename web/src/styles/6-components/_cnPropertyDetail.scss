@@ -123,20 +123,6 @@
       color: variables.$textSecondary;
     }
 
-    &__redflags {
-      @include t.flex-col(2);
-
-      padding: map.get(variables.$spacing, 4);
-      border: 1px solid variables.$statusDanger;
-      border-radius: map.get(variables.$radius, 'md');
-      background: variables.$statusDangerBg;
-      color: variables.$statusDanger;
-
-      &.is-highlighted {
-        box-shadow: variables.$shadowFloat;
-      }
-    }
-
     &__cards {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));

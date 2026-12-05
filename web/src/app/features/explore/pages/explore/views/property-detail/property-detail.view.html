@@ -8,12 +8,6 @@
       [label]="isFavorite() ? '♥ Salvat la favorite' : '♡ Salvează la favorite'"
       (click)="toggleFavorite.emit(analysis().property.id)"
     />
-    <cn-button
-      size="sm"
-      variant="primary"
-      label="Programează vizionare (HITL)"
-      (click)="requestViewing.emit(analysis().property.id)"
-    />
   </div>
 </div>
 
@@ -40,7 +34,8 @@
       {{ analysis().property.title }}
     </h1>
     <p class="cnPropertyDetail__address">
-      {{ analysis().property.address }} · {{ analysis().neighborhood.name }}
+      {{ analysis().property.address }} · {{ analysis().neighborhood.name }},
+      {{ analysis().neighborhood.city }}
     </p>
     <p class="cnPropertyDetail__description">{{ analysis().property.description }}</p>
 
@@ -64,17 +59,6 @@
     </div>
   </div>
 </div>
-
-@if (analysis().property.redFlags.length > 0) {
-  <div class="cnPropertyDetail__redflags" [class.is-highlighted]="redFlagHighlighted()">
-    <strong>Semnale de risc detectate:</strong>
-    <ul class="cnA2uiCard__list">
-      @for (flag of analysis().property.redFlags; track flag) {
-        <li>{{ flag }}</li>
-      }
-    </ul>
-  </div>
-}
 
 <div class="cnPropertyDetail__cards">
   <section class="cnA2uiCard">

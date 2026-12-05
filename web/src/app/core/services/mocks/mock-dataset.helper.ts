@@ -573,9 +573,13 @@ export function filterMockProperties(
     }
 
     if (normalizedQuery.length > 0) {
-      const searchableFields = [raw.title, raw.address, neighborhood.name, raw.description].map(
-        normalizeRomanianText,
-      );
+      const searchableFields = [
+        raw.title,
+        raw.address,
+        neighborhood.name,
+        neighborhood.city,
+        raw.description,
+      ].map(normalizeRomanianText);
 
       if (!searchableFields.some(field => field.includes(normalizedQuery))) {
         continue;

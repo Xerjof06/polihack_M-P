@@ -9,14 +9,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CnExplorePage } from '@App/features/explore/pages/explore/explore.page';
 import { CnPropertyGridView } from '@App/features/explore/pages/explore/views/property-grid/property-grid.view';
 import { CnMockPropertiesApiService } from '@App/features/explore/services/mock-properties-api.service';
-import { CnMockViewingsApiService } from '@App/features/explore/services/mock-viewings-api.service';
 import { CoreConstants } from '@Core/constants';
 import type { CoreModels } from '@Core/models';
 import { MOCK_AGENT_STEP_DELAY_MS } from '@Core/services/mocks/base-mock-ag-ui.agent';
 import { MOCK_LATENCY_MS } from '@Core/services/mocks/base-mock-api.service';
 import { CnMockAgUiAgent } from '@Core/services/mocks/mock-ag-ui.agent';
 import { CnPropertiesApiService } from '@Core/services/properties-api.service';
-import { CnViewingsApiService } from '@Core/services/viewings-api.service';
 
 const NEIGHBORHOODS_FIXTURE: readonly CoreModels.Neighborhood[] = [
   {
@@ -96,7 +94,6 @@ describe('CnExplorePage', () => {
     fixture.detectChanges();
 
     httpTesting.expectOne(CoreConstants.API_ENDPOINTS.Neighborhoods).flush(NEIGHBORHOODS_FIXTURE);
-    httpTesting.expectOne(CoreConstants.API_ENDPOINTS.Viewings).flush([]);
     httpTesting
       .expectOne(req => req.url === CoreConstants.API_ENDPOINTS.Properties)
       .flush(PROPERTIES_FIXTURE);
@@ -118,7 +115,6 @@ describe('CnExplorePage', () => {
     fixture.detectChanges();
 
     httpTesting.expectOne(CoreConstants.API_ENDPOINTS.Neighborhoods).flush(NEIGHBORHOODS_FIXTURE);
-    httpTesting.expectOne(CoreConstants.API_ENDPOINTS.Viewings).flush([]);
     httpTesting
       .expectOne(req => req.url === CoreConstants.API_ENDPOINTS.Properties)
       .flush(
@@ -146,7 +142,6 @@ describe('CnExplorePage with CN-01 Mock Service', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         { provide: CnPropertiesApiService, useClass: CnMockPropertiesApiService },
-        { provide: CnViewingsApiService, useClass: CnMockViewingsApiService },
         provideCopilotKit({
           selfManagedAgents: {
             default: new HttpAgent({ url: CoreConstants.API_ENDPOINTS.AgentAgUi }),
@@ -448,6 +443,58 @@ describe('CnExplorePage with CN-01 Mock Service', () => {
     expect(el.querySelector('.cnPropertyGrid__empty')).toBeNull();
     expect(el.querySelectorAll('.cnPropertyCard').length).toBe(initialCount);
   });
+
+  it('saves apartments and houses across modes into Favorites section and removes compare/viewing buttons from listing UI', async () => {
+    const fixture = TestBed.createComponent(CnExplorePage);
+    fixture.detectChanges();
+    await settleMockResponse(() => fixture.detectChanges());
+
+    const el = fixture.nativeElement as HTMLElement;
+    const [allBtn, buyBtn, rentBtn] = Array.from(
+      el.querySelectorAll<HTMLButtonElement>('.cnFilterBar__mode-btn'),
+    );
+    const favToggleBtn = el.querySelector<HTMLButtonElement>('.cnFilterBar__favorites-btn');
+    expect(favToggleBtn?.textContent?.trim()).toBe('♡ Favorite (0)');
+
+    buyBtn?.click();
+    fixture.detectChanges();
+    await settleMockResponse(() => fixture.detectChanges());
+
+    const firstBuyFavBtn = el.querySelector<HTMLButtonElement>('.cnPropertyCard__action-btn');
+    expect(el.querySelectorAll('.cnPropertyCard__action-btn').length).toBe(
+      el.querySelectorAll('.cnPropertyCard').length,
+    );
+    expect(el.textContent).not.toContain('+ Compară');
+    firstBuyFavBtn?.click();
+    fixture.detectChanges();
+    expect(favToggleBtn?.textContent?.trim()).toBe('♡ Favorite (1)');
+
+    rentBtn?.click();
+    fixture.detectChanges();
+    await settleMockResponse(() => fixture.detectChanges());
+
+    const firstRentFavBtn = el.querySelector<HTMLButtonElement>('.cnPropertyCard__action-btn');
+    firstRentFavBtn?.click();
+    fixture.detectChanges();
+    expect(favToggleBtn?.textContent?.trim()).toBe('♡ Favorite (2)');
+
+    favToggleBtn?.click();
+    fixture.detectChanges();
+
+    expect(el.querySelector('.cnFilterBar__heading')?.textContent?.trim()).toBe('Favorite (2)');
+    expect(el.querySelectorAll('.cnPropertyCard').length).toBe(2);
+    expect(el.querySelectorAll('.cnPropertyCard__mode').length).toBe(2);
+
+    el.querySelector<HTMLButtonElement>('.cnPropertyCard__action-btn')?.click();
+    fixture.detectChanges();
+    expect(el.querySelector('.cnFilterBar__heading')?.textContent?.trim()).toBe('Favorite (1)');
+    expect(el.querySelectorAll('.cnPropertyCard').length).toBe(1);
+
+    allBtn?.click();
+    fixture.detectChanges();
+    await settleMockResponse(() => fixture.detectChanges());
+    expect(el.querySelectorAll('.cnPropertyCard').length).toBeGreaterThan(2);
+  });
 });
 
 describe('CnExplorePage Assistant Dock Flow (CN-05)', () => {
@@ -459,7 +506,6 @@ describe('CnExplorePage Assistant Dock Flow (CN-05)', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         { provide: CnPropertiesApiService, useClass: CnMockPropertiesApiService },
-        { provide: CnViewingsApiService, useClass: CnMockViewingsApiService },
         provideCopilotKit({
           selfManagedAgents: {
             default: new CnMockAgUiAgent({ agentId: 'default' }),
@@ -581,7 +627,6 @@ describe('CnExplorePage Bidirectional Sync & Inline Recommendations (CN-06)', ()
         provideHttpClient(),
         provideHttpClientTesting(),
         { provide: CnPropertiesApiService, useClass: CnMockPropertiesApiService },
-        { provide: CnViewingsApiService, useClass: CnMockViewingsApiService },
         provideCopilotKit({
           selfManagedAgents: {
             default: new CnMockAgUiAgent({ agentId: 'default' }),
@@ -798,7 +843,7 @@ describe('CnExplorePage Bidirectional Sync & Inline Recommendations (CN-06)', ()
     expect(passedState.filters?.excludeIds).toContain('prop-cj-17');
   });
 
-  it('AC-CN-06-6: renders FairPriceCard, PropertyComparator, and ViewingConfirmationForm in editorial style without ✦ or BETA', async () => {
+  it('AC-CN-06-6: renders FairPriceCard and PropertyComparator in editorial style without ✦, BETA, or viewing scheduling', async () => {
     const fixture = TestBed.createComponent(CnExplorePage);
     fixture.detectChanges();
     await vi.advanceTimersByTimeAsync(MOCK_LATENCY_MS);
@@ -811,11 +856,7 @@ describe('CnExplorePage Bidirectional Sync & Inline Recommendations (CN-06)', ()
       throw new Error('Expected assistant composer controls');
     }
 
-    for (const prompt of [
-      'Compară opțiunile',
-      'Care este prețul corect?',
-      'Programează vizionare',
-    ]) {
+    for (const prompt of ['Compară opțiunile', 'Care este prețul corect?']) {
       textarea.value = prompt;
       textarea.dispatchEvent(new Event('input'));
       fixture.detectChanges();
@@ -826,7 +867,8 @@ describe('CnExplorePage Bidirectional Sync & Inline Recommendations (CN-06)', ()
 
     expect(el.textContent).toContain('Comparație');
     expect(el.textContent).toContain('Evaluare Fair-Price');
-    expect(el.textContent).toContain('Confirmare vizionare');
+    expect(el.textContent).not.toContain('Confirmare vizionare');
+    expect(el.textContent).not.toContain('Programează vizionare');
     expect(el.textContent).not.toContain('✦');
     expect(el.textContent).not.toContain('BETA');
   });
@@ -1019,5 +1061,67 @@ describe('CnExplorePage Bidirectional Sync & Inline Recommendations (CN-06)', ()
     expect(el.querySelector('.cnPropertyDetail')).toBeNull();
     expect(el.querySelectorAll('.cnPropertyCard').length).toBeGreaterThanOrEqual(2);
     expect(consoleErrorSpy).not.toHaveBeenCalled();
+  });
+
+  it('filters listings by city in the search bar and handles reference photo uploads with typing indicator in the assistant', async () => {
+    const fixture = TestBed.createComponent(CnExplorePage);
+    fixture.detectChanges();
+    await vi.advanceTimersByTimeAsync(MOCK_LATENCY_MS);
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    const searchInput = el.querySelector<HTMLInputElement>('#cn-search-input');
+    const filterForm = el.querySelector<HTMLFormElement>('form.cnFilterBar__row');
+    if (!searchInput || !filterForm) {
+      throw new Error('Expected filter bar controls');
+    }
+
+    searchInput.value = 'București';
+    searchInput.dispatchEvent(new Event('input'));
+    filterForm.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    fixture.detectChanges();
+    await vi.advanceTimersByTimeAsync(MOCK_LATENCY_MS);
+    fixture.detectChanges();
+
+    const bucharestCards = Array.from(el.querySelectorAll('.cnPropertyCard__meta'));
+    expect(bucharestCards.length).toBeGreaterThanOrEqual(3);
+    expect(bucharestCards.every(node => node.textContent?.includes('București'))).toBe(true);
+
+    const originalFileReader = globalThis.FileReader;
+    class MockFileReader {
+      public result: string | ArrayBuffer | null = null;
+      public onload: (() => void) | null = null;
+
+      public readAsDataURL(): void {
+        this.result = 'data:image/jpeg;base64,REF_PHOTO';
+        this.onload?.();
+      }
+    }
+    vi.stubGlobal('FileReader', MockFileReader);
+
+    try {
+      const fileInput = el.querySelector<HTMLInputElement>('.cnAssistantDock input[type="file"]');
+      const sendBtn = el.querySelector<HTMLButtonElement>('.cnAssistantDock__send');
+      const file = new File(['img'], 'apartament-modern-scandinav.jpg', { type: 'image/jpeg' });
+      Object.defineProperty(fileInput, 'files', { value: [file], configurable: true });
+      fileInput?.dispatchEvent(new Event('change'));
+      fixture.detectChanges();
+
+      sendBtn?.click();
+      fixture.detectChanges();
+
+      expect(el.querySelector('.cnAssistantDock__typing')).not.toBeNull();
+      expect(el.querySelectorAll('.cnAssistantDock__dot').length).toBe(3);
+
+      await settleAgentTurn(() => fixture.detectChanges());
+
+      expect(el.querySelector('.cnAssistantDock__typing')).toBeNull();
+      expect(el.querySelector('.cnAssistantDock__preview')).not.toBeNull();
+      expect(
+        el.querySelectorAll('.cnA2uiCard--recommendations .cnA2uiCard__item').length,
+      ).toBeGreaterThanOrEqual(1);
+    } finally {
+      vi.stubGlobal('FileReader', originalFileReader);
+    }
   });
 });

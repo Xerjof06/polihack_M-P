@@ -7,15 +7,31 @@ import {
 } from '@App/features/explore/helpers/property-display.helper';
 import type { CoreModels } from '@Core/models';
 
+export interface PendingReferenceImage {
+  readonly imageDataUrl: string;
+  readonly fileName: string;
+  readonly vibeHints: readonly string[];
+}
+
+export interface ReferencePhotoSubmission {
+  readonly imageDataUrl: string;
+  readonly vibeHints: readonly string[];
+  readonly fileName: string;
+  readonly customPrompt?: string;
+}
+
 export abstract class CnBaseAssistantView {
   private readonly _answeredQuestions = signal<ReadonlyMap<string, string>>(new Map());
   private readonly _failedImageIds = signal<ReadonlySet<string>>(new Set());
 
   protected readonly promptText = signal<string>('');
+  protected readonly pendingImage = signal<PendingReferenceImage | null>(null);
 
   protected abstract isBusy(): boolean;
 
   protected abstract emitPrompt(prompt: string): void;
+
+  protected abstract emitUploadReference(submission: ReferencePhotoSubmission): void;
 
   protected abstract emitReset(): void;
 
@@ -38,13 +54,98 @@ export abstract class CnBaseAssistantView {
 
   protected submitPrompt(): void {
     const trimmed = this.promptText().trim();
+    const attached = this.pendingImage();
 
-    if (trimmed.length === 0 || this.isBusy()) {
+    if (this.isBusy()) {
+      return;
+    }
+
+    if (attached !== null) {
+      const combinedHints = this.inferReferenceVibeHints(attached.fileName, trimmed);
+      this.pendingImage.set(null);
+      this.promptText.set('');
+      this.emitUploadReference({
+        imageDataUrl: attached.imageDataUrl,
+        vibeHints: combinedHints,
+        fileName: attached.fileName,
+        customPrompt: trimmed.length > 0 ? trimmed : undefined,
+      });
+
+      return;
+    }
+
+    if (trimmed.length === 0) {
       return;
     }
 
     this.promptText.set('');
     this.emitPrompt(trimmed);
+  }
+
+  protected attachReferenceFile(file: File): void {
+    if (this.isBusy() || !file.type.startsWith('image/')) {
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string' && reader.result.length > 0) {
+        this.pendingImage.set({
+          imageDataUrl: reader.result,
+          fileName: file.name,
+          vibeHints: this.inferReferenceVibeHints(file.name, this.promptText()),
+        });
+      }
+    };
+    reader.readAsDataURL(file);
+  }
+
+  protected removePendingImage(): void {
+    this.pendingImage.set(null);
+  }
+
+  protected inferReferenceVibeHints(fileName: string, note: string): readonly string[] {
+    const normalized = `${fileName} ${note}`
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase();
+    const hints = new Set<string>();
+
+    if (/(scandinav|nordic|lemn|oak|wood|minimal)/.test(normalized)) {
+      hints.add('scandinavian');
+    }
+
+    if (/(modern|contemporan|sleek|loft|studio)/.test(normalized)) {
+      hints.add('modern');
+    }
+
+    if (/(cozy|boho|cald|warm|primitor|living)/.test(normalized)) {
+      hints.add('cozy');
+    }
+
+    if (/(lumin|bright|sun|insorit|window|fereastr)/.test(normalized)) {
+      hints.add('bright');
+    }
+
+    if (/(casa|house|villa|vila|curte|gradin|garden|yard)/.test(normalized)) {
+      hints.add('house');
+      hints.add('garden');
+      hints.add('quiet');
+    }
+
+    if (/(balcon|teras|terrace|balcony)/.test(normalized)) {
+      hints.add('balcony');
+    }
+
+    if (/(linist|quiet|parc|park|verde|green)/.test(normalized)) {
+      hints.add('quiet');
+    }
+
+    if (hints.size === 0) {
+      return ['modern', 'cozy', 'bright'];
+    }
+
+    return Array.from(hints);
   }
 
   protected onChipClick(chip: CoreModels.QuickChip): void {
@@ -60,6 +161,7 @@ export abstract class CnBaseAssistantView {
     if (this._failedImageIds().size > 0) {
       this._failedImageIds.set(new Set());
     }
+    this.pendingImage.set(null);
     this.promptText.set('');
     this.emitReset();
     composer?.focus();

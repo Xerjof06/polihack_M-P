@@ -239,6 +239,7 @@ describe('CnAssistantDockView', () => {
     const el = fixture.nativeElement as HTMLElement;
     const statusBar = el.querySelector('[role="status"]');
     expect(statusBar?.textContent?.trim()).toBe('Analizez preferințele tale...');
+    expect(el.querySelectorAll('.cnAssistantDock__typing .cnAssistantDock__dot').length).toBe(3);
 
     const sendBtn = el.querySelector<HTMLButtonElement>('.cnAssistantDock__send');
     expect(sendBtn?.disabled).toBe(true);
@@ -426,28 +427,77 @@ describe('CnAssistantDockView', () => {
     expect(thumbs[0]?.getAttribute('src')).toBe('/images/properties/placeholder.jpg');
   });
 
-  it('AC-CN-06-6: renders FairPriceCard, TrueCostCard, PropertyComparator, and ViewingConfirmationForm with zero ✦ or BETA chrome', () => {
+  it('AC-CN-06-6: renders FairPriceCard, TrueCostCard, and PropertyComparator with zero ✦, BETA, or viewing scheduling chrome', () => {
     const fixture = createView({
       messages: [WELCOME_ENTRY, EDITORIAL_CARDS_ENTRY],
       quickChips: [],
     });
-    fixture.componentRef.setInput('pendingDraft', {
-      propertyId: 'prop-cj-32',
-      propertyTitle: 'Apartament 2 camere, Str. Albini',
-      listingPrice: 620,
-      suggestedPrice: null,
-      proposedDateTime: '2026-12-08T17:00:00.000Z',
-      messageToOwner: 'Bună ziua! Doresc să programăm o vizionare.',
-    });
-    fixture.detectChanges();
 
     const el = fixture.nativeElement as HTMLElement;
-    expect(el.querySelectorAll('.cnA2uiCard').length).toBe(4);
+    expect(el.querySelectorAll('.cnA2uiCard').length).toBe(3);
     expect(el.textContent).toContain('Evaluare Fair-Price');
     expect(el.textContent).toContain('Cost Real');
     expect(el.textContent).toContain('Comparație');
-    expect(el.textContent).toContain('Confirmare vizionare');
+    expect(el.textContent).not.toContain('Confirmare vizionare');
     expect(el.textContent).not.toContain('✦');
     expect(el.textContent).not.toContain('BETA');
+  });
+
+  it('supports attaching a reference photo, previewing it in the composer, and emitting uploadInspiration on submit', () => {
+    const fixture = createView({});
+    const uploadSpy = vi.fn();
+    fixture.componentInstance.uploadInspiration.subscribe(uploadSpy);
+
+    const originalFileReader = globalThis.FileReader;
+    class MockFileReader {
+      public result: string | ArrayBuffer | null = null;
+      public onload: (() => void) | null = null;
+
+      public readAsDataURL(): void {
+        this.result = 'data:image/jpeg;base64,REF_IMAGE_DATA';
+        this.onload?.();
+      }
+    }
+    vi.stubGlobal('FileReader', MockFileReader);
+
+    try {
+      const el = fixture.nativeElement as HTMLElement;
+      const fileInput = el.querySelector<HTMLInputElement>('input[type="file"]');
+      const sendBtn = el.querySelector<HTMLButtonElement>('.cnAssistantDock__send');
+      const textarea = el.querySelector<HTMLTextAreaElement>('.cnAssistantDock__textarea');
+      expect(fileInput).not.toBeNull();
+      expect(sendBtn?.disabled).toBe(true);
+
+      const file = new File(['pixels'], 'living-scandinav-luminos.jpg', { type: 'image/jpeg' });
+      Object.defineProperty(fileInput, 'files', { value: [file], configurable: true });
+      fileInput?.dispatchEvent(new Event('change'));
+      fixture.detectChanges();
+
+      expect(el.querySelector('.cnAssistantDock__attachment')).not.toBeNull();
+      expect(el.querySelector('.cnAssistantDock__attachment-name')?.textContent?.trim()).toBe(
+        'living-scandinav-luminos.jpg',
+      );
+      expect(sendBtn?.disabled).toBe(false);
+
+      if (textarea !== null) {
+        textarea.value = 'Ceva similar în București';
+        textarea.dispatchEvent(new Event('input'));
+      }
+      fixture.detectChanges();
+
+      sendBtn?.click();
+      fixture.detectChanges();
+
+      expect(uploadSpy).toHaveBeenCalledTimes(1);
+      expect(uploadSpy).toHaveBeenCalledWith({
+        imageDataUrl: 'data:image/jpeg;base64,REF_IMAGE_DATA',
+        fileName: 'living-scandinav-luminos.jpg',
+        vibeHints: expect.arrayContaining(['scandinavian', 'bright', 'cozy']),
+        customPrompt: 'Ceva similar în București',
+      });
+      expect(el.querySelector('.cnAssistantDock__attachment')).toBeNull();
+    } finally {
+      vi.stubGlobal('FileReader', originalFileReader);
+    }
   });
 });

@@ -74,6 +74,9 @@ describe('CnMockPropertiesApiService', () => {
       }
 
       expect(item.description.trim().length).toBeGreaterThan(10);
+      if (!item.vibeTags.includes('house')) {
+        expect(item.description).toMatch(/geam la baie|baie cu geam|baie fără geam/i);
+      }
       expect(item.price).toBeGreaterThan(0);
       expect(item.sqm).toBeGreaterThan(0);
       expect(item.rooms).toBeGreaterThanOrEqual(1);
@@ -185,6 +188,23 @@ describe('CnMockPropertiesApiService', () => {
     );
     expect(fagetResults.length).toBeGreaterThan(0);
     expect(fagetResults.some(p => p.title.includes('Str. Făgetului'))).toBe(true);
+
+    const clujResults = await resolveAsync(
+      firstValueFrom(service.searchProperties(createFilters({ searchQuery: 'cluj' }))),
+    );
+    expect(clujResults.length).toBeGreaterThanOrEqual(30);
+    expect(clujResults.some(p => p.vibeTags.includes('house'))).toBe(true);
+    expect(clujResults.some(p => p.mode === 'rent')).toBe(true);
+    expect(clujResults.some(p => p.mode === 'buy')).toBe(true);
+
+    for (const cityQuery of ['bucuresti', 'Brașov', 'timisoara', 'Sibiu', 'iasi']) {
+      const cityResults = await resolveAsync(
+        firstValueFrom(service.searchProperties(createFilters({ searchQuery: cityQuery }))),
+      );
+      expect(cityResults.length).toBeGreaterThanOrEqual(2);
+      expect(cityResults.some(p => p.mode === 'rent')).toBe(true);
+      expect(cityResults.some(p => p.mode === 'buy')).toBe(true);
+    }
   });
 
   it('AC-CN-01-5: returns both rent and buy listings in mode "all" even when a rent-scale default maxPrice is set', async () => {

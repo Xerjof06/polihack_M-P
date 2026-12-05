@@ -1,11 +1,14 @@
 <div class="cnPropertyGrid__header">
   <div>
-    <h1 class="cnPropertyGrid__title">Locuințe în Cluj-Napoca</h1>
+    <h1 class="cnPropertyGrid__title">
+      {{ favoritesOnly() ? 'Locuințe salvate la favorite' : 'Locuințe disponibile' }}
+    </h1>
     <p class="cnPropertyGrid__subtitle">
       @if (loading()) {
         Se încarcă proprietățile...
       } @else {
-        {{ properties().length }} proprietăți disponibile
+        {{ properties().length }}
+        {{ favoritesOnly() ? 'proprietăți salvate' : 'proprietăți disponibile' }}
       }
     </p>
   </div>
@@ -21,18 +24,25 @@
   </div>
 } @else if (properties().length === 0) {
   <div class="cnPropertyGrid__empty">
-    <p class="cnPropertyGrid__empty-title">Nicio locuință nu corespunde filtrelor curente.</p>
-    <p class="cnPropertyGrid__empty-text">
-      Încearcă să ajustezi bugetul, cartierul sau criteriile selectate.
-    </p>
-    <cn-button variant="primary" label="Resetează filtrele" (click)="resetFilters.emit()" />
+    @if (favoritesOnly()) {
+      <p class="cnPropertyGrid__empty-title">Nu ai salvat încă nicio locuință la favorite.</p>
+      <p class="cnPropertyGrid__empty-text">
+        Apasă pe „♡ Favorit” pe orice apartament sau casă pentru a o păstra aici.
+      </p>
+      <cn-button variant="primary" label="Vezi toate locuințele" (click)="resetFilters.emit()" />
+    } @else {
+      <p class="cnPropertyGrid__empty-title">Nicio locuință nu corespunde filtrelor curente.</p>
+      <p class="cnPropertyGrid__empty-text">
+        Încearcă să ajustezi bugetul, cartierul sau criteriile selectate.
+      </p>
+      <cn-button variant="primary" label="Resetează filtrele" (click)="resetFilters.emit()" />
+    }
   </div>
 } @else {
   <div class="cnPropertyGrid__items">
     @for (item of properties(); track item.id) {
       <article
         class="cnPropertyCard"
-        [class.is-highlighted]="highlightedId() === item.id"
         role="button"
         tabindex="0"
         [attr.aria-label]="'Vezi detalii pentru ' + item.title"
@@ -59,12 +69,8 @@
 
           <p class="cnPropertyCard__description">{{ item.description }}</p>
 
-          @if (item.redFlags.length > 0) {
-            <p class="cnPropertyCard__flag">{{ item.redFlags[0] }}</p>
-          }
-
           <div class="cnPropertyCard__footer">
-            @if (activeMode() === 'all') {
+            @if (favoritesOnly() || activeMode() === 'all') {
               <span
                 class="cnPropertyCard__mode"
                 [class.is-rent]="item.mode === 'rent'"
@@ -83,16 +89,6 @@
                 (click)="onToggleFavorite($event, item.id)"
               >
                 {{ isFavorite(item.id) ? '♥ Salvat' : '♡ Favorit' }}
-              </button>
-
-              <button
-                type="button"
-                class="cnPropertyCard__action-btn"
-                [class.is-active]="isCompared(item.id)"
-                [attr.aria-pressed]="isCompared(item.id)"
-                (click)="onToggleCompare($event, item.id)"
-              >
-                {{ isCompared(item.id) ? '✓ Comparat' : '+ Compară' }}
               </button>
             </div>
           </div>
