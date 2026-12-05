@@ -12,6 +12,7 @@ namespace CozyNest.Api.Tests.Agent;
 public sealed class AgentAgUiEndpointTests : IClassFixture<ApiTestFactory>
 {
     private static readonly JsonSerializerOptions _jsonOptions = new(JsonSerializerDefaults.Web);
+    private static readonly string[] _visionHints = ["cozy", "modern"];
 
     private readonly HttpClient _client;
 
@@ -213,9 +214,13 @@ public sealed class AgentAgUiEndpointTests : IClassFixture<ApiTestFactory>
                 .Select(e => Assert.IsType<JsonElement>(e.Value)),
         ];
 
-        JsonElement recommendations = Assert.Single(a2uiValues, v => v.GetProperty("type").GetString() == "PropertyRecommendations");
+        JsonElement recommendations = Assert.Single(a2uiValues, v => v.GetProperty("type").GetString() == "RecommendedPropertiesCard");
+        Assert.False(string.IsNullOrWhiteSpace(recommendations.GetProperty("heading").GetString()));
         JsonElement items = recommendations.GetProperty("items");
         Assert.InRange(items.GetArrayLength(), 1, 3);
+        Assert.False(string.IsNullOrWhiteSpace(items[0].GetProperty("imageUrl").GetString()));
+        JsonElement prefCard = Assert.Single(a2uiValues, v => v.GetProperty("type").GetString() == "PreferenceQuestionCard");
+        Assert.True(prefCard.GetProperty("options").GetArrayLength() >= 2);
         Assert.Contains(a2uiValues, v => v.GetProperty("type").GetString() == "QuickChips");
     }
 
@@ -284,6 +289,71 @@ public sealed class AgentAgUiEndpointTests : IClassFixture<ApiTestFactory>
         List<ViewingRequestResponseDto>? viewingsAfter = await _client.GetFromJsonAsync<List<ViewingRequestResponseDto>>("/api/viewings");
         Assert.NotNull(viewingsAfter);
         Assert.Contains(viewingsAfter, v => v.PropertyId == "prop-cj-02" && v.Status == ViewingStatuses.Confirmed);
+    }
+
+    [Fact]
+    public async Task PostAgUiBase64InspirationImageStreamsRecommendedCardsAndQuickChips()
+    {
+        string base64Image = "data:image/jpeg;base64," + Convert.ToBase64String([0xFF, 0xD8, 0xFF, 0xE0]);
+
+        var input = new AgUiRunInputDto(
+            ThreadId: "test-be06-vision",
+            RunId: "run-be06-vision",
+            State: null,
+            Messages: [new AgUiMessageItem("msg-1", "user", JsonSerializer.SerializeToElement("Caută apartamente ca în poza atașată"))],
+            Tools: null,
+            Context: null,
+            ForwardedProps: JsonSerializer.SerializeToElement(new
+            {
+                inspirationImage = base64Image,
+                inspirationVibeHints = _visionHints,
+            }, _jsonOptions));
+
+        HttpResponseMessage response = await _client.PostAsJsonAsync("/api/agent/ag-ui", input);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+        List<AgUiStreamEvent> events = await ReadSseEventsAsync(response);
+        Assert.Contains(events, e => e.Type == "RUN_FINISHED" && e.Outcome == "success");
+        Assert.Contains(events, e => e.Type == "TOOL_CALL_START" && e.ToolCallName == CozyNestToolNames.FrontendUpdateFilters);
+
+        List<JsonElement> a2uiValues =
+        [
+            .. events
+                .Where(e => e.Type == "CUSTOM" && e.Name == "a2ui")
+                .Select(e => Assert.IsType<JsonElement>(e.Value)),
+        ];
+
+        JsonElement recommendations = Assert.Single(a2uiValues, v => v.GetProperty("type").GetString() == "RecommendedPropertiesCard");
+        Assert.InRange(recommendations.GetProperty("items").GetArrayLength(), 1, 3);
+        Assert.Contains(a2uiValues, v => v.GetProperty("type").GetString() == "QuickChips");
+
+        string reply = ExtractAssistantReply(events);
+        Assert.True(reply.Length is > 0 and < 180);
+    }
+
+    [Fact]
+    public async Task PostAgUiMalformedInspirationImageFallsBackGracefullyWithoutStreamErrors()
+    {
+        var input = new AgUiRunInputDto(
+            ThreadId: "test-be06-bad-img",
+            RunId: "run-be06-bad-img",
+            State: null,
+            Messages: [new AgUiMessageItem("msg-1", "user", JsonSerializer.SerializeToElement("Poză de inspirație"))],
+            Tools: null,
+            Context: null,
+            ForwardedProps: JsonSerializer.SerializeToElement(new
+            {
+                inspirationImage = "data:image/jpeg;base64,!!!not-valid-base64!!!",
+            }, _jsonOptions));
+
+        HttpResponseMessage response = await _client.PostAsJsonAsync("/api/agent/ag-ui", input);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+        List<AgUiStreamEvent> events = await ReadSseEventsAsync(response);
+        Assert.Contains(events, e => e.Type == "RUN_FINISHED" && e.Outcome == "success");
+        Assert.DoesNotContain(events, e => e.Type == "RUN_ERROR");
     }
 
     private static string ExtractAssistantReply(IReadOnlyList<AgUiStreamEvent> events) =>

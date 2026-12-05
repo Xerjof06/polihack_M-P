@@ -342,22 +342,14 @@ internal sealed partial class CozyNestAgentOrchestrator(
             JsonSerializer.Serialize(nextFilters, _jsonOptions),
             JsonSerializer.Serialize(new { count = matches.Count, extractedVibes }, _jsonOptions)));
 
-        IReadOnlyList<QuickChipItem> chips =
-        [
-            new("chip-central", "Doar centrală proprie", "Filtrează doar cu centrală proprie", "flame"),
-            new("chip-pet", "Pet-friendly", "Arată doar apartamente pet-friendly", "heart"),
-            new("chip-analyze", "Verifică prețul primului", "Analizează prețul corect pentru primul apartament", "scale"),
-        ];
+        IReadOnlyList<QuickChipItem> chips = CozyNestQuickChips.ForInspiration();
 
         string reply;
 
         if (matches.Count > 0)
         {
-            a2uiPayloads.Add(new
-            {
-                type = "PropertyRecommendations",
-                items = InlinePropertyCardMapper.BuildTopCards(matches, 3),
-            });
+            string heading = $"Inspirat din poza ta ({string.Join(", ", extractedVibes)})";
+            a2uiPayloads.Add(InlinePropertyCardMapper.BuildCardPayload(matches, heading, 3));
         }
 
         if (matches.Count <= 1)
@@ -384,6 +376,7 @@ internal sealed partial class CozyNestAgentOrchestrator(
             reply = $"Am selectat **{shownCount} locuințe** pe stilul **{string.Join(", ", extractedVibes)}** ({matches.Count} total):";
         }
 
+        a2uiPayloads.Add(CozyNestPreferenceQuestions.BuildForSearch(nextFilters, matches.Count, matches.Count <= 1 ? chips : null));
         a2uiPayloads.Add(new { type = "QuickChips", chips });
 
         AgUiSharedStateItem nextState = state with
@@ -422,17 +415,16 @@ internal sealed partial class CozyNestAgentOrchestrator(
             JsonSerializer.Serialize(nextFilters, _jsonOptions),
             JsonSerializer.Serialize(new { count = matches.Count }, _jsonOptions)));
 
-        IReadOnlyList<QuickChipItem> chips = DefaultChips(nextMode);
-        string modeLabel = ResolveModeLabel(nextMode);
+        IReadOnlyList<QuickChipItem> chips = CozyNestQuickChips.ForSearch(nextMode);
         string reply;
 
         if (matches.Count > 0)
         {
-            a2uiPayloads.Add(new
-            {
-                type = "PropertyRecommendations",
-                items = InlinePropertyCardMapper.BuildTopCards(matches, 3),
-            });
+            string heading = !string.IsNullOrWhiteSpace(nextFilters.NeighborhoodId)
+                ? $"Recomandări în {matches[0].NeighborhoodName}"
+                : $"Top {Math.Min(matches.Count, 3)} opțiuni potrivite";
+
+            a2uiPayloads.Add(InlinePropertyCardMapper.BuildCardPayload(matches, heading, 3));
         }
 
         if (matches.Count <= 1)
@@ -465,6 +457,7 @@ internal sealed partial class CozyNestAgentOrchestrator(
             reply = $"Am selectat **{shownCount} apartamente** potrivite{areaNote} ({matches.Count} total):";
         }
 
+        a2uiPayloads.Add(CozyNestPreferenceQuestions.BuildForSearch(nextFilters, matches.Count, matches.Count <= 1 ? chips : null));
         a2uiPayloads.Add(new { type = "QuickChips", chips });
 
         AgUiSharedStateItem nextState = state with
@@ -518,12 +511,7 @@ internal sealed partial class CozyNestAgentOrchestrator(
         a2uiPayloads.Add(new { type = "FairPriceCard", analysis = analysis.FairPrice });
         a2uiPayloads.Add(new { type = "TrueCostCard", breakdown = analysis.TrueCost });
 
-        IReadOnlyList<QuickChipItem> chips =
-        [
-            new("chip-book", "Programează vizionare", "Pregătește programarea vizionării pentru acest apartament", "calendar"),
-            new("chip-compare", "Compară cu altă opțiune", "Compară primele două apartamente", "columns"),
-            new("chip-neighborhood", "Potențial cartier", $"Analizează cartierul {analysis.Neighborhood.Name}", "map"),
-        ];
+        IReadOnlyList<QuickChipItem> chips = CozyNestQuickChips.ForAnalysis(analysis.Neighborhood.Name);
         a2uiPayloads.Add(new { type = "QuickChips", chips });
 
         bool hasRedFlags = analysis.Property.RedFlags.Count > 0;
@@ -663,11 +651,7 @@ internal sealed partial class CozyNestAgentOrchestrator(
 
         a2uiPayloads.Add(new { type = "PropertyComparator", comparison });
 
-        IReadOnlyList<QuickChipItem> compareChips =
-        [
-            new("chip-book-best", "Programează la cel mai avantajos", "Programează vizionare pentru cel mai avantajos apartament", "calendar"),
-            new("chip-back-grid", "Înapoi la listă", "Arată toate apartamentele cozy", "grid"),
-        ];
+        IReadOnlyList<QuickChipItem> compareChips = CozyNestQuickChips.ForComparison();
         a2uiPayloads.Add(new { type = "QuickChips", chips = compareChips });
 
         AgUiSharedStateItem nextState = state with
@@ -1300,14 +1284,6 @@ internal sealed partial class CozyNestAgentOrchestrator(
         return ListingModes.All;
     }
 
-    private static string ResolveModeLabel(string mode) =>
-        mode switch
-        {
-            ListingModes.Rent => "de închiriat",
-            ListingModes.Buy => "de vânzare",
-            _ => "disponibile (chirii și vânzări)",
-        };
-
     private static decimal ComputeRelaxedBudget(decimal currentBudget, string? mode)
     {
         if (string.Equals(mode, ListingModes.Buy, StringComparison.OrdinalIgnoreCase) || currentBudget >= 5000m)
@@ -1546,20 +1522,7 @@ internal sealed partial class CozyNestAgentOrchestrator(
     }
 
     private static IReadOnlyList<QuickChipItem> DefaultChips(string mode) =>
-    [
-        new("chip-central", "Doar centrală proprie", "Filtrează doar apartamente cu centrală proprie", "flame"),
-        new("chip-pet", "Pet-friendly", "Arată doar opțiuni pet-friendly", "heart"),
-        new("chip-budget-600", "Buget max 600 €", "Caută apartament până la 600 EUR", "sliders"),
-        new(
-            "chip-price",
-            string.Equals(mode, ListingModes.Rent, StringComparison.Ordinal)
-                ? "Analiză preț & iarnă"
-                : string.Equals(mode, ListingModes.Buy, StringComparison.Ordinal)
-                    ? "Analiză preț & renovare"
-                    : "Analiză preț & cost real",
-            "Analizează prețul corect și costurile reale",
-            "scale"),
-    ];
+        CozyNestQuickChips.ForSearch(mode);
 
     private static bool ContainsAny(string text, params string[] terms) =>
         terms.Any(term => text.Contains(term, StringComparison.OrdinalIgnoreCase));

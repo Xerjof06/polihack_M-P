@@ -11,6 +11,7 @@ namespace CozyNest.Application.Tests.Agent;
 public sealed class CozyNestAgentOrchestratorTests
 {
     private static readonly JsonSerializerOptions _jsonOptions = new(JsonSerializerDefaults.Web);
+    private static readonly string[] _visionHints = ["cozy", "modern"];
 
     [Fact]
     public async Task DeterministicFallbackStreamsAgUiEventsAndUpdatesState()
@@ -268,15 +269,24 @@ public sealed class CozyNestAgentOrchestratorTests
                 .Select(e => JsonSerializer.SerializeToElement(e.Value, _jsonOptions)),
         ];
 
-        Assert.Contains(a2uiPayloads, p => p.GetProperty("type").GetString() == "PropertyRecommendations");
+        Assert.Contains(a2uiPayloads, p => p.GetProperty("type").GetString() == "RecommendedPropertiesCard");
+        Assert.Contains(a2uiPayloads, p => p.GetProperty("type").GetString() == "PreferenceQuestionCard");
         Assert.Contains(a2uiPayloads, p => p.GetProperty("type").GetString() == "QuickChips");
 
-        JsonElement recommendations = a2uiPayloads.First(p => p.GetProperty("type").GetString() == "PropertyRecommendations");
+        JsonElement prefCard = a2uiPayloads.First(p => p.GetProperty("type").GetString() == "PreferenceQuestionCard");
+        Assert.False(string.IsNullOrWhiteSpace(prefCard.GetProperty("questionId").GetString()));
+        Assert.False(string.IsNullOrWhiteSpace(prefCard.GetProperty("question").GetString()));
+        Assert.NotEmpty(prefCard.GetProperty("options").EnumerateArray());
+
+        JsonElement recommendations = a2uiPayloads.First(p => p.GetProperty("type").GetString() == "RecommendedPropertiesCard");
+        Assert.False(string.IsNullOrWhiteSpace(recommendations.GetProperty("heading").GetString()));
         JsonElement firstCard = recommendations.GetProperty("items")[0];
         Assert.Equal("prop-cj-01", firstCard.GetProperty("id").GetString());
         Assert.Equal("Gheorgheni", firstCard.GetProperty("neighborhoodName").GetString());
         Assert.Equal("Mobilat modern", firstCard.GetProperty("highlight").GetString());
         Assert.Equal("rent", firstCard.GetProperty("mode").GetString());
+        Assert.Equal(620m, firstCard.GetProperty("price").GetDecimal());
+        Assert.False(string.IsNullOrWhiteSpace(firstCard.GetProperty("imageUrl").GetString()));
 
         string reply = string.Concat(events.Where(e => e.Type == "TEXT_MESSAGE_CONTENT").Select(e => e.Delta));
         Assert.True(reply.Length is > 0 and < 180);
@@ -368,6 +378,54 @@ public sealed class CozyNestAgentOrchestratorTests
 
         AgUiStreamEvent runFinished2 = Assert.Single(turn2Events, e => e.Type == "RUN_FINISHED");
         Assert.Equal("success", runFinished2.Outcome);
+    }
+
+    [Fact]
+    public async Task Base64InspirationImageProducesRecommendedCardsAndQuickChips()
+    {
+        var tools = new StubAgentTools();
+        var orchestrator = new CozyNestAgentOrchestrator(
+            tools,
+            new StubViewingService(),
+            new NullLlmClient(),
+            NullLogger<CozyNestAgentOrchestrator>.Instance);
+
+        string base64Image = "data:image/jpeg;base64," + Convert.ToBase64String([0xFF, 0xD8, 0xFF, 0xE0]);
+
+        var input = new AgUiRunInputDto(
+            ThreadId: "thread-vision",
+            RunId: "run-vision",
+            State: null,
+            Messages: [new AgUiMessageItem("m1", "user", JsonSerializer.SerializeToElement("Caută ceva similar cu poza"))],
+            Tools: null,
+            Context: null,
+            ForwardedProps: JsonSerializer.SerializeToElement(new
+            {
+                inspirationImage = base64Image,
+                inspirationVibeHints = _visionHints,
+            }, _jsonOptions));
+
+        List<AgUiStreamEvent> events = [];
+
+        await foreach (AgUiStreamEvent ev in orchestrator.RunAsync(input))
+        {
+            events.Add(ev);
+        }
+
+        List<JsonElement> a2uiPayloads =
+        [
+            .. events
+                .Where(e => e.Type == "CUSTOM" && e.Name == "a2ui")
+                .Select(e => JsonSerializer.SerializeToElement(e.Value, _jsonOptions)),
+        ];
+
+        Assert.Contains(a2uiPayloads, p => p.GetProperty("type").GetString() == "RecommendedPropertiesCard");
+        Assert.Contains(a2uiPayloads, p => p.GetProperty("type").GetString() == "PreferenceQuestionCard");
+        Assert.Contains(a2uiPayloads, p => p.GetProperty("type").GetString() == "QuickChips");
+        Assert.Contains(events, e => e.Type == "TOOL_CALL_START" && e.ToolCallName == CozyNestToolNames.FrontendUpdateFilters);
+
+        string reply = string.Concat(events.Where(e => e.Type == "TEXT_MESSAGE_CONTENT").Select(e => e.Delta));
+        Assert.True(reply.Length is > 0 and < 180);
     }
 
     private sealed class NullLlmClient : IAgentLlmClient
