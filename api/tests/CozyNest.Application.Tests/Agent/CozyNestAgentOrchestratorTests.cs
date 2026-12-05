@@ -19,7 +19,6 @@ public sealed class CozyNestAgentOrchestratorTests
         var tools = new StubAgentTools();
         var orchestrator = new CozyNestAgentOrchestrator(
             tools,
-            new StubViewingService(),
             new NullLlmClient(),
             NullLogger<CozyNestAgentOrchestrator>.Instance);
 
@@ -52,7 +51,6 @@ public sealed class CozyNestAgentOrchestratorTests
         var tools = new StubAgentTools();
         var orchestrator = new CozyNestAgentOrchestrator(
             tools,
-            new StubViewingService(),
             new NullLlmClient(),
             NullLogger<CozyNestAgentOrchestrator>.Instance);
 
@@ -88,7 +86,6 @@ public sealed class CozyNestAgentOrchestratorTests
         var tools = new StubAgentTools();
         var orchestrator = new CozyNestAgentOrchestrator(
             tools,
-            new StubViewingService(),
             new NullLlmClient(),
             NullLogger<CozyNestAgentOrchestrator>.Instance);
 
@@ -101,12 +98,10 @@ public sealed class CozyNestAgentOrchestratorTests
             SelectedPropertyId: "prop-cj-01",
             ComparisonIds: ["prop-cj-01", "prop-cj-02"],
             ActiveView: "detail",
-            ScheduledViewings: [],
             QuickChips: [],
             ActiveAnalysis: null,
             ActiveComparison: null,
-            HighlightedRedFlagPropertyId: "prop-cj-01",
-            PendingViewingDraft: null);
+            HighlightedRedFlagPropertyId: "prop-cj-01");
 
         var input = new AgUiRunInputDto(
             ThreadId: "thread-reject",
@@ -141,7 +136,6 @@ public sealed class CozyNestAgentOrchestratorTests
         var tools = new StubAgentTools();
         var orchestrator = new CozyNestAgentOrchestrator(
             tools,
-            new StubViewingService(),
             new NullLlmClient(),
             NullLogger<CozyNestAgentOrchestrator>.Instance);
 
@@ -158,12 +152,10 @@ public sealed class CozyNestAgentOrchestratorTests
             SelectedPropertyId: null,
             ComparisonIds: [],
             ActiveView: "grid",
-            ScheduledViewings: [],
             QuickChips: [],
             ActiveAnalysis: null,
             ActiveComparison: null,
-            HighlightedRedFlagPropertyId: null,
-            PendingViewingDraft: null);
+            HighlightedRedFlagPropertyId: null);
 
         var input = new AgUiRunInputDto(
             ThreadId: "thread-compromise",
@@ -197,7 +189,6 @@ public sealed class CozyNestAgentOrchestratorTests
         var tools = new StubAgentTools();
         var orchestrator = new CozyNestAgentOrchestrator(
             tools,
-            new StubViewingService(),
             new NullLlmClient(),
             NullLogger<CozyNestAgentOrchestrator>.Instance);
 
@@ -210,12 +201,10 @@ public sealed class CozyNestAgentOrchestratorTests
             SelectedPropertyId: null,
             ComparisonIds: [],
             ActiveView: "grid",
-            ScheduledViewings: [],
             QuickChips: [],
             ActiveAnalysis: null,
             ActiveComparison: null,
-            HighlightedRedFlagPropertyId: null,
-            PendingViewingDraft: null);
+            HighlightedRedFlagPropertyId: null);
 
         var input = new AgUiRunInputDto(
             ThreadId: "thread-order",
@@ -270,13 +259,8 @@ public sealed class CozyNestAgentOrchestratorTests
         ];
 
         Assert.Contains(a2uiPayloads, p => p.GetProperty("type").GetString() == "RecommendedPropertiesCard");
-        Assert.Contains(a2uiPayloads, p => p.GetProperty("type").GetString() == "PreferenceQuestionCard");
+        Assert.DoesNotContain(a2uiPayloads, p => p.GetProperty("type").GetString() == "PreferenceQuestionCard");
         Assert.Contains(a2uiPayloads, p => p.GetProperty("type").GetString() == "QuickChips");
-
-        JsonElement prefCard = a2uiPayloads.First(p => p.GetProperty("type").GetString() == "PreferenceQuestionCard");
-        Assert.False(string.IsNullOrWhiteSpace(prefCard.GetProperty("questionId").GetString()));
-        Assert.False(string.IsNullOrWhiteSpace(prefCard.GetProperty("question").GetString()));
-        Assert.NotEmpty(prefCard.GetProperty("options").EnumerateArray());
 
         JsonElement recommendations = a2uiPayloads.First(p => p.GetProperty("type").GetString() == "RecommendedPropertiesCard");
         Assert.False(string.IsNullOrWhiteSpace(recommendations.GetProperty("heading").GetString()));
@@ -293,100 +277,11 @@ public sealed class CozyNestAgentOrchestratorTests
     }
 
     [Fact]
-    public async Task ViewingRequestEmitsHitlInterruptWithoutSavingThenPersistsOnConfirmation()
-    {
-        var tools = new StubAgentTools();
-        var viewingService = new StubViewingService();
-        var orchestrator = new CozyNestAgentOrchestrator(
-            tools,
-            viewingService,
-            new NullLlmClient(),
-            NullLogger<CozyNestAgentOrchestrator>.Instance);
-
-        var initialState = new AgUiSharedStateItem(
-            Mode: ListingModes.Rent,
-            Filters: new PropertyFilterQuery(Mode: ListingModes.Rent),
-            Listings: [],
-            FavoriteIds: [],
-            RejectedIds: [],
-            SelectedPropertyId: "prop-cj-01",
-            ComparisonIds: [],
-            ActiveView: "detail",
-            ScheduledViewings: [],
-            QuickChips: [],
-            ActiveAnalysis: null,
-            ActiveComparison: null,
-            HighlightedRedFlagPropertyId: null,
-            PendingViewingDraft: null);
-
-        var requestInput = new AgUiRunInputDto(
-            ThreadId: "thread-hitl",
-            RunId: "run-hitl-1",
-            State: JsonSerializer.SerializeToElement(initialState, _jsonOptions),
-            Messages: [new AgUiMessageItem("m1", "user", JsonSerializer.SerializeToElement("Programează vizionare"))],
-            Tools: null,
-            Context: null,
-            ForwardedProps: null);
-
-        List<AgUiStreamEvent> turn1Events = [];
-
-        await foreach (AgUiStreamEvent ev in orchestrator.RunAsync(requestInput))
-        {
-            turn1Events.Add(ev);
-        }
-
-        Assert.Empty(viewingService.CreatedViewings);
-
-        AgUiStreamEvent interruptEvent = Assert.Single(turn1Events, e => e.Type == "INTERRUPT");
-        Assert.Equal("human_approval", interruptEvent.Reason);
-
-        AgUiStreamEvent runFinished1 = Assert.Single(turn1Events, e => e.Type == "RUN_FINISHED");
-        Assert.Equal("interrupt", runFinished1.Outcome);
-
-        AgUiStreamEvent snapshot1Event = Assert.Single(turn1Events, e => e.Type == "STATE_SNAPSHOT");
-        AgUiSharedStateItem snapshot1 = Assert.IsType<AgUiSharedStateItem>(snapshot1Event.Snapshot);
-        Assert.NotNull(snapshot1.PendingViewingDraft);
-
-        var confirmInput = new AgUiRunInputDto(
-            ThreadId: "thread-hitl",
-            RunId: "run-hitl-2",
-            State: JsonSerializer.SerializeToElement(snapshot1, _jsonOptions),
-            Messages: [new AgUiMessageItem("tool-1", "tool", JsonSerializer.SerializeToElement(new { approved = true }, _jsonOptions), ToolCallId: "client-1")],
-            Tools: null,
-            Context: null,
-            ForwardedProps: null);
-
-        List<AgUiStreamEvent> turn2Events = [];
-
-        await foreach (AgUiStreamEvent ev in orchestrator.RunAsync(confirmInput))
-        {
-            turn2Events.Add(ev);
-        }
-
-        ViewingRequestResponseDto created = Assert.Single(viewingService.CreatedViewings);
-        Assert.Equal("prop-cj-01", created.PropertyId);
-        Assert.Equal(ViewingStatuses.Confirmed, created.Status);
-
-        AgUiStreamEvent snapshot2Event = Assert.Single(turn2Events, e => e.Type == "STATE_SNAPSHOT");
-        AgUiSharedStateItem snapshot2 = Assert.IsType<AgUiSharedStateItem>(snapshot2Event.Snapshot);
-        Assert.Null(snapshot2.PendingViewingDraft);
-        Assert.Contains(snapshot2.ScheduledViewings, v => v.Id == created.Id && v.Status == ViewingStatuses.Confirmed);
-
-        AgUiStreamEvent delta2Event = Assert.Single(turn2Events, e => e.Type == "STATE_DELTA");
-        IReadOnlyList<JsonPatchOperationItem> delta2 = Assert.IsAssignableFrom<IReadOnlyList<JsonPatchOperationItem>>(delta2Event.Delta);
-        Assert.Contains(delta2, op => op.Op == "remove" && op.Path == "/pendingViewingDraft");
-
-        AgUiStreamEvent runFinished2 = Assert.Single(turn2Events, e => e.Type == "RUN_FINISHED");
-        Assert.Equal("success", runFinished2.Outcome);
-    }
-
-    [Fact]
     public async Task Base64InspirationImageProducesRecommendedCardsAndQuickChips()
     {
         var tools = new StubAgentTools();
         var orchestrator = new CozyNestAgentOrchestrator(
             tools,
-            new StubViewingService(),
             new NullLlmClient(),
             NullLogger<CozyNestAgentOrchestrator>.Instance);
 
@@ -420,7 +315,7 @@ public sealed class CozyNestAgentOrchestratorTests
         ];
 
         Assert.Contains(a2uiPayloads, p => p.GetProperty("type").GetString() == "RecommendedPropertiesCard");
-        Assert.Contains(a2uiPayloads, p => p.GetProperty("type").GetString() == "PreferenceQuestionCard");
+        Assert.DoesNotContain(a2uiPayloads, p => p.GetProperty("type").GetString() == "PreferenceQuestionCard");
         Assert.Contains(a2uiPayloads, p => p.GetProperty("type").GetString() == "QuickChips");
         Assert.Contains(events, e => e.Type == "TOOL_CALL_START" && e.ToolCallName == CozyNestToolNames.FrontendUpdateFilters);
 
@@ -437,41 +332,6 @@ public sealed class CozyNestAgentOrchestratorTests
             ICozyNestAgentTools tools,
             CancellationToken cancellationToken = default) =>
             Task.FromResult<AgentTurnResult?>(null);
-    }
-
-    private sealed class StubViewingService : IViewingService
-    {
-        public List<ViewingRequestResponseDto> CreatedViewings { get; } = [];
-
-        public Task<IReadOnlyList<ViewingRequestResponseDto>> GetAll(CancellationToken cancellationToken = default) =>
-            Task.FromResult<IReadOnlyList<ViewingRequestResponseDto>>([.. CreatedViewings]);
-
-        public Task<CozyNest.Application.Errors.Outcome<ViewingRequestResponseDto>> Create(
-            CreateViewingRequestDto request,
-            CancellationToken cancellationToken = default)
-        {
-            var created = new ViewingRequestResponseDto(
-                Id: Guid.NewGuid(),
-                PropertyId: request.PropertyId,
-                PropertyTitle: "Apartament scandinav",
-                UserId: request.UserId,
-                ProposedDateTime: request.ProposedDateTime,
-                ProposedPrice: request.ProposedPrice,
-                MessageToOwner: request.MessageToOwner,
-                Status: ViewingStatuses.Confirmed,
-                CreatedAt: DateTimeOffset.UtcNow);
-
-            CreatedViewings.Add(created);
-
-            return Task.FromResult(new CozyNest.Application.Errors.Outcome<ViewingRequestResponseDto>(created));
-        }
-
-        public Task ResetAll(CancellationToken cancellationToken = default)
-        {
-            CreatedViewings.Clear();
-
-            return Task.CompletedTask;
-        }
     }
 
     private sealed class StubAgentTools : ICozyNestAgentTools
@@ -648,23 +508,5 @@ public sealed class CozyNestAgentOrchestratorTests
 
         public Task<PropertyComparisonResponseDto?> CompareProperties(IReadOnlyList<string> propertyIds, CancellationToken cancellationToken = default) =>
             Task.FromResult<PropertyComparisonResponseDto?>(null);
-
-        public Task<ViewingBookingDraftItem?> PrepareViewingBooking(string propertyId, DateTimeOffset? proposedDateTime = null, CancellationToken cancellationToken = default)
-        {
-            PropertyResponseDto? match = _catalog.FirstOrDefault(p => string.Equals(p.Id, propertyId, StringComparison.OrdinalIgnoreCase));
-
-            if (match is null)
-            {
-                return Task.FromResult<ViewingBookingDraftItem?>(null);
-            }
-
-            return Task.FromResult<ViewingBookingDraftItem?>(new ViewingBookingDraftItem(
-                PropertyId: match.Id,
-                PropertyTitle: match.Title,
-                ListingPrice: match.Price,
-                SuggestedPrice: 590m,
-                ProposedDateTime: proposedDateTime ?? DateTimeOffset.UtcNow.AddDays(1),
-                MessageToOwner: "Bună ziua! Doresc o vizionare."));
-        }
     }
 }

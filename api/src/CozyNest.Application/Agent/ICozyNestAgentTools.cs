@@ -19,9 +19,4 @@ public interface ICozyNestAgentTools
     Task<PropertyComparisonResponseDto?> CompareProperties(
         IReadOnlyList<string> propertyIds,
         CancellationToken cancellationToken = default);
-
-    Task<ViewingBookingDraftItem?> PrepareViewingBooking(
-        string propertyId,
-        DateTimeOffset? proposedDateTime = null,
-        CancellationToken cancellationToken = default);
 }

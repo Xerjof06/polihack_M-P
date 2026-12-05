@@ -11,4 +11,11 @@ public sealed record PropertyFilterQuery(
     bool CentralHeatingOnly = false,
     bool WorkFromHomeReady = false,
     IReadOnlyList<string>? ExcludeIds = null,
-    string? SearchQuery = null);
+    string? SearchQuery = null,
+    bool BathroomWindowOnly = false,
+    int? Limit = null,
+    string? SortBy = null,
+    decimal? MinPrice = null,
+    bool HasElevatorOnly = false,
+    bool ExcludeGroundFloor = false,
+    bool ExcludeRedFlags = false);

@@ -25,6 +25,13 @@ public sealed class PropertiesController(IPropertyService propertyService) : Con
         [FromQuery] bool workFromHomeReady,
         [FromQuery] string[]? excludeIds,
         [FromQuery] string? searchQuery,
+        [FromQuery] bool bathroomWindowOnly,
+        [FromQuery] int? limit,
+        [FromQuery] string? sortBy,
+        [FromQuery] decimal? minPrice,
+        [FromQuery] bool hasElevatorOnly,
+        [FromQuery] bool excludeGroundFloor,
+        [FromQuery] bool excludeRedFlags,
         CancellationToken cancellationToken)
     {
         IReadOnlyList<string> normalizedVibes = SplitCommaValues(vibeTags);
@@ -41,7 +48,14 @@ public sealed class PropertiesController(IPropertyService propertyService) : Con
             CentralHeatingOnly: centralHeatingOnly,
             WorkFromHomeReady: workFromHomeReady,
             ExcludeIds: normalizedExcludes,
-            SearchQuery: searchQuery);
+            SearchQuery: searchQuery,
+            BathroomWindowOnly: bathroomWindowOnly,
+            Limit: limit,
+            SortBy: sortBy,
+            MinPrice: minPrice,
+            HasElevatorOnly: hasElevatorOnly,
+            ExcludeGroundFloor: excludeGroundFloor,
+            ExcludeRedFlags: excludeRedFlags);
 
         IReadOnlyList<PropertyResponseDto> results = await propertyService.Search(query, cancellationToken);
 

@@ -72,46 +72,16 @@ public sealed class InitialCreate : Migration
                     onDelete: ReferentialAction.Restrict);
             });
 
-        migrationBuilder.CreateTable(
-            name: "viewing_requests",
-            columns: table => new
-            {
-                id = table.Column<Guid>(type: "uuid", nullable: false),
-                property_id = table.Column<string>(type: "text", nullable: false),
-                user_id = table.Column<string>(type: "text", nullable: false),
-                proposed_date_time = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
-                proposed_price = table.Column<decimal>(type: "numeric(12,2)", precision: 12, scale: 2, nullable: true),
-                message_to_owner = table.Column<string>(type: "text", nullable: false),
-                status = table.Column<string>(type: "text", nullable: false),
-                created_at = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
-            },
-            constraints: table =>
-            {
-                table.PrimaryKey("PK_viewing_requests", x => x.id);
-                table.ForeignKey(
-                    name: "FK_viewing_requests_properties_property_id",
-                    column: x => x.property_id,
-                    principalTable: "properties",
-                    principalColumn: "id",
-                    onDelete: ReferentialAction.Cascade);
-            });
-
         migrationBuilder.CreateIndex(
             name: "IX_properties_neighborhood_id",
             table: "properties",
             column: "neighborhood_id");
-
-        migrationBuilder.CreateIndex(
-            name: "IX_viewing_requests_property_id",
-            table: "viewing_requests",
-            column: "property_id");
     }
 
     protected override void Down(MigrationBuilder migrationBuilder)
     {
         ArgumentNullException.ThrowIfNull(migrationBuilder);
 
-        migrationBuilder.DropTable(name: "viewing_requests");
         migrationBuilder.DropTable(name: "properties");
         migrationBuilder.DropTable(name: "neighborhoods");
     }

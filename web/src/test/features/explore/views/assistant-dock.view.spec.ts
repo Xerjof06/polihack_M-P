@@ -227,7 +227,7 @@ describe('CnAssistantDockView', () => {
     expect(textarea?.value).toBe('');
   });
 
-  it('AC-CN-05-3: disables composer submit, quick chips, and PreferenceQuestionCard options while isRunning is true and displays role="status"', () => {
+  it('AC-CN-05-3: disables composer submit and quick chips while isRunning is true and displays role="status"', () => {
     const fixture = createView({
       messages: [WELCOME_ENTRY, QUESTION_ENTRY],
       isRunning: true,
@@ -249,45 +249,19 @@ describe('CnAssistantDockView', () => {
     expect(chips.every(chip => chip.disabled)).toBe(true);
     chips[0]?.click();
 
-    const options = Array.from(el.querySelectorAll<HTMLButtonElement>('.cnA2uiCard__option'));
-    expect(options.length).toBe(2);
-    expect(options.every(opt => opt.disabled)).toBe(true);
-    options[0]?.click();
-
+    expect(el.querySelector('.cnA2uiCard--question')).toBeNull();
     expect(sendSpy).not.toHaveBeenCalled();
   });
 
-  it('AC-CN-05-4: renders PreferenceQuestionCard options, marks clicked option selected, locks card, and emits option prompt once', () => {
+  it('AC-CN-05-4: omits PreferenceQuestionCard from chat messages to avoid duplicate question boxes', () => {
     const fixture = createView({
       messages: [WELCOME_ENTRY, QUESTION_ENTRY],
       quickChips: [],
     });
-    const sendSpy = vi.fn();
-    fixture.componentInstance.sendPrompt.subscribe(sendSpy);
 
     const el = fixture.nativeElement as HTMLElement;
-    const card = el.querySelector('.cnA2uiCard--question');
-    const options = Array.from(el.querySelectorAll<HTMLButtonElement>('.cnA2uiCard__option'));
-
-    expect(card?.querySelector('.cnA2uiCard__question')?.textContent?.trim()).toBe(
-      'Ce tip de tranzacție preferi?',
-    );
-    expect(options.length).toBe(2);
-    expect(card?.classList.contains('is-answered')).toBe(false);
-
-    options[0]?.click();
-    fixture.detectChanges();
-
-    expect(sendSpy).toHaveBeenCalledTimes(1);
-    expect(sendSpy).toHaveBeenCalledWith('Vreau de închiriat');
-    expect(card?.classList.contains('is-answered')).toBe(true);
-    expect(options[0]?.classList.contains('is-selected')).toBe(true);
-    expect(options[0]?.getAttribute('aria-pressed')).toBe('true');
-    expect(options.every(opt => opt.disabled)).toBe(true);
-
-    options[1]?.click();
-    options[0]?.click();
-    expect(sendSpy).toHaveBeenCalledTimes(1);
+    expect(el.querySelector('.cnA2uiCard--question')).toBeNull();
+    expect(el.querySelectorAll('.cnA2uiCard__option').length).toBe(0);
   });
 
   it('AC-CN-05-5: scrolls .cnAssistantDock__messages to bottom when new messages arrive while keeping header and composer pinned', () => {
@@ -323,18 +297,14 @@ describe('CnAssistantDockView', () => {
     fixture.componentInstance.resetChat.subscribe(resetSpy);
 
     const el = fixture.nativeElement as HTMLElement;
-    const option = el.querySelector<HTMLButtonElement>('.cnA2uiCard__option');
     const textarea = el.querySelector<HTMLTextAreaElement>('.cnAssistantDock__textarea');
     const resetBtn = el.querySelector<HTMLButtonElement>('.cnAssistantDock__reset');
 
-    option?.click();
     if (textarea !== null) {
       textarea.value = 'Text neexpediat';
       textarea.dispatchEvent(new Event('input'));
     }
     fixture.detectChanges();
-
-    expect(el.querySelector('.cnA2uiCard--question')?.classList.contains('is-answered')).toBe(true);
 
     resetBtn?.click();
     fixture.detectChanges();
@@ -342,21 +312,18 @@ describe('CnAssistantDockView', () => {
     expect(resetSpy).toHaveBeenCalledTimes(1);
     expect(textarea?.value).toBe('');
     expect(document.activeElement).toBe(textarea);
-    expect(el.querySelector('.cnA2uiCard--question')?.classList.contains('is-answered')).toBe(
-      false,
-    );
   });
 
   it('AC-CN-05-8 & AC-CN-05-9: operates as a dumb view with zero service dependencies and keyboard-accessible native controls', () => {
     const fixture = createView({
-      messages: [WELCOME_ENTRY, QUESTION_ENTRY],
+      messages: [WELCOME_ENTRY, RECOMMENDATIONS_ENTRY],
     });
     const el = fixture.nativeElement as HTMLElement;
 
     expect(fixture.componentInstance).toBeInstanceOf(CnBaseAssistantView);
     expect(el.classList.contains('cnAssistantDock')).toBe(true);
     expect(el.querySelectorAll('button.cnAssistantDock__chip').length).toBe(2);
-    expect(el.querySelectorAll('button.cnA2uiCard__option').length).toBe(2);
+    expect(el.querySelectorAll('button.cnA2uiCard__item').length).toBe(2);
     expect(el.querySelector('textarea.cnAssistantDock__textarea')).not.toBeNull();
     expect(el.querySelector('button.cnAssistantDock__send')).not.toBeNull();
   });
@@ -499,5 +466,83 @@ describe('CnAssistantDockView', () => {
     } finally {
       vi.stubGlobal('FileReader', originalFileReader);
     }
+  });
+
+  it('handles buy-mode TrueCostCard and minimal optional A2UI fields gracefully without throwing', () => {
+    const minimalCardsEntry: AssistantChatEntry = {
+      id: 'assistant-minimal-cards',
+      role: 'assistant',
+      text: 'Rezumat achiziție:',
+      a2uiCards: [
+        {
+          type: 'FairPriceCard',
+          analysis: {
+            propertyId: 'prop-cj-17',
+            listingPrice: 172000,
+            pricePerSqm: 3071,
+            neighborhoodMedianPerSqm: 2750,
+            expectedFairPrice: 165000,
+            verdict: 'fair',
+            deltaPercent: 4.2,
+            suggestedNegotiationTarget: 165000,
+            negotiationArgument: '',
+            reasoningFactors: [],
+          },
+        },
+        {
+          type: 'TrueCostCard',
+          breakdown: {
+            propertyId: 'prop-cj-17',
+            mode: 'buy',
+            monthlyRent: 0,
+            estimatedWinterUtilities: 0,
+            totalMonthlyRentCost: 0,
+            deposit: 0,
+            agencyFee: 0,
+            upfrontMoveInCost: 172000,
+            pricePerSqm: 3071,
+            estimatedRenovationCost: 0,
+            developmentPotentialScore: 9,
+            upcomingProjectsSummary: '',
+          },
+        },
+        {
+          type: 'RecommendedPropertiesCard',
+          heading: 'Recomandări',
+          items: [],
+        },
+      ],
+    };
+
+    const fixture = createView({
+      messages: [WELCOME_ENTRY, minimalCardsEntry],
+      quickChips: [],
+    });
+
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelectorAll('.cnA2uiCard').length).toBe(3);
+    expect(el.textContent).toContain('Evaluare Fair-Price');
+    expect(el.textContent).toContain('Cost Real');
+    expect(el.querySelectorAll('.cnA2uiCard__item').length).toBe(0);
+  });
+
+  it('renders **bold** markdown segments as <strong> elements without literal asterisks', () => {
+    const boldEntry: AssistantChatEntry = {
+      id: 'assistant-bold-test',
+      role: 'assistant',
+      text: 'Am selectat **3 apartamente** potrivite în **Zorilor** (3 total):',
+    };
+
+    const fixture = createView({
+      messages: [boldEntry],
+      quickChips: [],
+    });
+
+    const el = fixture.nativeElement as HTMLElement;
+    const strongNodes = Array.from(el.querySelectorAll('.cnAssistantDock__text strong')).map(node =>
+      node.textContent?.trim(),
+    );
+    expect(strongNodes).toEqual(['3 apartamente', 'Zorilor']);
+    expect(el.querySelector('.cnAssistantDock__text')?.textContent).not.toContain('**');
   });
 });

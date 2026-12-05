@@ -38,16 +38,4 @@ CREATE TABLE IF NOT EXISTS properties (
     owner_contact TEXT NOT NULL
 );
 
-CREATE TABLE IF NOT EXISTS viewing_requests (
-    id UUID PRIMARY KEY,
-    property_id TEXT NOT NULL REFERENCES properties(id) ON DELETE CASCADE,
-    user_id TEXT NOT NULL,
-    proposed_date_time TIMESTAMPTZ NOT NULL,
-    proposed_price NUMERIC(12, 2),
-    message_to_owner TEXT NOT NULL,
-    status TEXT NOT NULL CHECK (status IN ('pending_approval', 'confirmed', 'cancelled')),
-    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);
-
 CREATE INDEX IF NOT EXISTS ix_properties_mode_neighborhood ON properties (mode, neighborhood_id);
-CREATE INDEX IF NOT EXISTS ix_viewing_requests_property_id ON viewing_requests (property_id);

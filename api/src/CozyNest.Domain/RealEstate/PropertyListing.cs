@@ -144,6 +144,12 @@ public sealed class PropertyListing
 
     public Neighborhood? Neighborhood { get; private set; }
 
+    public void UpdateAddress(string address)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(address);
+        Address = address;
+    }
+
     private static void Validate(
         string id,
         string title,

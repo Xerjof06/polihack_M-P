@@ -17,7 +17,6 @@ public static class DependencyInjection
         services.AddScoped<ITrueCostService, TrueCostService>();
         services.AddScoped<IPropertyService, PropertyService>();
         services.AddScoped<INeighborhoodService, NeighborhoodService>();
-        services.AddScoped<IViewingService, ViewingService>();
         services.AddScoped<ICozyNestAgentTools, CozyNestAgentTools>();
         services.AddScoped<ICozyNestAgentOrchestrator, CozyNestAgentOrchestrator>();
 

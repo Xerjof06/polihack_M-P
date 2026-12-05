@@ -1,5 +1,3 @@
-using CozyNest.Application.RealEstate;
-
 namespace CozyNest.Application.Agent;
 
 public sealed record AgentTurnResult(
@@ -7,5 +5,4 @@ public sealed record AgentTurnResult(
     AgUiSharedStateItem UpdatedState,
     IReadOnlyList<AgentToolCallRecord> ExecutedBackendTools,
     IReadOnlyList<object> A2UiPayloads,
-    AgentToolCallRecord? FrontendActionToTrigger,
-    ViewingBookingDraftItem? InterruptDraft = null);
+    AgentToolCallRecord? FrontendActionToTrigger);

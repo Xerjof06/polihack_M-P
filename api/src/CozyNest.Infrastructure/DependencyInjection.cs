@@ -35,7 +35,6 @@ public static class DependencyInjection
 
         services.AddScoped<INeighborhoodRepository, NeighborhoodRepository>();
         services.AddScoped<IPropertyRepository, PropertyRepository>();
-        services.AddScoped<IViewingRequestRepository, ViewingRequestRepository>();
         services.AddScoped<IDatabaseHealthProbe, DatabaseHealthProbe>();
         services.AddScoped<IAgentLlmClient, OpenAiAgentLlmClient>();
 

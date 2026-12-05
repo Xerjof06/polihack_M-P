@@ -11,9 +11,7 @@ public sealed record AgUiSharedStateItem(
     string? SelectedPropertyId,
     IReadOnlyList<string> ComparisonIds,
     string ActiveView,
-    IReadOnlyList<ViewingRequestResponseDto> ScheduledViewings,
     IReadOnlyList<QuickChipItem> QuickChips,
     PropertyAnalysisResponseDto? ActiveAnalysis,
     PropertyComparisonResponseDto? ActiveComparison,
-    string? HighlightedRedFlagPropertyId,
-    ViewingBookingDraftItem? PendingViewingDraft);
+    string? HighlightedRedFlagPropertyId);

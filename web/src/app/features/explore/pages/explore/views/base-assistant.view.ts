@@ -270,6 +270,31 @@ export abstract class CnBaseAssistantView {
     return formatEurAmount(amount);
   }
 
+  protected formatMessageSegments(
+    text: string,
+  ): readonly { readonly text: string; readonly bold: boolean }[] {
+    const segments: { readonly text: string; readonly bold: boolean }[] = [];
+    const boldPattern = /\*\*([^*]+)\*\*/g;
+    let lastIndex = 0;
+
+    for (const match of text.matchAll(boldPattern)) {
+      const start = match.index ?? 0;
+
+      if (start > lastIndex) {
+        segments.push({ text: text.slice(lastIndex, start), bold: false });
+      }
+
+      segments.push({ text: match[1] ?? '', bold: true });
+      lastIndex = start + match[0].length;
+    }
+
+    if (lastIndex < text.length || segments.length === 0) {
+      segments.push({ text: text.slice(lastIndex), bold: false });
+    }
+
+    return segments;
+  }
+
   private questionKey(entryId: string, questionId: string): string {
     return `${entryId}:${questionId}`;
   }

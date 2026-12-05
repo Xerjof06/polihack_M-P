@@ -12,9 +12,8 @@ import {
   enforceEvents,
   verifyEvents,
 } from '@ag-ui/client';
-import { CopilotKit } from '@copilotkit/angular';
+import { CopilotKit, provideCopilotKit } from '@copilotkit/angular';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { APP_CONFIG } from '@App/app.config';
 import type { CoreModels } from '@Core/models';
 import {
   CnBaseMockAgUiAgent,
@@ -138,7 +137,16 @@ describe('CnMockAgUiAgent', () => {
     expect(agent.clone()).toBeInstanceOf(CnMockAgUiAgent);
 
     await TestBed.configureTestingModule({
-      providers: [provideHttpClient(), provideHttpClientTesting(), ...(APP_CONFIG.providers ?? [])],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideCopilotKit({
+          selfManagedAgents: {
+            default: new CnMockAgUiAgent({ agentId: 'default' }),
+          },
+          enableInspector: false,
+        }),
+      ],
     }).compileComponents();
 
     const httpTesting = TestBed.inject(HttpTestingController);

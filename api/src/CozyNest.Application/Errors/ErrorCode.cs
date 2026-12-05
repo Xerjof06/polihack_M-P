@@ -23,8 +23,6 @@ public sealed class ErrorCode
 
     public static readonly ErrorCode InvalidComparisonCount = new("invalid-comparison-count");
 
-    public static readonly ErrorCode ViewingNotFound = new("viewing-not-found");
-
     private ErrorCode(string value)
     {
         Value = value;

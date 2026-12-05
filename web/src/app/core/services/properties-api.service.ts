@@ -12,6 +12,10 @@ export class CnPropertiesApiService extends CnBaseApiService {
   ): Observable<readonly CoreModels.Property[]> {
     let params = new HttpParams().set('mode', filters.mode);
 
+    if (filters.minPrice !== undefined && filters.minPrice !== null) {
+      params = params.set('minPrice', String(filters.minPrice));
+    }
+
     if (filters.maxPrice !== null) {
       params = params.set('maxPrice', String(filters.maxPrice));
     }
@@ -50,6 +54,22 @@ export class CnPropertiesApiService extends CnBaseApiService {
 
     if (filters.searchQuery !== null && filters.searchQuery.trim().length > 0) {
       params = params.set('searchQuery', filters.searchQuery.trim());
+    }
+
+    if (filters.bathroomWindowOnly) {
+      params = params.set('bathroomWindowOnly', 'true');
+    }
+
+    if (filters.limit !== undefined && filters.limit !== null && filters.limit > 0) {
+      params = params.set('limit', String(filters.limit));
+    }
+
+    if (
+      filters.sortBy !== undefined &&
+      filters.sortBy !== null &&
+      filters.sortBy.trim().length > 0
+    ) {
+      params = params.set('sortBy', filters.sortBy.trim());
     }
 
     return this.http.get<readonly CoreModels.Property[]>(CoreConstants.API_ENDPOINTS.Properties, {

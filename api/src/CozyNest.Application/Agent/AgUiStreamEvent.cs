@@ -2,6 +2,9 @@ using System.Text.Json.Serialization;
 
 namespace CozyNest.Application.Agent;
 
+public sealed record AgUiRunFinishedOutcome(
+    [property: JsonPropertyName("type")] string Type);
+
 public sealed record AgUiStreamEvent(
     [property: JsonPropertyName("type")] string Type,
     [property: JsonPropertyName("threadId"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? ThreadId = null,
@@ -18,8 +21,4 @@ public sealed record AgUiStreamEvent(
     [property: JsonPropertyName("name"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Name = null,
     [property: JsonPropertyName("value"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] object? Value = null,
     [property: JsonPropertyName("message"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Message = null,
-    [property: JsonPropertyName("id"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Id = null,
-    [property: JsonPropertyName("reason"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Reason = null,
-    [property: JsonPropertyName("payload"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] object? Payload = null,
-    [property: JsonPropertyName("outcome"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Outcome = null,
-    [property: JsonPropertyName("interrupt"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] object? Interrupt = null);
+    [property: JsonPropertyName("outcome"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] AgUiRunFinishedOutcome? Outcome = null);

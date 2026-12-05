@@ -251,7 +251,7 @@ internal sealed class FairPriceService : IFairPriceService
             FairPriceVerdicts.SlightlyOverpriced or FairPriceVerdicts.Overpriced =>
                 $"Prețul listat este cu {deltaPercent:+0.0;-0.0;0}% peste valoarea corectă estimată în {neighborhood.Name} ({expectedFairPrice:0} {unit}). Ai argument solid să negociezi spre {target:0} {unit}.",
             FairPriceVerdicts.GreatDeal =>
-                $"Preț excelent ({deltaPercent:+0.0;-0.0;0}% sub valoarea estimată de {expectedFairPrice:0} {unit}). Merită să rezervi vizionarea rapid la {property.Price:0} {unit}.",
+                $"Preț excelent ({deltaPercent:+0.0;-0.0;0}% sub valoarea estimată de {expectedFairPrice:0} {unit}). Merită să acționezi rapid la {property.Price:0} {unit}.",
             _ =>
                 $"Preț aliniat cu piața din {neighborhood.Name} (estimare corectă {expectedFairPrice:0} {unit}). Poți încerca o negociere politicoasă la {target:0} {unit} pentru contract pe termen lung.",
         };

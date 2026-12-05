@@ -10,8 +10,6 @@ public static class CozyNestToolNames
 
     public const string CompareProperties = "compareProperties";
 
-    public const string PrepareViewingBooking = "prepareViewingBooking";
-
     public const string FrontendUpdateFilters = "updateFilters";
 
     public const string FrontendFocusProperty = "focusProperty";
@@ -19,6 +17,4 @@ public static class CozyNestToolNames
     public const string FrontendOpenComparisonView = "openComparisonView";
 
     public const string FrontendHighlightRedFlags = "highlightRedFlags";
-
-    public const string FrontendConfirmViewingBooking = "confirmViewingBooking";
 }

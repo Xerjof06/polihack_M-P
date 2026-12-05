@@ -59,21 +59,6 @@ internal sealed class CozyNestDbContextModelSnapshot : ModelSnapshot
             b.ToTable("properties", (string?)null);
         });
 
-        modelBuilder.Entity("CozyNest.Domain.RealEstate.ViewingRequest", b =>
-        {
-            b.Property<Guid>("Id").ValueGeneratedOnAdd().HasColumnType("uuid").HasColumnName("id");
-            b.Property<DateTimeOffset>("CreatedAt").HasColumnType("timestamp with time zone").HasColumnName("created_at");
-            b.Property<string>("MessageToOwner").IsRequired().HasColumnType("text").HasColumnName("message_to_owner");
-            b.Property<string>("PropertyId").IsRequired().HasColumnType("text").HasColumnName("property_id");
-            b.Property<DateTimeOffset>("ProposedDateTime").HasColumnType("timestamp with time zone").HasColumnName("proposed_date_time");
-            b.Property<decimal?>("ProposedPrice").HasPrecision(12, 2).HasColumnType("numeric(12,2)").HasColumnName("proposed_price");
-            b.Property<string>("Status").IsRequired().HasColumnType("text").HasColumnName("status");
-            b.Property<string>("UserId").IsRequired().HasColumnType("text").HasColumnName("user_id");
-            b.HasKey("Id");
-            b.HasIndex("PropertyId");
-            b.ToTable("viewing_requests", (string?)null);
-        });
-
         modelBuilder.Entity("CozyNest.Domain.RealEstate.PropertyListing", b =>
         {
             b.HasOne("CozyNest.Domain.RealEstate.Neighborhood", "Neighborhood")
@@ -82,16 +67,6 @@ internal sealed class CozyNestDbContextModelSnapshot : ModelSnapshot
                 .OnDelete(DeleteBehavior.Restrict)
                 .IsRequired();
             b.Navigation("Neighborhood");
-        });
-
-        modelBuilder.Entity("CozyNest.Domain.RealEstate.ViewingRequest", b =>
-        {
-            b.HasOne("CozyNest.Domain.RealEstate.PropertyListing", "Property")
-                .WithMany()
-                .HasForeignKey("PropertyId")
-                .OnDelete(DeleteBehavior.Cascade)
-                .IsRequired();
-            b.Navigation("Property");
         });
     }
 }

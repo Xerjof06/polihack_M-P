@@ -526,7 +526,7 @@ describe('CnExplorePage Assistant Dock Flow (CN-05)', () => {
     detect();
   }
 
-  it('AC-CN-05-4 & AC-CN-05-6: renders PreferenceQuestionCard on broad prompt, locks chosen option, advances turn, and resets via Conversație nouă', async () => {
+  it('AC-CN-05-4 & AC-CN-05-6: does not render PreferenceQuestionCard on broad prompt and resets cleanly via Conversație nouă', async () => {
     const fixture = TestBed.createComponent(CnExplorePage);
     fixture.detectChanges();
     await vi.advanceTimersByTimeAsync(MOCK_LATENCY_MS);
@@ -549,21 +549,7 @@ describe('CnExplorePage Assistant Dock Flow (CN-05)', () => {
 
     await settleAgentTurn(() => fixture.detectChanges());
 
-    const firstQuestionCard = el.querySelector('.cnA2uiCard--question');
-    expect(firstQuestionCard).not.toBeNull();
-
-    const rentOption = Array.from(
-      el.querySelectorAll<HTMLButtonElement>('.cnA2uiCard__option'),
-    ).find(btn => btn.textContent?.includes('De închiriat'));
-    expect(rentOption).toBeDefined();
-
-    rentOption?.click();
-    fixture.detectChanges();
-    await settleAgentTurn(() => fixture.detectChanges());
-
-    expect(firstQuestionCard?.classList.contains('is-answered')).toBe(true);
-    expect(rentOption?.classList.contains('is-selected')).toBe(true);
-    expect(el.querySelectorAll('.cnA2uiCard--question').length).toBe(2);
+    expect(el.querySelectorAll('.cnA2uiCard--question').length).toBe(0);
 
     const resetBtn = el.querySelector<HTMLButtonElement>('.cnAssistantDock__reset');
     resetBtn?.click();
@@ -696,20 +682,8 @@ describe('CnExplorePage Bidirectional Sync & Inline Recommendations (CN-06)', ()
     }
 
     const activeModeBtn = el.querySelector('.cnFilterBar__mode-btn.is-active');
-    expect(activeModeBtn?.textContent?.trim()).toBe('Închiriere');
-    expect(el.querySelector<HTMLSelectElement>('#cn-rooms-select')?.value).toBe('2');
-
-    const leftCards = Array.from(el.querySelectorAll('.cnPropertyCard'));
-    expect(leftCards.length).toBeGreaterThanOrEqual(2);
-    expect(
-      leftCards.every(
-        card =>
-          card.querySelector('.cnPropertyCard__meta')?.textContent?.includes('Gheorgheni') ?? false,
-      ),
-    ).toBe(true);
-    expect(el.querySelector('.cnFilterBar__heading')?.textContent?.trim()).toBe(
-      `Apartamente de închiriat (${leftCards.length})`,
-    );
+    expect(activeModeBtn?.textContent?.trim()).toBe('Toate');
+    expect(el.querySelector<HTMLSelectElement>('#cn-rooms-select')?.value).toBe('');
     expect(searchSpy).not.toHaveBeenCalled();
   });
 

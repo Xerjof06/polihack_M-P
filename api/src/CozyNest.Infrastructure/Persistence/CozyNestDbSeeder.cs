@@ -85,14 +85,25 @@ public static class CozyNestDbSeeder
             return;
         }
 
-        HashSet<string> existingIds = await dbContext.Properties
-            .Select(p => p.Id)
-            .ToHashSetAsync(StringComparer.OrdinalIgnoreCase, cancellationToken);
+        Dictionary<string, PropertyListing> existingById = await dbContext.Properties
+            .ToDictionaryAsync(p => p.Id, StringComparer.OrdinalIgnoreCase, cancellationToken);
+
+        bool updatedExisting = false;
+
+        foreach (PropertySeedRecord item in items)
+        {
+            if (existingById.TryGetValue(item.Id, out PropertyListing? existing)
+                && !string.Equals(existing.Address, item.Address, StringComparison.Ordinal))
+            {
+                existing.UpdateAddress(item.Address);
+                updatedExisting = true;
+            }
+        }
 
         List<PropertyListing> entities =
         [
             .. items
-                .Where(item => !existingIds.Contains(item.Id))
+                .Where(item => !existingById.ContainsKey(item.Id))
                 .Select(item => new PropertyListing(
                     item.Id,
                     item.Title,
@@ -121,13 +132,15 @@ public static class CozyNestDbSeeder
                     item.OwnerContact)),
         ];
 
-        if (entities.Count == 0)
+        if (entities.Count > 0)
         {
-            return;
+            await dbContext.Properties.AddRangeAsync(entities, cancellationToken);
         }
 
-        await dbContext.Properties.AddRangeAsync(entities, cancellationToken);
-        await dbContext.SaveChangesAsync(cancellationToken);
+        if (entities.Count > 0 || updatedExisting)
+        {
+            await dbContext.SaveChangesAsync(cancellationToken);
+        }
     }
 
     private static string ResolveDatasetPath(string fileName)

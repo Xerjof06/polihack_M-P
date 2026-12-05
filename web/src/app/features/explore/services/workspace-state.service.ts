@@ -117,83 +117,17 @@ export class CnWorkspaceStateService {
     selectedPropertyId: this.selectedPropertyId(),
     comparisonIds: this.comparisonIds(),
     activeView: this.activeView(),
-    scheduledViewings: [],
     quickChips: this.quickChips(),
     activeAnalysis: this.activeAnalysis(),
     activeComparison: this.activeComparison(),
     highlightedRedFlagPropertyId: null,
-    pendingViewingDraft: null,
   }));
 
   public applySnapshotFromAgent(snapshot: Partial<CoreModels.CozyNestSharedState>): void {
-    if (snapshot.rejectedIds !== undefined) {
-      this.rejectedIds.set(snapshot.rejectedIds);
-    }
-
-    if (snapshot.mode !== undefined) {
-      this.mode.set(snapshot.mode);
-    } else if (snapshot.filters !== undefined) {
-      this.mode.set(snapshot.filters.mode);
-    }
-
-    if (snapshot.filters !== undefined) {
-      const mergedExcludeIds = Array.from(
-        new Set([...snapshot.filters.excludeIds, ...this.rejectedIds()]),
-      );
-      this.filters.set({
-        ...snapshot.filters,
-        excludeIds: mergedExcludeIds,
-      });
-    }
-
-    if (snapshot.listings !== undefined) {
-      this.listings.set(snapshot.listings);
-
-      if (snapshot.activeView === undefined) {
-        this.activeView.set('grid');
-      }
-    }
-
-    if (snapshot.favoriteIds !== undefined) {
-      this.favoriteIds.set(snapshot.favoriteIds);
-      const idSet = new Set(snapshot.favoriteIds);
-      const existing = new Map(this.favoriteProperties().map(item => [item.id, item]));
-
-      for (const item of snapshot.listings ?? this.listings()) {
-        if (idSet.has(item.id) && !existing.has(item.id)) {
-          existing.set(item.id, item);
-        }
-      }
-
-      this.favoriteProperties.set(
-        snapshot.favoriteIds
-          .map(id => existing.get(id))
-          .filter((item): item is CoreModels.Property => item !== undefined),
-      );
-    }
-
-    if (snapshot.selectedPropertyId !== undefined) {
-      this.selectedPropertyId.set(snapshot.selectedPropertyId);
-    }
-
-    if (snapshot.comparisonIds !== undefined) {
-      this.comparisonIds.set(snapshot.comparisonIds);
-    }
-
-    if (snapshot.activeView !== undefined) {
-      this.activeView.set(snapshot.activeView);
-    }
-
+    // Keep chat searches strictly inside the assistant dock without mutating
+    // the left-hand workspace filters, mode, or property grid.
     if (snapshot.quickChips !== undefined && snapshot.quickChips.length > 0) {
       this.quickChips.set(snapshot.quickChips);
-    }
-
-    if (snapshot.activeAnalysis !== undefined) {
-      this.activeAnalysis.set(snapshot.activeAnalysis);
-    }
-
-    if (snapshot.activeComparison !== undefined) {
-      this.activeComparison.set(snapshot.activeComparison);
     }
   }
 
@@ -234,13 +168,15 @@ export class CnWorkspaceStateService {
     text: string,
     a2uiCards: readonly CoreModels.A2UiPayload[] = [],
   ): void {
+    const visibleCards = a2uiCards.filter(card => card.type !== 'PreferenceQuestionCard');
+
     this.chatEntries.update(entries => [
       ...entries,
       {
         id: `assistant-${Date.now()}-${entries.length}`,
         role: 'assistant',
         text,
-        a2uiCards,
+        a2uiCards: visibleCards,
       },
     ]);
   }

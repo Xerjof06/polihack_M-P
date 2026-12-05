@@ -50,23 +50,94 @@ public sealed class DomainEntityTests
             "Owner"));
     }
 
-    [Fact]
-    public void ViewingRequestCanConfirmAndCancel()
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-15)]
+    public void PropertyRejectsNonPositiveSqm(int invalidSqm)
     {
-        var viewing = new ViewingRequest(
-            Guid.NewGuid(),
-            "prop-cj-01",
-            "user-1",
-            DateTimeOffset.UtcNow.AddDays(1),
-            600m,
-            "Doresc o vizionare mâine.",
-            ViewingStatuses.PendingApproval,
-            DateTimeOffset.UtcNow);
+        Assert.Throws<ArgumentOutOfRangeException>(() => new PropertyListing(
+            "prop-sqm",
+            "Test",
+            ListingModes.Rent,
+            500m,
+            invalidSqm,
+            2,
+            1,
+            4,
+            true,
+            2020,
+            "gheorgheni",
+            "Str. Test 1",
+            46.77,
+            23.62,
+            HeatingTypes.CentralOwn,
+            true,
+            true,
+            true,
+            8,
+            8,
+            ["cozy"],
+            ["/images/properties/prop-cj-01.jpg"],
+            "Apartament luminos",
+            [],
+            "Owner"));
+    }
 
-        viewing.Confirm();
-        Assert.Equal(ViewingStatuses.Confirmed, viewing.Status);
+    [Fact]
+    public void PropertyRejectsInvalidListingModeAndNonPositivePrice()
+    {
+        Assert.Throws<ArgumentException>(() => new PropertyListing(
+            "prop-mode",
+            "Test",
+            "lease",
+            500m,
+            50,
+            2,
+            1,
+            4,
+            true,
+            2020,
+            "gheorgheni",
+            "Str. Test 1",
+            46.77,
+            23.62,
+            HeatingTypes.CentralOwn,
+            true,
+            true,
+            true,
+            8,
+            8,
+            ["cozy"],
+            ["/images/properties/prop-cj-01.jpg"],
+            "Apartament luminos",
+            [],
+            "Owner"));
 
-        viewing.Cancel();
-        Assert.Equal(ViewingStatuses.Cancelled, viewing.Status);
+        Assert.Throws<ArgumentOutOfRangeException>(() => new PropertyListing(
+            "prop-price",
+            "Test",
+            ListingModes.Rent,
+            0m,
+            50,
+            2,
+            1,
+            4,
+            true,
+            2020,
+            "gheorgheni",
+            "Str. Test 1",
+            46.77,
+            23.62,
+            HeatingTypes.CentralOwn,
+            true,
+            true,
+            true,
+            8,
+            8,
+            ["cozy"],
+            ["/images/properties/prop-cj-01.jpg"],
+            "Apartament luminos",
+            [],
+            "Owner"));
     }
 }

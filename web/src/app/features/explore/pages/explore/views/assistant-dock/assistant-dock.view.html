@@ -31,35 +31,20 @@
           alt="Poză de inspirație încărcată"
         />
       }
-      <p class="cnAssistantDock__text">{{ entry.text }}</p>
+      <p class="cnAssistantDock__text">
+        @for (segment of formatMessageSegments(entry.text); track $index) {
+          @if (segment.bold) {
+            <strong>{{ segment.text }}</strong>
+          } @else {
+            {{ segment.text }}
+          }
+        }
+      </p>
     </div>
 
     @if (entry.a2uiCards && entry.a2uiCards.length > 0) {
       @for (card of entry.a2uiCards; track $index) {
         @switch (card.type) {
-          @case ('PreferenceQuestionCard') {
-            <section
-              class="cnA2uiCard cnA2uiCard--question"
-              [class.is-answered]="isQuestionAnswered(entry.id, card.questionId)"
-            >
-              <p class="cnA2uiCard__question">{{ card.question }}</p>
-              <div class="cnA2uiCard__options">
-                @for (option of card.options; track option.id) {
-                  <button
-                    type="button"
-                    class="cnA2uiCard__option"
-                    [class.is-selected]="isOptionSelected(entry.id, card.questionId, option.id)"
-                    [disabled]="isRunning() || isQuestionAnswered(entry.id, card.questionId)"
-                    [attr.aria-pressed]="isOptionSelected(entry.id, card.questionId, option.id)"
-                    (click)="onSelectPreferenceOption(entry.id, card.questionId, option)"
-                  >
-                    <span>{{ option.label }}</span>
-                    <span class="cnA2uiCard__arrow" aria-hidden="true">→</span>
-                  </button>
-                }
-              </div>
-            </section>
-          }
           @case ('RecommendedPropertiesCard') {
             <section
               class="cnA2uiCard cnA2uiCard--recommendations"

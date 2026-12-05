@@ -14,12 +14,20 @@ public static class CozyNestPreferenceQuestions
 
         if (matchCount <= 1 && compromiseChips is { Count: > 0 })
         {
-            IReadOnlyList<PreferenceOptionItem> compromiseOptions =
+            List<PreferenceOptionItem> compromiseOptions =
             [
                 .. compromiseChips
                     .Take(3)
                     .Select(chip => new PreferenceOptionItem(chip.Id, chip.Label, chip.Prompt)),
             ];
+
+            if (compromiseOptions.Count < 2)
+            {
+                bool hasReset = compromiseOptions.Any(o => string.Equals(o.Id, "chip-reset-filters", StringComparison.OrdinalIgnoreCase));
+                compromiseOptions.Add(hasReset
+                    ? new("opt-all-cluj", "Vezi toate zonele din Cluj", "Resetează filtrul de cartier și caută în tot Clujul")
+                    : new("chip-reset-filters", "Resetează filtrele", "Resetează filtrele și arată toate apartamentele"));
+            }
 
             return new PreferenceQuestionCardPayload(
                 Type: "PreferenceQuestionCard",

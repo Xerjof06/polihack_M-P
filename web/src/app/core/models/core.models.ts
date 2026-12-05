@@ -7,8 +7,6 @@ export type HeatingType = 'central_own' | 'district' | 'electric';
 export type FairPriceVerdict =
   'great_deal' | 'fair' | 'slightly_overpriced' | 'overpriced' | 'suspicious_red_flags';
 
-export type ViewingStatus = 'pending_approval' | 'confirmed' | 'cancelled';
-
 export type ActiveWorkspaceView = 'grid' | 'detail' | 'compare';
 
 export interface Neighborhood {
@@ -55,28 +53,9 @@ export interface Property {
   readonly deltaPercent: number;
 }
 
-export interface ViewingRequest {
-  readonly id: string;
-  readonly propertyId: string;
-  readonly propertyTitle: string;
-  readonly userId: string;
-  readonly proposedDateTime: string;
-  readonly proposedPrice: number | null;
-  readonly messageToOwner: string;
-  readonly status: ViewingStatus;
-  readonly createdAt: string;
-}
-
-export interface CreateViewingRequest {
-  readonly propertyId: string;
-  readonly userId: string;
-  readonly proposedDateTime: string;
-  readonly proposedPrice: number | null;
-  readonly messageToOwner: string;
-}
-
 export interface PropertyFilters {
   readonly mode: ListingFilterMode;
+  readonly minPrice?: number | null;
   readonly maxPrice: number | null;
   readonly minSqm: number | null;
   readonly rooms: number | null;
@@ -87,6 +66,9 @@ export interface PropertyFilters {
   readonly workFromHomeReady: boolean;
   readonly excludeIds: readonly string[];
   readonly searchQuery: string | null;
+  readonly bathroomWindowOnly?: boolean;
+  readonly limit?: number | null;
+  readonly sortBy?: 'relevance' | 'price_asc' | 'price_desc' | 'sqm_desc' | null;
 }
 
 export interface FairPriceAnalysis {
@@ -146,15 +128,6 @@ export interface QuickChip {
   readonly icon: string;
 }
 
-export interface ViewingBookingDraft {
-  readonly propertyId: string;
-  readonly propertyTitle: string;
-  readonly listingPrice: number;
-  readonly suggestedPrice: number | null;
-  readonly proposedDateTime: string;
-  readonly messageToOwner: string;
-}
-
 export interface RecommendedPropertyItem {
   readonly id: string;
   readonly title: string;
@@ -191,7 +164,6 @@ export type A2UiPayload =
   | { readonly type: 'FairPriceCard'; readonly analysis: FairPriceAnalysis }
   | { readonly type: 'TrueCostCard'; readonly breakdown: TrueCostBreakdown }
   | { readonly type: 'PropertyComparator'; readonly comparison: PropertyComparison }
-  | { readonly type: 'ViewingConfirmationForm'; readonly draft: ViewingBookingDraft }
   | RecommendedPropertiesCard
   | PreferenceQuestionCard;
 
@@ -204,12 +176,10 @@ export interface CozyNestSharedState {
   readonly selectedPropertyId: string | null;
   readonly comparisonIds: readonly string[];
   readonly activeView: ActiveWorkspaceView;
-  readonly scheduledViewings: readonly ViewingRequest[];
   readonly quickChips: readonly QuickChip[];
   readonly activeAnalysis: PropertyAnalysis | null;
   readonly activeComparison: PropertyComparison | null;
   readonly highlightedRedFlagPropertyId: string | null;
-  readonly pendingViewingDraft: ViewingBookingDraft | null;
 }
 
 export interface HealthStatusResponse {

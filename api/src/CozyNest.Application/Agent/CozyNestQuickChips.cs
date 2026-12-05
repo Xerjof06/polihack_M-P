@@ -29,14 +29,14 @@ public static class CozyNestQuickChips
 
     public static IReadOnlyList<QuickChipItem> ForAnalysis(string neighborhoodName) =>
     [
-        new("chip-book", "Programează vizionare", "Pregătește programarea vizionării pentru acest apartament", "calendar"),
         new("chip-compare", "Compară cu altă opțiune", "Compară primele două apartamente", "columns"),
         new("chip-neighborhood", "Potențial cartier", $"Analizează cartierul {neighborhoodName}", "map"),
+        new("chip-back-grid", "Înapoi la listă", "Arată toate apartamentele cozy", "grid"),
     ];
 
     public static IReadOnlyList<QuickChipItem> ForComparison() =>
     [
-        new("chip-book-best", "Programează la cel mai avantajos", "Programează vizionare pentru cel mai avantajos apartament", "calendar"),
+        new("chip-price", "Analiză preț & cost real", "Analizează prețul corect și costurile reale", "scale"),
         new("chip-back-grid", "Înapoi la listă", "Arată toate apartamentele cozy", "grid"),
     ];
 }

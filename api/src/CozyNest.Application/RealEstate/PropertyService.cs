@@ -39,6 +39,11 @@ internal sealed class PropertyService(
             filtered = filtered.Where(p => p.Price <= query.MaxPrice.Value);
         }
 
+        if (query.MinPrice is > 0)
+        {
+            filtered = filtered.Where(p => p.Price >= query.MinPrice.Value);
+        }
+
         if (query.MinSqm is > 0)
         {
             filtered = filtered.Where(p => p.Sqm >= query.MinSqm.Value);
@@ -71,6 +76,26 @@ internal sealed class PropertyService(
             filtered = filtered.Where(p => p.WorkFromHomeReady);
         }
 
+        if (query.BathroomWindowOnly)
+        {
+            filtered = filtered.Where(HasBathroomWindow);
+        }
+
+        if (query.HasElevatorOnly)
+        {
+            filtered = filtered.Where(p => p.HasElevator);
+        }
+
+        if (query.ExcludeGroundFloor)
+        {
+            filtered = filtered.Where(p => p.Floor > 0);
+        }
+
+        if (query.ExcludeRedFlags)
+        {
+            filtered = filtered.Where(p => p.RedFlags.Count == 0);
+        }
+
         if (query.ExcludeIds is { Count: > 0 })
         {
             HashSet<string> excluded = query.ExcludeIds.ToHashSet(StringComparer.OrdinalIgnoreCase);
@@ -80,6 +105,7 @@ internal sealed class PropertyService(
         if (query.VibeTags is { Count: > 0 })
         {
             if (query.VibeTags.Any(tag => string.Equals(tag, "cozy", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(tag, "bright", StringComparison.OrdinalIgnoreCase)
                 || string.Equals(tag, "modern", StringComparison.OrdinalIgnoreCase)
                 || string.Equals(tag, "scandinavian", StringComparison.OrdinalIgnoreCase)))
             {
@@ -93,13 +119,36 @@ internal sealed class PropertyService(
         if (!string.IsNullOrWhiteSpace(query.SearchQuery))
         {
             string term = NormalizeForSearch(query.SearchQuery);
-            filtered = filtered.Where(p =>
-                NormalizeForSearch(p.Title).Contains(term, StringComparison.Ordinal)
-                || NormalizeForSearch(p.Description).Contains(term, StringComparison.Ordinal)
-                || NormalizeForSearch(p.Address).Contains(term, StringComparison.Ordinal)
-                || p.VibeTags.Any(tag => NormalizeForSearch(tag).Contains(term, StringComparison.Ordinal))
-                || (neighborhoodById.TryGetValue(p.NeighborhoodId, out Neighborhood? nb)
-                    && NormalizeForSearch(nb.Name).Contains(term, StringComparison.Ordinal)));
+            HashSet<string> knownCities = neighborhoods
+                .Select(n => NormalizeForSearch(n.City))
+                .Where(city => city.Length > 0)
+                .ToHashSet(StringComparer.Ordinal);
+
+            bool matchesKnownCity = knownCities.Any(city =>
+                city.Equals(term, StringComparison.Ordinal)
+                || (term.Length >= 4 && city.StartsWith(term, StringComparison.Ordinal)));
+
+            if (matchesKnownCity)
+            {
+                filtered = filtered.Where(p =>
+                    neighborhoodById.TryGetValue(p.NeighborhoodId, out Neighborhood? nb)
+                    && NormalizeForSearch(nb.City).Contains(term, StringComparison.Ordinal));
+            }
+            else if (IsPositiveBathroomWindowQuery(term))
+            {
+                filtered = filtered.Where(HasBathroomWindow);
+            }
+            else
+            {
+                filtered = filtered.Where(p =>
+                    NormalizeForSearch(p.Title).Contains(term, StringComparison.Ordinal)
+                    || NormalizeForSearch(p.Description).Contains(term, StringComparison.Ordinal)
+                    || NormalizeForSearch(p.Address).Contains(term, StringComparison.Ordinal)
+                    || p.VibeTags.Any(tag => NormalizeForSearch(tag).Contains(term, StringComparison.Ordinal))
+                    || (neighborhoodById.TryGetValue(p.NeighborhoodId, out Neighborhood? nb)
+                        && (NormalizeForSearch(nb.Name).Contains(term, StringComparison.Ordinal)
+                            || NormalizeForSearch(nb.City).Contains(term, StringComparison.Ordinal))));
+            }
         }
 
         List<PropertyResponseDto> results = [];
@@ -115,7 +164,20 @@ internal sealed class PropertyService(
             results.Add(RealEstateMapper.ToDto(property, neighborhood, fairPrice, query.VibeTags));
         }
 
-        return [.. results.OrderByDescending(item => item.VibeMatchPercent).ThenBy(item => item.DeltaPercent)];
+        IEnumerable<PropertyResponseDto> ordered = NormalizeSortBy(query.SortBy) switch
+        {
+            "price_asc" => results.OrderBy(item => item.Price).ThenBy(item => item.DeltaPercent),
+            "price_desc" => results.OrderByDescending(item => item.Price).ThenBy(item => item.DeltaPercent),
+            "sqm_desc" => results.OrderByDescending(item => item.Sqm).ThenBy(item => item.Price),
+            _ => results.OrderByDescending(item => item.VibeMatchPercent).ThenBy(item => item.DeltaPercent),
+        };
+
+        if (query.Limit is > 0)
+        {
+            ordered = ordered.Take(query.Limit.Value);
+        }
+
+        return [.. ordered];
     }
 
     public async Task<Outcome<PropertyResponseDto>> GetById(
@@ -235,6 +297,42 @@ internal sealed class PropertyService(
             CoziestPropertyId: coziest.Property.Id,
             Summary: summary));
     }
+
+    private static string NormalizeSortBy(string? sortBy)
+    {
+        if (string.IsNullOrWhiteSpace(sortBy))
+        {
+            return "relevance";
+        }
+
+        return sortBy.Trim().ToLowerInvariant() switch
+        {
+            "price_asc" or "asc" or "cheapest" or "price" => "price_asc",
+            "price_desc" or "desc" or "most_expensive" => "price_desc",
+            "sqm_desc" or "largest" => "sqm_desc",
+            _ => "relevance",
+        };
+    }
+
+    private static bool HasBathroomWindow(PropertyListing property)
+    {
+        string description = NormalizeForSearch(property.Description);
+
+        if (description.Contains("fara geam", StringComparison.Ordinal)
+            || description.Contains("nu are geam", StringComparison.Ordinal))
+        {
+            return false;
+        }
+
+        return description.Contains("geam la baie", StringComparison.Ordinal)
+            || description.Contains("baie cu geam", StringComparison.Ordinal)
+            || description.Contains("aerisire naturala la baie", StringComparison.Ordinal);
+    }
+
+    private static bool IsPositiveBathroomWindowQuery(string normalizedTerm) =>
+        normalizedTerm.Contains("geam", StringComparison.Ordinal)
+        && normalizedTerm.Contains("baie", StringComparison.Ordinal)
+        && !normalizedTerm.Contains("fara", StringComparison.Ordinal);
 
     private static string NormalizeForSearch(string value)
     {

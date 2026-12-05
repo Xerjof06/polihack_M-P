@@ -317,7 +317,7 @@ function buildNegotiationArgument(
   }
 
   if (verdict === 'great_deal') {
-    return `Preț excelent (${signedDelta}% sub valoarea estimată de ${Math.round(expectedFairPrice)} ${unit}). Merită să rezervi vizionarea rapid la ${Math.round(property.price)} ${unit}.`;
+    return `Preț excelent (${signedDelta}% sub valoarea estimată de ${Math.round(expectedFairPrice)} ${unit}). Merită să acționezi rapid la ${Math.round(property.price)} ${unit}.`;
   }
 
   return `Preț aliniat cu piața din ${neighborhood.name} (estimare corectă ${Math.round(expectedFairPrice)} ${unit}). Poți încerca o negociere politicoasă la ${Math.round(target)} ${unit} pentru contract pe termen lung.`;

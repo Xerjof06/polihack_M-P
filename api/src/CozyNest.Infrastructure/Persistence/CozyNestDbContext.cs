@@ -17,8 +17,6 @@ public sealed class CozyNestDbContext(DbContextOptions<CozyNestDbContext> option
 
     public DbSet<PropertyListing> Properties => Set<PropertyListing>();
 
-    public DbSet<ViewingRequest> ViewingRequests => Set<ViewingRequest>();
-
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         ArgumentNullException.ThrowIfNull(modelBuilder);
@@ -27,7 +25,6 @@ public sealed class CozyNestDbContext(DbContextOptions<CozyNestDbContext> option
 
         ConfigureNeighborhood(modelBuilder.Entity<Neighborhood>(), isNpgsql);
         ConfigureProperty(modelBuilder.Entity<PropertyListing>(), isNpgsql);
-        ConfigureViewingRequest(modelBuilder.Entity<ViewingRequest>());
     }
 
     private static void ConfigureNeighborhood(EntityTypeBuilder<Neighborhood> entity, bool isNpgsql)
@@ -103,26 +100,6 @@ public sealed class CozyNestDbContext(DbContextOptions<CozyNestDbContext> option
             .WithMany()
             .HasForeignKey(p => p.NeighborhoodId)
             .OnDelete(DeleteBehavior.Restrict);
-    }
-
-    private static void ConfigureViewingRequest(EntityTypeBuilder<ViewingRequest> entity)
-    {
-        entity.ToTable("viewing_requests");
-        entity.HasKey(v => v.Id);
-
-        entity.Property(v => v.Id).HasColumnName("id");
-        entity.Property(v => v.PropertyId).HasColumnName("property_id").IsRequired();
-        entity.Property(v => v.UserId).HasColumnName("user_id").IsRequired();
-        entity.Property(v => v.ProposedDateTime).HasColumnName("proposed_date_time");
-        entity.Property(v => v.ProposedPrice).HasColumnName("proposed_price").HasPrecision(12, 2);
-        entity.Property(v => v.MessageToOwner).HasColumnName("message_to_owner").IsRequired();
-        entity.Property(v => v.Status).HasColumnName("status").IsRequired();
-        entity.Property(v => v.CreatedAt).HasColumnName("created_at");
-
-        entity.HasOne(v => v.Property)
-            .WithMany()
-            .HasForeignKey(v => v.PropertyId)
-            .OnDelete(DeleteBehavior.Cascade);
     }
 
     private static ValueConverter<IReadOnlyList<string>, string> StringListConverter() =>

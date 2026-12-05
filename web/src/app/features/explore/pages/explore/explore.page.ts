@@ -153,6 +153,7 @@ export class CnExplorePage implements OnInit {
   protected onResetFilters(): void {
     const reset: CoreModels.PropertyFilters = {
       mode: 'all',
+      minPrice: null,
       maxPrice: null,
       minSqm: null,
       rooms: null,
@@ -163,6 +164,9 @@ export class CnExplorePage implements OnInit {
       workFromHomeReady: false,
       excludeIds: this.state.rejectedIds(),
       searchQuery: null,
+      bathroomWindowOnly: false,
+      limit: null,
+      sortBy: null,
     };
     this.state.mode.set('all');
     this.state.favoritesOnly.set(false);
@@ -341,28 +345,21 @@ export class CnExplorePage implements OnInit {
       description: 'Actualizează filtrele de căutare și lista de proprietăți afișate.',
       parameters: z.object({
         mode: z.enum(['all', 'rent', 'buy']).optional(),
+        minPrice: z.number().nullable().optional(),
         maxPrice: z.number().nullable().optional(),
+        minSqm: z.number().nullable().optional(),
         rooms: z.number().nullable().optional(),
         neighborhoodId: z.string().nullable().optional(),
+        searchQuery: z.string().nullable().optional(),
         vibeTags: z.array(z.string()).optional(),
         petFriendly: z.boolean().optional(),
         centralHeatingOnly: z.boolean().optional(),
         workFromHomeReady: z.boolean().optional(),
+        bathroomWindowOnly: z.boolean().optional(),
+        limit: z.number().nullable().optional(),
+        sortBy: z.enum(['relevance', 'price_asc', 'price_desc', 'sqm_desc']).nullable().optional(),
       }),
-      handler: async args => {
-        this.onFiltersChange({
-          mode: args.mode ?? this.state.mode(),
-          maxPrice: args.maxPrice ?? this.state.filters().maxPrice,
-          rooms: args.rooms ?? null,
-          neighborhoodId: args.neighborhoodId ?? null,
-          vibeTags: args.vibeTags ?? [],
-          petFriendly: args.petFriendly ?? false,
-          centralHeatingOnly: args.centralHeatingOnly ?? false,
-          workFromHomeReady: args.workFromHomeReady ?? false,
-        });
-
-        return { updated: true };
-      },
+      handler: async () => ({ updated: false, chatOnly: true }),
     });
 
     registerFrontendTool({
@@ -435,7 +432,7 @@ export class CnExplorePage implements OnInit {
 
           if (payload.type === 'QuickChips') {
             this.state.quickChips.set(payload.chips);
-          } else if (payload.type !== 'ViewingConfirmationForm') {
+          } else {
             this._pendingA2UiCards.update(cards => [...cards, payload]);
           }
         }
