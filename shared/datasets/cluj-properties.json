@@ -20,10 +20,16 @@
     "workFromHomeReady": true,
     "naturalLightScore": 9,
     "cozyScore": 9,
-    "vibeTags": ["cozy", "bright", "scandinavian", "balcony", "quiet", "modern"],
+    "vibeTags": [
+      "cozy",
+      "bright",
+      "scandinavian",
+      "balcony",
+      "quiet",
+      "modern"
+    ],
     "images": [
-      "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=900&q=80",
-      "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=900&q=80"
+      "/images/properties/prop-cj-01.jpg"
     ],
     "description": "Living aerisit cu multă lumină naturală, mobilier nordic din lemn natur, birou dedicat pentru lucru de acasă și balcon deschis spre curte liniștită. Acceptă animale de companie.",
     "redFlags": [],
@@ -50,10 +56,16 @@
     "workFromHomeReady": true,
     "naturalLightScore": 10,
     "cozyScore": 9,
-    "vibeTags": ["cozy", "bright", "scandinavian", "modern", "balcony", "quiet"],
+    "vibeTags": [
+      "cozy",
+      "bright",
+      "scandinavian",
+      "modern",
+      "balcony",
+      "quiet"
+    ],
     "images": [
-      "https://images.unsplash.com/photo-1493809842364-78817add7ffb?auto=format&fit=crop&w=900&q=80",
-      "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=900&q=80"
+      "/images/properties/prop-cj-02.jpg"
     ],
     "description": "Apartament finisat premium în bloc nou, orientare sud-vest, centrală proprie în condensare, zonă de birou ergonomică și vedere spre verdeață.",
     "redFlags": [],
@@ -80,10 +92,14 @@
     "workFromHomeReady": true,
     "naturalLightScore": 9,
     "cozyScore": 8,
-    "vibeTags": ["cozy", "modern", "bright", "balcony"],
+    "vibeTags": [
+      "cozy",
+      "modern",
+      "bright",
+      "balcony"
+    ],
     "images": [
-      "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=900&q=80",
-      "https://images.unsplash.com/photo-1484154218962-a197022b5858?auto=format&fit=crop&w=900&q=80"
+      "/images/properties/prop-cj-03.jpg"
     ],
     "description": "Design modern cald, bucătărie complet utilată cu mașină de spălat vase și espresso bar. Prețul listat este ușor peste media cartierului, dar există loc real de negociere.",
     "redFlags": [],
@@ -110,9 +126,11 @@
     "workFromHomeReady": false,
     "naturalLightScore": 5,
     "cozyScore": 4,
-    "vibeTags": ["budget"],
+    "vibeTags": [
+      "budget"
+    ],
     "images": [
-      "https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=900&q=80"
+      "/images/properties/prop-cj-04.jpg"
     ],
     "description": "Chirie mică la prima vedere, însă situată la ultimul etaj fără lift, fără izolație termică și cu încălzire exclusiv pe calorifere electrice.",
     "redFlags": [
@@ -142,9 +160,12 @@
     "workFromHomeReady": false,
     "naturalLightScore": 5,
     "cozyScore": 3,
-    "vibeTags": ["outdated-furniture", "quiet"],
+    "vibeTags": [
+      "outdated-furniture",
+      "quiet"
+    ],
     "images": [
-      "https://images.unsplash.com/photo-1554995207-c18c203602cb?auto=format&fit=crop&w=900&q=80"
+      "/images/properties/prop-cj-05.jpg"
     ],
     "description": "Apartament spațios dar cu mobilier vechi din lemn masiv, vitrină clasică și covoare tradiționale. Necesită reîmprospătare estetică pentru un stil modern.",
     "redFlags": [
@@ -174,10 +195,15 @@
     "workFromHomeReady": true,
     "naturalLightScore": 9,
     "cozyScore": 10,
-    "vibeTags": ["cozy", "bright", "quiet", "scandinavian", "balcony"],
+    "vibeTags": [
+      "cozy",
+      "bright",
+      "quiet",
+      "scandinavian",
+      "balcony"
+    ],
     "images": [
-      "https://images.unsplash.com/photo-1505691938895-1758d7feb511?auto=format&fit=crop&w=900&q=80",
-      "https://images.unsplash.com/photo-1486304873000-235643847519?auto=format&fit=crop&w=900&q=80"
+      "/images/properties/prop-cj-06.jpg"
     ],
     "description": "Atmosferă foarte caldă cu parchet din stejar, textile naturale, plante și balcon spre curte interioară. La 3 minute de faleza Someșului.",
     "redFlags": [],
@@ -204,9 +230,14 @@
     "workFromHomeReady": true,
     "naturalLightScore": 8,
     "cozyScore": 9,
-    "vibeTags": ["cozy", "modern", "quiet", "bright"],
+    "vibeTags": [
+      "cozy",
+      "modern",
+      "quiet",
+      "bright"
+    ],
     "images": [
-      "https://images.unsplash.com/photo-1536376072261-38c75010e6c9?auto=format&fit=crop&w=900&q=80"
+      "/images/properties/prop-cj-07.jpg"
     ],
     "description": "Studio modern cu zonă de dormit separată vizual, centrală proprie, balcon generos și acces direct la pista de alergare.",
     "redFlags": [],
@@ -233,9 +264,14 @@
     "workFromHomeReady": true,
     "naturalLightScore": 9,
     "cozyScore": 8,
-    "vibeTags": ["cozy", "bright", "modern", "balcony"],
+    "vibeTags": [
+      "cozy",
+      "bright",
+      "modern",
+      "balcony"
+    ],
     "images": [
-      "https://images.unsplash.com/photo-1501183638710-841dd1904471?auto=format&fit=crop&w=900&q=80"
+      "/images/properties/prop-cj-08.jpg"
     ],
     "description": "Ideal pentru lucru remote, internet gigabit tras în birou, ferestre mari orientate spre est și centrală termică proprie.",
     "redFlags": [],
@@ -262,9 +298,12 @@
     "workFromHomeReady": false,
     "naturalLightScore": 6,
     "cozyScore": 4,
-    "vibeTags": ["outdated-furniture", "budget"],
+    "vibeTags": [
+      "outdated-furniture",
+      "budget"
+    ],
     "images": [
-      "https://images.unsplash.com/photo-1524758631624-e2822e304c36?auto=format&fit=crop&w=900&q=80"
+      "/images/properties/prop-cj-09.jpg"
     ],
     "description": "Preț aparent atractiv pentru 2 camere în Zorilor, dar blocul nu este anvelopat, nu are lift și folosește convectoare electrice.",
     "redFlags": [
@@ -295,10 +334,15 @@
     "workFromHomeReady": true,
     "naturalLightScore": 9,
     "cozyScore": 9,
-    "vibeTags": ["cozy", "scandinavian", "modern", "quiet", "balcony"],
+    "vibeTags": [
+      "cozy",
+      "scandinavian",
+      "modern",
+      "quiet",
+      "balcony"
+    ],
     "images": [
-      "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=900&q=80",
-      "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=900&q=80"
+      "/images/properties/prop-cj-10.jpg"
     ],
     "description": "Apartament spațios cu finisaje calde, încălzire în pardoseală, balcon tip logie și loc de parcare subteran inclus.",
     "redFlags": [],
@@ -325,9 +369,14 @@
     "workFromHomeReady": true,
     "naturalLightScore": 9,
     "cozyScore": 9,
-    "vibeTags": ["cozy", "scandinavian", "bright", "modern"],
+    "vibeTags": [
+      "cozy",
+      "scandinavian",
+      "bright",
+      "modern"
+    ],
     "images": [
-      "https://images.unsplash.com/photo-1502005229762-cf1b2da7c5d6?auto=format&fit=crop&w=900&q=80"
+      "/images/properties/prop-cj-11.jpg"
     ],
     "description": "Apartament spectaculos cu tavan înalt și lumină naturală abundentă, însă chiria cerută este peste nivelul de piață din cauza lipsei liftului.",
     "redFlags": [
@@ -356,9 +405,14 @@
     "workFromHomeReady": true,
     "naturalLightScore": 8,
     "cozyScore": 9,
-    "vibeTags": ["cozy", "quiet", "bright", "scandinavian"],
+    "vibeTags": [
+      "cozy",
+      "quiet",
+      "bright",
+      "scandinavian"
+    ],
     "images": [
-      "https://images.unsplash.com/photo-1556912172-45b7abe8b7e1?auto=format&fit=crop&w=900&q=80"
+      "/images/properties/prop-cj-12.jpg"
     ],
     "description": "Oază de liniște chiar în centru, cu ferestre spre grădină interioară, parchet recondiționat și atmosferă caldă.",
     "redFlags": [],
@@ -385,9 +439,14 @@
     "workFromHomeReady": true,
     "naturalLightScore": 8,
     "cozyScore": 8,
-    "vibeTags": ["cozy", "modern", "bright", "balcony"],
+    "vibeTags": [
+      "cozy",
+      "modern",
+      "bright",
+      "balcony"
+    ],
     "images": [
-      "https://images.unsplash.com/photo-1560185007-cde436f6a4d0?auto=format&fit=crop&w=900&q=80"
+      "/images/properties/prop-cj-13.jpg"
     ],
     "description": "Aproape de hub-urile tech și The Office, bucătărie open-space luminoasă și birou separat pe balcon închis.",
     "redFlags": [],
@@ -414,9 +473,11 @@
     "workFromHomeReady": false,
     "naturalLightScore": 4,
     "cozyScore": 3,
-    "vibeTags": ["outdated-furniture"],
+    "vibeTags": [
+      "outdated-furniture"
+    ],
     "images": [
-      "https://images.unsplash.com/photo-1560185127-6ed189bf02f4?auto=format&fit=crop&w=900&q=80"
+      "/images/properties/prop-cj-14.jpg"
     ],
     "description": "Apartament cu mobilier original din anii '80, faianță veche și fără centrală proprie. Potrivit doar pentru buget strict.",
     "redFlags": [
@@ -446,9 +507,11 @@
     "workFromHomeReady": false,
     "naturalLightScore": 6,
     "cozyScore": 4,
-    "vibeTags": ["budget"],
+    "vibeTags": [
+      "budget"
+    ],
     "images": [
-      "https://images.unsplash.com/photo-1499916078039-922301b0eb9b?auto=format&fit=crop&w=900&q=80"
+      "/images/properties/prop-cj-15.jpg"
     ],
     "description": "Mansardă la etajul 5 fără lift, cu panouri electrice și izolație slabă sub acoperiș.",
     "redFlags": [
@@ -478,9 +541,15 @@
     "workFromHomeReady": true,
     "naturalLightScore": 9,
     "cozyScore": 9,
-    "vibeTags": ["cozy", "bright", "modern", "balcony", "scandinavian"],
+    "vibeTags": [
+      "cozy",
+      "bright",
+      "modern",
+      "balcony",
+      "scandinavian"
+    ],
     "images": [
-      "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=900&q=80"
+      "/images/properties/prop-cj-16.jpg"
     ],
     "description": "Apartament de 3 camere foarte bine compartimentat, două băi, birou separat și balcon cu vedere spre lacul Gheorgheni.",
     "redFlags": [],
@@ -507,9 +576,16 @@
     "workFromHomeReady": true,
     "naturalLightScore": 9,
     "cozyScore": 9,
-    "vibeTags": ["cozy", "scandinavian", "bright", "modern", "balcony", "quiet"],
+    "vibeTags": [
+      "cozy",
+      "scandinavian",
+      "bright",
+      "modern",
+      "balcony",
+      "quiet"
+    ],
     "images": [
-      "https://images.unsplash.com/photo-1600585154526-990dced4db0d?auto=format&fit=crop&w=900&q=80"
+      "/images/properties/prop-cj-17.jpg"
     ],
     "description": "Se vinde complet mobilat în stil scandinav, cu garanție la instalații, încălzire în pardoseală și potențial excelent de creștere a valorii.",
     "redFlags": [],
@@ -536,9 +612,14 @@
     "workFromHomeReady": true,
     "naturalLightScore": 9,
     "cozyScore": 9,
-    "vibeTags": ["cozy", "modern", "bright", "balcony"],
+    "vibeTags": [
+      "cozy",
+      "modern",
+      "bright",
+      "balcony"
+    ],
     "images": [
-      "https://images.unsplash.com/photo-1600566753376-12c8ab7fb75b?auto=format&fit=crop&w=900&q=80"
+      "/images/properties/prop-cj-18.jpg"
     ],
     "description": "Finisaje de calitate superioară și terasă de 12 mp, dar prețul cerut este cu ~9% peste evaluarea mediană ajustată a zonei.",
     "redFlags": [],
@@ -565,9 +646,12 @@
     "workFromHomeReady": false,
     "naturalLightScore": 5,
     "cozyScore": 3,
-    "vibeTags": ["outdated-furniture", "quiet"],
+    "vibeTags": [
+      "outdated-furniture",
+      "quiet"
+    ],
     "images": [
-      "https://images.unsplash.com/photo-1560448075-bb485b067938?auto=format&fit=crop&w=900&q=80"
+      "/images/properties/prop-cj-19.jpg"
     ],
     "description": "Necesită renovare completă și înlocuirea mobilierului vechi; costul estimat de renovare trebuie inclus în bugetul total de achiziție.",
     "redFlags": [
@@ -597,9 +681,14 @@
     "workFromHomeReady": true,
     "naturalLightScore": 8,
     "cozyScore": 8,
-    "vibeTags": ["cozy", "modern", "bright", "balcony"],
+    "vibeTags": [
+      "cozy",
+      "modern",
+      "bright",
+      "balcony"
+    ],
     "images": [
-      "https://images.unsplash.com/photo-1600585152220-90363fe7e115?auto=format&fit=crop&w=900&q=80"
+      "/images/properties/prop-cj-20.jpg"
     ],
     "description": "Apartament luminos chiar lângă baza sportivă La Terenuri, centrală proprie și costuri mici de întreținere.",
     "redFlags": [],
@@ -626,9 +715,15 @@
     "workFromHomeReady": true,
     "naturalLightScore": 9,
     "cozyScore": 9,
-    "vibeTags": ["cozy", "scandinavian", "quiet", "bright", "balcony"],
+    "vibeTags": [
+      "cozy",
+      "scandinavian",
+      "quiet",
+      "bright",
+      "balcony"
+    ],
     "images": [
-      "https://images.unsplash.com/photo-1600210491892-03d54c0aaf87?auto=format&fit=crop&w=900&q=80"
+      "/images/properties/prop-cj-21.jpg"
     ],
     "description": "Zonă verde extrem de liniștită, design cald cu lambriuri de stejar și bucătărie luminoasă.",
     "redFlags": [],
@@ -655,9 +750,14 @@
     "workFromHomeReady": true,
     "naturalLightScore": 8,
     "cozyScore": 8,
-    "vibeTags": ["cozy", "quiet", "modern", "balcony"],
+    "vibeTags": [
+      "cozy",
+      "quiet",
+      "modern",
+      "balcony"
+    ],
     "images": [
-      "https://images.unsplash.com/photo-1600585154363-67eb9e2e2099?auto=format&fit=crop&w=900&q=80"
+      "/images/properties/prop-cj-22.jpg"
     ],
     "description": "Apartament generos și luminos, dar etajul 3 fără lift oferă un argument solid de negociere față de prețul cerut.",
     "redFlags": [],
@@ -684,9 +784,15 @@
     "workFromHomeReady": true,
     "naturalLightScore": 8,
     "cozyScore": 9,
-    "vibeTags": ["cozy", "modern", "scandinavian", "quiet", "balcony"],
+    "vibeTags": [
+      "cozy",
+      "modern",
+      "scandinavian",
+      "quiet",
+      "balcony"
+    ],
     "images": [
-      "https://images.unsplash.com/photo-1600607687644-c7171b42498f?auto=format&fit=crop&w=900&q=80"
+      "/images/properties/prop-cj-23.jpg"
     ],
     "description": "Parter înalt cu terasă verde de 25 mp, ideal pentru deținători de animale sau iubitorii de plante.",
     "redFlags": [],
@@ -713,9 +819,15 @@
     "workFromHomeReady": true,
     "naturalLightScore": 10,
     "cozyScore": 9,
-    "vibeTags": ["cozy", "bright", "scandinavian", "modern", "balcony"],
+    "vibeTags": [
+      "cozy",
+      "bright",
+      "scandinavian",
+      "modern",
+      "balcony"
+    ],
     "images": [
-      "https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?auto=format&fit=crop&w=900&q=80"
+      "/images/properties/prop-cj-24.jpg"
     ],
     "description": "Panoramă superbă asupra orașului, geamuri mari tripan, însă prețul cere o ajustare spre media cartierului.",
     "redFlags": [],
@@ -742,9 +854,12 @@
     "workFromHomeReady": false,
     "naturalLightScore": 5,
     "cozyScore": 4,
-    "vibeTags": ["outdated-furniture", "budget"],
+    "vibeTags": [
+      "outdated-furniture",
+      "budget"
+    ],
     "images": [
-      "https://images.unsplash.com/photo-1554995207-c18c203602cb?auto=format&fit=crop&w=900&q=80"
+      "/images/properties/prop-cj-25.jpg"
     ],
     "description": "Preț de achiziție sub media zonei, dar necesită izolare termică, introducere gaz/centrală și urcare 4 etaje fără lift.",
     "redFlags": [
@@ -775,9 +890,13 @@
     "workFromHomeReady": true,
     "naturalLightScore": 8,
     "cozyScore": 8,
-    "vibeTags": ["cozy", "bright", "modern"],
+    "vibeTags": [
+      "cozy",
+      "bright",
+      "modern"
+    ],
     "images": [
-      "https://images.unsplash.com/photo-1600585154084-4e5fe7c39198?auto=format&fit=crop&w=900&q=80"
+      "/images/properties/prop-cj-26.jpg"
     ],
     "description": "Clădire reabilitată complet, parchet din lemn masiv, ferestre înalte și randament foarte bun la închiriere.",
     "redFlags": [],
@@ -804,9 +923,15 @@
     "workFromHomeReady": true,
     "naturalLightScore": 9,
     "cozyScore": 9,
-    "vibeTags": ["cozy", "modern", "scandinavian", "bright", "balcony"],
+    "vibeTags": [
+      "cozy",
+      "modern",
+      "scandinavian",
+      "bright",
+      "balcony"
+    ],
     "images": [
-      "https://images.unsplash.com/photo-1600573472591-ee6b68d14c68?auto=format&fit=crop&w=900&q=80"
+      "/images/properties/prop-cj-27.jpg"
     ],
     "description": "Potențial excelent de apreciere datorită proiectelor de regenerare urbană și metroului; apartament gata de mutat.",
     "redFlags": [],
@@ -833,9 +958,11 @@
     "workFromHomeReady": false,
     "naturalLightScore": 6,
     "cozyScore": 3,
-    "vibeTags": ["outdated-furniture"],
+    "vibeTags": [
+      "outdated-furniture"
+    ],
     "images": [
-      "https://images.unsplash.com/photo-1560185127-6ed189bf02f4?auto=format&fit=crop&w=900&q=80"
+      "/images/properties/prop-cj-28.jpg"
     ],
     "description": "Locație centrală, dar interior nerenovat cu mobilier vechi masiv și fără centrală termică proprie.",
     "redFlags": [
@@ -843,5 +970,276 @@
       "Fără centrală termică proprie"
     ],
     "ownerContact": "Petru M. • +40 726 441 809"
+  },
+  {
+    "id": "prop-cj-29",
+    "title": "Ap. 2 camere, Str. Napoca",
+    "mode": "rent",
+    "price": 650,
+    "sqm": 56,
+    "rooms": 2,
+    "floor": 3,
+    "totalFloors": 4,
+    "hasElevator": true,
+    "buildYear": 2018,
+    "neighborhoodId": "centru",
+    "address": "Str. Napoca nr. 14, Centru",
+    "lat": 46.7688,
+    "lng": 23.5881,
+    "heatingType": "central_own",
+    "insulated": true,
+    "petFriendly": false,
+    "workFromHomeReady": true,
+    "naturalLightScore": 9,
+    "cozyScore": 9,
+    "vibeTags": [
+      "modern",
+      "cozy",
+      "bright",
+      "central"
+    ],
+    "images": [
+      "/images/properties/prop-cj-29.jpg"
+    ],
+    "description": "Mobilat modern în inima Clujului, la 2 minute de Piața Unirii. Living luminos, bucătărie complet utilată, centrală proprie și izolație fonică excelentă.",
+    "redFlags": [],
+    "ownerContact": "Irina V. • +40 744 210 398"
+  },
+  {
+    "id": "prop-cj-30",
+    "title": "Ap. 3 camere, Calea Florești",
+    "mode": "buy",
+    "price": 148000,
+    "sqm": 70,
+    "rooms": 3,
+    "floor": 2,
+    "totalFloors": 8,
+    "hasElevator": true,
+    "buildYear": 2017,
+    "neighborhoodId": "manastur",
+    "address": "Calea Florești nr. 64, Mănăștur",
+    "lat": 46.7567,
+    "lng": 23.5538,
+    "heatingType": "central_own",
+    "insulated": true,
+    "petFriendly": true,
+    "workFromHomeReady": true,
+    "naturalLightScore": 8,
+    "cozyScore": 8,
+    "vibeTags": [
+      "modern",
+      "cozy",
+      "balcony",
+      "family"
+    ],
+    "images": [
+      "/images/properties/prop-cj-30.jpg"
+    ],
+    "description": "Centrală proprie în condensare, compartimentare decomandată cu 3 camere, două balcoane și acces rapid la transportul în comun pe Calea Florești.",
+    "redFlags": [],
+    "ownerContact": "Bogdan C. • +40 742 615 402"
+  },
+  {
+    "id": "prop-cj-31",
+    "title": "Garsonieră, Str. Observatorului",
+    "mode": "rent",
+    "price": 420,
+    "sqm": 34,
+    "rooms": 1,
+    "floor": 1,
+    "totalFloors": 4,
+    "hasElevator": false,
+    "buildYear": 2016,
+    "neighborhoodId": "zorilor",
+    "address": "Str. Observatorului nr. 102, Zorilor",
+    "lat": 46.7554,
+    "lng": 23.5847,
+    "heatingType": "central_own",
+    "insulated": true,
+    "petFriendly": false,
+    "workFromHomeReady": true,
+    "naturalLightScore": 8,
+    "cozyScore": 8,
+    "vibeTags": [
+      "modern",
+      "cozy",
+      "bright"
+    ],
+    "images": [
+      "/images/properties/prop-cj-31.jpg"
+    ],
+    "description": "Renovat recent, ideal pentru studenți UMF sau tineri profesioniști. Finisaje calde, centrală termică proprie și zonă de birou lângă fereastră.",
+    "redFlags": [],
+    "ownerContact": "Adina M. • +40 748 330 129"
+  },
+  {
+    "id": "prop-cj-32",
+    "title": "Ap. 2 camere, Str. Albini",
+    "mode": "rent",
+    "price": 620,
+    "sqm": 50,
+    "rooms": 2,
+    "floor": 2,
+    "totalFloors": 4,
+    "hasElevator": true,
+    "buildYear": 2020,
+    "neighborhoodId": "gheorgheni",
+    "address": "Str. Septimiu Albini nr. 41, Gheorgheni",
+    "lat": 46.7668,
+    "lng": 23.6129,
+    "heatingType": "central_own",
+    "insulated": true,
+    "petFriendly": true,
+    "workFromHomeReady": true,
+    "naturalLightScore": 9,
+    "cozyScore": 9,
+    "vibeTags": [
+      "modern",
+      "cozy",
+      "scandinavian",
+      "quiet"
+    ],
+    "images": [
+      "/images/properties/prop-cj-32.jpg"
+    ],
+    "description": "Mobilat modern pe o stradă liniștită din Gheorgheni, cu finisaje scandinave, centrală proprie, balcon deschis și acces facil către Centru și Iulius Parc.",
+    "redFlags": [],
+    "ownerContact": "Mihaela S. • +40 745 901 234"
+  },
+  {
+    "id": "prop-cj-33",
+    "title": "Ap. 2 camere, Str. Unirii",
+    "mode": "rent",
+    "price": 580,
+    "sqm": 45,
+    "rooms": 2,
+    "floor": 1,
+    "totalFloors": 4,
+    "hasElevator": false,
+    "buildYear": 2015,
+    "neighborhoodId": "gheorgheni",
+    "address": "Str. Unirii nr. 7, Gheorgheni",
+    "lat": 46.7669,
+    "lng": 23.6295,
+    "heatingType": "central_own",
+    "insulated": true,
+    "petFriendly": true,
+    "workFromHomeReady": false,
+    "naturalLightScore": 8,
+    "cozyScore": 9,
+    "vibeTags": [
+      "cozy",
+      "quiet",
+      "balcony"
+    ],
+    "images": [
+      "/images/properties/prop-cj-33.jpg"
+    ],
+    "description": "Aproape de parc și baza sportivă Gheorgheni, etaj 1 cu vedere spre spațiu verde, centrală proprie și atmosferă primitoare.",
+    "redFlags": [],
+    "ownerContact": "Paul R. • +40 741 509 872"
+  },
+  {
+    "id": "prop-cj-34",
+    "title": "Casă 4 camere, Str. Făgetului",
+    "mode": "buy",
+    "price": 265000,
+    "sqm": 138,
+    "rooms": 4,
+    "floor": 0,
+    "totalFloors": 1,
+    "hasElevator": false,
+    "buildYear": 2022,
+    "neighborhoodId": "zorilor",
+    "address": "Str. Făgetului nr. 28, Zorilor",
+    "lat": 46.7376,
+    "lng": 23.5752,
+    "heatingType": "central_own",
+    "insulated": true,
+    "petFriendly": true,
+    "workFromHomeReady": true,
+    "naturalLightScore": 10,
+    "cozyScore": 10,
+    "vibeTags": [
+      "cozy",
+      "modern",
+      "quiet",
+      "garden",
+      "house"
+    ],
+    "images": [
+      "/images/properties/prop-cj-34.jpg"
+    ],
+    "description": "Casă individuală modernă cu 4 camere lângă pădurea Făget, curte amenajată de 350 mp, încălzire în pardoseală, terasă acoperită și birou dedicat.",
+    "redFlags": [],
+    "ownerContact": "Cătălin D. • +40 749 882 104"
+  },
+  {
+    "id": "prop-cj-35",
+    "title": "Casă 4 camere cu grădină, Str. Donath",
+    "mode": "rent",
+    "price": 1150,
+    "sqm": 132,
+    "rooms": 4,
+    "floor": 0,
+    "totalFloors": 1,
+    "hasElevator": false,
+    "buildYear": 2019,
+    "neighborhoodId": "grigorescu",
+    "address": "Str. Donath nr. 114, Grigorescu",
+    "lat": 46.7671,
+    "lng": 23.5419,
+    "heatingType": "central_own",
+    "insulated": true,
+    "petFriendly": true,
+    "workFromHomeReady": true,
+    "naturalLightScore": 9,
+    "cozyScore": 9,
+    "vibeTags": [
+      "cozy",
+      "quiet",
+      "garden",
+      "house",
+      "scandinavian"
+    ],
+    "images": [
+      "/images/properties/prop-cj-35.jpg"
+    ],
+    "description": "Casă luminoasă cu 4 camere și grădină privată în Grigorescu, living spațios cu ieșire pe terasă de lemn, centrală proprie și loc de parcare în curte.",
+    "redFlags": [],
+    "ownerContact": "Simona L. • +40 746 312 780"
+  },
+  {
+    "id": "prop-cj-36",
+    "title": "Ap. 2 camere cu terasă, Str. Bună Ziua",
+    "mode": "buy",
+    "price": 164000,
+    "sqm": 55,
+    "rooms": 2,
+    "floor": 2,
+    "totalFloors": 5,
+    "hasElevator": true,
+    "buildYear": 2020,
+    "neighborhoodId": "buna-ziua",
+    "address": "Str. Bună Ziua nr. 72, Bună Ziua",
+    "lat": 46.7478,
+    "lng": 23.6041,
+    "heatingType": "central_own",
+    "insulated": true,
+    "petFriendly": true,
+    "workFromHomeReady": true,
+    "naturalLightScore": 8,
+    "cozyScore": 8,
+    "vibeTags": [
+      "modern",
+      "cozy",
+      "balcony"
+    ],
+    "images": [
+      "/images/properties/missing-photo-fallback.jpg"
+    ],
+    "description": "Apartament modern cu 2 camere și terasă în Bună Ziua, centrală proprie și finisaje calde; include o cale de imagine lipsă pentru testarea fallback-ului foto.",
+    "redFlags": [],
+    "ownerContact": "Darius N. • +40 743 771 540"
   }
 ]

@@ -1,5 +1,7 @@
 export type ListingMode = 'rent' | 'buy';
 
+export type ListingFilterMode = 'all' | ListingMode;
+
 export type HeatingType = 'central_own' | 'district' | 'electric';
 
 export type FairPriceVerdict =
@@ -74,7 +76,7 @@ export interface CreateViewingRequest {
 }
 
 export interface PropertyFilters {
-  readonly mode: ListingMode;
+  readonly mode: ListingFilterMode;
   readonly maxPrice: number | null;
   readonly minSqm: number | null;
   readonly rooms: number | null;
