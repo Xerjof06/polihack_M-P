@@ -36,11 +36,6 @@ public static class CozyNestDbSeeder
 
     private static async Task SeedNeighborhoodsAsync(CozyNestDbContext dbContext, CancellationToken cancellationToken)
     {
-        if (await dbContext.Neighborhoods.AnyAsync(cancellationToken))
-        {
-            return;
-        }
-
         string path = ResolveDatasetPath("cluj-neighborhoods.json");
         string json = await File.ReadAllTextAsync(path, cancellationToken);
         List<NeighborhoodSeedRecord>? items = JsonSerializer.Deserialize<List<NeighborhoodSeedRecord>>(json, _jsonOptions);
@@ -50,19 +45,30 @@ public static class CozyNestDbSeeder
             return;
         }
 
+        HashSet<string> existingIds = await dbContext.Neighborhoods
+            .Select(n => n.Id)
+            .ToHashSetAsync(StringComparer.OrdinalIgnoreCase, cancellationToken);
+
         List<Neighborhood> entities =
         [
-            .. items.Select(item => new Neighborhood(
-                item.Id,
-                item.Name,
-                item.City,
-                item.AvgRentPerSqm,
-                item.AvgBuyPerSqm,
-                item.DevelopmentPotentialScore,
-                item.QuietnessScore,
-                item.TransitScore,
-                item.UpcomingProjects)),
+            .. items
+                .Where(item => !existingIds.Contains(item.Id))
+                .Select(item => new Neighborhood(
+                    item.Id,
+                    item.Name,
+                    item.City,
+                    item.AvgRentPerSqm,
+                    item.AvgBuyPerSqm,
+                    item.DevelopmentPotentialScore,
+                    item.QuietnessScore,
+                    item.TransitScore,
+                    item.UpcomingProjects)),
         ];
+
+        if (entities.Count == 0)
+        {
+            return;
+        }
 
         await dbContext.Neighborhoods.AddRangeAsync(entities, cancellationToken);
         await dbContext.SaveChangesAsync(cancellationToken);
@@ -70,11 +76,6 @@ public static class CozyNestDbSeeder
 
     private static async Task SeedPropertiesAsync(CozyNestDbContext dbContext, CancellationToken cancellationToken)
     {
-        if (await dbContext.Properties.AnyAsync(cancellationToken))
-        {
-            return;
-        }
-
         string path = ResolveDatasetPath("cluj-properties.json");
         string json = await File.ReadAllTextAsync(path, cancellationToken);
         List<PropertySeedRecord>? items = JsonSerializer.Deserialize<List<PropertySeedRecord>>(json, _jsonOptions);
@@ -84,35 +85,46 @@ public static class CozyNestDbSeeder
             return;
         }
 
+        HashSet<string> existingIds = await dbContext.Properties
+            .Select(p => p.Id)
+            .ToHashSetAsync(StringComparer.OrdinalIgnoreCase, cancellationToken);
+
         List<PropertyListing> entities =
         [
-            .. items.Select(item => new PropertyListing(
-                item.Id,
-                item.Title,
-                item.Mode,
-                item.Price,
-                item.Sqm,
-                item.Rooms,
-                item.Floor,
-                item.TotalFloors,
-                item.HasElevator,
-                item.BuildYear,
-                item.NeighborhoodId,
-                item.Address,
-                item.Lat,
-                item.Lng,
-                item.HeatingType,
-                item.Insulated,
-                item.PetFriendly,
-                item.WorkFromHomeReady,
-                item.NaturalLightScore,
-                item.CozyScore,
-                item.VibeTags,
-                item.Images,
-                item.Description,
-                item.RedFlags,
-                item.OwnerContact)),
+            .. items
+                .Where(item => !existingIds.Contains(item.Id))
+                .Select(item => new PropertyListing(
+                    item.Id,
+                    item.Title,
+                    item.Mode,
+                    item.Price,
+                    item.Sqm,
+                    item.Rooms,
+                    item.Floor,
+                    item.TotalFloors,
+                    item.HasElevator,
+                    item.BuildYear,
+                    item.NeighborhoodId,
+                    item.Address,
+                    item.Lat,
+                    item.Lng,
+                    item.HeatingType,
+                    item.Insulated,
+                    item.PetFriendly,
+                    item.WorkFromHomeReady,
+                    item.NaturalLightScore,
+                    item.CozyScore,
+                    item.VibeTags,
+                    item.Images,
+                    item.Description,
+                    item.RedFlags,
+                    item.OwnerContact)),
         ];
+
+        if (entities.Count == 0)
+        {
+            return;
+        }
 
         await dbContext.Properties.AddRangeAsync(entities, cancellationToken);
         await dbContext.SaveChangesAsync(cancellationToken);

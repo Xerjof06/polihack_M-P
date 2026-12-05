@@ -92,4 +92,65 @@ public sealed class RealEstateEndpointsTests : IClassFixture<ApiTestFactory>
 
         Assert.Equal(HttpStatusCode.NotModified, second.StatusCode);
     }
+
+    [Fact]
+    public async Task GetPropertiesModeAllReturnsRentAndBuyAndIgnoresRentScaleMaxPrice()
+    {
+        List<PropertyResponseDto>? allMode = await _client.GetFromJsonAsync<List<PropertyResponseDto>>(
+            "/api/properties?mode=all&maxPrice=900");
+
+        Assert.NotNull(allMode);
+        Assert.Contains(allMode, p => p.Mode == "rent");
+        Assert.Contains(allMode, p => p.Mode == "buy");
+        Assert.All(allMode, p => Assert.False(string.IsNullOrWhiteSpace(p.NeighborhoodName)));
+    }
+
+    [Fact]
+    public async Task GetPropertiesSearchQueryIsDiacriticInsensitiveAndMatchesNeighborhood()
+    {
+        List<PropertyResponseDto>? manastur = await _client.GetFromJsonAsync<List<PropertyResponseDto>>(
+            "/api/properties?mode=all&searchQuery=manastur");
+        List<PropertyResponseDto>? floresti = await _client.GetFromJsonAsync<List<PropertyResponseDto>>(
+            "/api/properties?mode=all&searchQuery=floresti");
+
+        Assert.NotNull(manastur);
+        Assert.NotEmpty(manastur);
+        Assert.Contains(manastur, p => p.NeighborhoodId == "manastur");
+
+        Assert.NotNull(floresti);
+        Assert.NotEmpty(floresti);
+        Assert.Contains(floresti, p => p.Address.Contains("Florești", StringComparison.OrdinalIgnoreCase));
+    }
+
+    [Fact]
+    public async Task GetPropertiesRoomsThreeReturnsThreeAndFourPlusRooms()
+    {
+        List<PropertyResponseDto>? threePlus = await _client.GetFromJsonAsync<List<PropertyResponseDto>>(
+            "/api/properties?mode=all&rooms=3");
+
+        Assert.NotNull(threePlus);
+        Assert.NotEmpty(threePlus);
+        Assert.All(threePlus, p => Assert.True(p.Rooms >= 3));
+        Assert.Contains(threePlus, p => p.Rooms == 3);
+        Assert.Contains(threePlus, p => p.Rooms >= 4);
+    }
+
+    [Fact]
+    public async Task GetPropertiesCombinedFiltersWorkDeterministically()
+    {
+        List<PropertyResponseDto>? filtered = await _client.GetFromJsonAsync<List<PropertyResponseDto>>(
+            "/api/properties?mode=rent&maxPrice=700&centralHeatingOnly=true&petFriendly=true&workFromHomeReady=true&vibeTags=cozy&excludeIds=prop-cj-01");
+
+        Assert.NotNull(filtered);
+        Assert.DoesNotContain(filtered, p => p.Id == "prop-cj-01");
+        Assert.All(filtered, p =>
+        {
+            Assert.Equal("rent", p.Mode);
+            Assert.True(p.Price <= 700m);
+            Assert.Equal("central_own", p.HeatingType);
+            Assert.True(p.PetFriendly);
+            Assert.True(p.WorkFromHomeReady);
+            Assert.Contains("cozy", p.VibeTags);
+        });
+    }
 }
