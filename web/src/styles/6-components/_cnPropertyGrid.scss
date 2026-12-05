@@ -29,13 +29,13 @@
     &__items {
       display: grid;
       grid-template-columns: minmax(0, 1fr);
-      gap: map.get(variables.$spacing, 4);
+      gap: map.get(variables.$spacing, 5);
     }
 
     &__skeleton {
-      padding: map.get(variables.$spacing, 4);
+      padding: map.get(variables.$spacing, 5);
       border: 1px solid variables.$borderSubtle;
-      border-radius: map.get(variables.$radius, 'md');
+      border-radius: map.get(variables.$radius, 'lg');
       background: variables.$bgSurface;
     }
 

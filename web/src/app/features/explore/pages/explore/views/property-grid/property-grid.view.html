@@ -64,13 +64,15 @@
           }
 
           <div class="cnPropertyCard__footer">
-            <span
-              class="cnPropertyCard__mode"
-              [class.is-rent]="item.mode === 'rent'"
-              [class.is-buy]="item.mode === 'buy'"
-            >
-              {{ modeLabel(item.mode) }}
-            </span>
+            @if (activeMode() === 'all') {
+              <span
+                class="cnPropertyCard__mode"
+                [class.is-rent]="item.mode === 'rent'"
+                [class.is-buy]="item.mode === 'buy'"
+              >
+                {{ modeLabel(item.mode) }}
+              </span>
+            }
 
             <div class="cnPropertyCard__actions">
               <button

@@ -7,6 +7,7 @@ import { ROUTES } from '@App/app.routes';
 import { environment } from '@Core/config/environment';
 import { CoreConstants } from '@Core/constants';
 import { CnHealthApiService } from '@Core/services/health-api.service';
+import { CnMockAgUiAgent } from '@Core/services/mocks/mock-ag-ui.agent';
 import { CnMockHealthApiService } from '@Core/services/mocks/mock-health-api.service';
 
 export const APP_CONFIG: ApplicationConfig = {
@@ -19,9 +20,11 @@ export const APP_CONFIG: ApplicationConfig = {
       : []),
     provideCopilotKit({
       selfManagedAgents: {
-        default: new HttpAgent({
-          url: CoreConstants.API_ENDPOINTS.AgentAgUi,
-        }),
+        default: environment.useMocks
+          ? new CnMockAgUiAgent({ agentId: 'default' })
+          : new HttpAgent({
+              url: CoreConstants.API_ENDPOINTS.AgentAgUi,
+            }),
       },
       enableInspector: false,
     }),

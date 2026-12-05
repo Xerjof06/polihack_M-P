@@ -17,6 +17,7 @@ export class CnPropertyGridView extends CnBasePropertyView {
   public readonly properties = input.required<readonly CoreModels.Property[]>();
   public readonly favoriteIds = input.required<readonly string[]>();
   public readonly comparisonIds = input.required<readonly string[]>();
+  public readonly activeMode = input<CoreModels.ListingFilterMode>('all');
   public readonly highlightedId = input<string | null>(null);
   public readonly loading = input<boolean>(false);
 

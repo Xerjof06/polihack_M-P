@@ -155,12 +155,45 @@ export interface ViewingBookingDraft {
   readonly messageToOwner: string;
 }
 
+export interface RecommendedPropertyItem {
+  readonly id: string;
+  readonly title: string;
+  readonly neighborhoodName: string;
+  readonly sqm: number;
+  readonly floor: number;
+  readonly highlight: string;
+  readonly price: number;
+  readonly mode: ListingMode;
+  readonly imageUrl: string;
+}
+
+export interface RecommendedPropertiesCard {
+  readonly type: 'RecommendedPropertiesCard';
+  readonly heading: string;
+  readonly items: readonly RecommendedPropertyItem[];
+}
+
+export interface PreferenceOption {
+  readonly id: string;
+  readonly label: string;
+  readonly prompt: string;
+}
+
+export interface PreferenceQuestionCard {
+  readonly type: 'PreferenceQuestionCard';
+  readonly questionId: string;
+  readonly question: string;
+  readonly options: readonly PreferenceOption[];
+}
+
 export type A2UiPayload =
   | { readonly type: 'QuickChips'; readonly chips: readonly QuickChip[] }
   | { readonly type: 'FairPriceCard'; readonly analysis: FairPriceAnalysis }
   | { readonly type: 'TrueCostCard'; readonly breakdown: TrueCostBreakdown }
   | { readonly type: 'PropertyComparator'; readonly comparison: PropertyComparison }
-  | { readonly type: 'ViewingConfirmationForm'; readonly draft: ViewingBookingDraft };
+  | { readonly type: 'ViewingConfirmationForm'; readonly draft: ViewingBookingDraft }
+  | RecommendedPropertiesCard
+  | PreferenceQuestionCard;
 
 export interface CozyNestSharedState {
   readonly mode: ListingFilterMode;
