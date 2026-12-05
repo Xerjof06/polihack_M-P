@@ -1,3 +1,6 @@
+using System.Globalization;
+using System.Text;
+
 using CozyNest.Application.Errors;
 using CozyNest.Domain.RealEstate;
 
@@ -9,6 +12,8 @@ internal sealed class PropertyService(
     IFairPriceService fairPriceService,
     ITrueCostService trueCostService) : IPropertyService
 {
+    private const decimal RentScaleMaxPriceThreshold = 5000m;
+
     public async Task<IReadOnlyList<PropertyResponseDto>> Search(
         PropertyFilterQuery query,
         CancellationToken cancellationToken = default)
@@ -20,14 +25,16 @@ internal sealed class PropertyService(
         Dictionary<string, Neighborhood> neighborhoodById = neighborhoods.ToDictionary(n => n.Id, StringComparer.OrdinalIgnoreCase);
 
         IEnumerable<PropertyListing> filtered = properties;
+        bool isAllMode = string.IsNullOrWhiteSpace(query.Mode)
+            || string.Equals(query.Mode, ListingModes.All, StringComparison.OrdinalIgnoreCase);
 
-        if (!string.IsNullOrWhiteSpace(query.Mode)
-            && !string.Equals(query.Mode, ListingModes.All, StringComparison.OrdinalIgnoreCase))
+        if (!isAllMode)
         {
             filtered = filtered.Where(p => string.Equals(p.Mode, query.Mode, StringComparison.OrdinalIgnoreCase));
         }
 
-        if (query.MaxPrice is > 0)
+        // Guard against a leftover rent-scale maxPrice hiding buy listings when mode is 'all'.
+        if (query.MaxPrice is > 0 && (!isAllMode || query.MaxPrice.Value > RentScaleMaxPriceThreshold))
         {
             filtered = filtered.Where(p => p.Price <= query.MaxPrice.Value);
         }
@@ -39,7 +46,9 @@ internal sealed class PropertyService(
 
         if (query.Rooms is > 0)
         {
-            filtered = filtered.Where(p => p.Rooms == query.Rooms.Value);
+            filtered = query.Rooms.Value == 3
+                ? filtered.Where(p => p.Rooms >= 3)
+                : filtered.Where(p => p.Rooms == query.Rooms.Value);
         }
 
         if (!string.IsNullOrWhiteSpace(query.NeighborhoodId))
@@ -83,14 +92,14 @@ internal sealed class PropertyService(
 
         if (!string.IsNullOrWhiteSpace(query.SearchQuery))
         {
-            string term = query.SearchQuery.Trim();
+            string term = NormalizeForSearch(query.SearchQuery);
             filtered = filtered.Where(p =>
-                p.Title.Contains(term, StringComparison.OrdinalIgnoreCase)
-                || p.Description.Contains(term, StringComparison.OrdinalIgnoreCase)
-                || p.Address.Contains(term, StringComparison.OrdinalIgnoreCase)
-                || p.VibeTags.Any(tag => tag.Contains(term, StringComparison.OrdinalIgnoreCase))
+                NormalizeForSearch(p.Title).Contains(term, StringComparison.Ordinal)
+                || NormalizeForSearch(p.Description).Contains(term, StringComparison.Ordinal)
+                || NormalizeForSearch(p.Address).Contains(term, StringComparison.Ordinal)
+                || p.VibeTags.Any(tag => NormalizeForSearch(tag).Contains(term, StringComparison.Ordinal))
                 || (neighborhoodById.TryGetValue(p.NeighborhoodId, out Neighborhood? nb)
-                    && nb.Name.Contains(term, StringComparison.OrdinalIgnoreCase)));
+                    && NormalizeForSearch(nb.Name).Contains(term, StringComparison.Ordinal)));
         }
 
         List<PropertyResponseDto> results = [];
@@ -225,5 +234,28 @@ internal sealed class PropertyService(
             LowestTrueCostPropertyId: lowestCost.Property.Id,
             CoziestPropertyId: coziest.Property.Id,
             Summary: summary));
+    }
+
+    private static string NormalizeForSearch(string value)
+    {
+        string trimmed = value.Trim();
+
+        if (trimmed.Length == 0)
+        {
+            return string.Empty;
+        }
+
+        string decomposed = trimmed.Normalize(NormalizationForm.FormD);
+        var builder = new StringBuilder(decomposed.Length);
+
+        foreach (char ch in decomposed)
+        {
+            if (CharUnicodeInfo.GetUnicodeCategory(ch) != UnicodeCategory.NonSpacingMark)
+            {
+                builder.Append(char.ToLowerInvariant(ch));
+            }
+        }
+
+        return builder.ToString();
     }
 }

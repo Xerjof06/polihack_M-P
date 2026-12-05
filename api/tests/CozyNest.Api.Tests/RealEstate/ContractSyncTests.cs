@@ -54,12 +54,30 @@ public sealed class ContractSyncTests
         string jsonContent = File.ReadAllText(targetPath);
         List<PropertySeed>? properties = JsonSerializer.Deserialize<List<PropertySeed>>(jsonContent, _jsonOptions);
 
+        string neighborhoodsPath = Path.Combine(
+            ApiTestHost.FindRepositoryRoot(),
+            "shared",
+            "datasets",
+            "cluj-neighborhoods.json");
+        List<NeighborhoodSeed>? neighborhoods = JsonSerializer.Deserialize<List<NeighborhoodSeed>>(
+            File.ReadAllText(neighborhoodsPath),
+            _jsonOptions);
+        Assert.NotNull(neighborhoods);
+        HashSet<string> validNeighborhoodIds = neighborhoods.Select(n => n.Id).ToHashSet(StringComparer.OrdinalIgnoreCase);
+
         Assert.NotNull(properties);
         Assert.InRange(properties.Count, 25, 40);
         Assert.Contains(properties, p => p.Mode == ListingModes.Rent);
         Assert.Contains(properties, p => p.Mode == ListingModes.Buy);
         Assert.Contains(properties, p => p.VibeTags.Contains("outdated-furniture"));
         Assert.Contains(properties, p => p.RedFlags.Count >= 2);
+        Assert.True(properties.Count(p => p.Rooms >= 4) >= 2);
+        Assert.All(properties, p =>
+        {
+            Assert.Contains(p.NeighborhoodId, validNeighborhoodIds);
+            Assert.NotEmpty(p.Images);
+            Assert.All(p.Images, img => Assert.StartsWith("/images/properties/", img, StringComparison.Ordinal));
+        });
     }
 
     private sealed record NeighborhoodSeed(
@@ -74,6 +92,9 @@ public sealed class ContractSyncTests
         string Id,
         string Title,
         string Mode,
+        int Rooms,
+        string NeighborhoodId,
+        IReadOnlyList<string> Images,
         IReadOnlyList<string> VibeTags,
         IReadOnlyList<string> RedFlags);
 }

@@ -40,3 +40,7 @@ Thumbs.db
 .vscode/*
 !.vscode/settings.json
 !.vscode/extensions.json
+api/src/CozyNest.Application/RealEstate/PropertyService_BACKUP_1735.cs
+api/src/CozyNest.Application/RealEstate/PropertyService_BASE_1735.cs
+api/src/CozyNest.Application/RealEstate/PropertyService_REMOTE_1735.cs
+api/src/CozyNest.Application/RealEstate/PropertyService_LOCAL_1735.cs

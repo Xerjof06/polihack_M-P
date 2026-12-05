@@ -3,6 +3,7 @@ using System.Runtime.CompilerServices;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 
+using CozyNest.Application.Errors;
 using CozyNest.Application.RealEstate;
 using CozyNest.Domain.RealEstate;
 
@@ -31,27 +32,35 @@ internal sealed partial class CozyNestAgentOrchestrator(
         yield return new AgUiStreamEvent("STEP_STARTED", StepName: "Sincronizare context CozyNest");
 
         AgUiSharedStateItem currentState = await HydrateStateAsync(input.State, cancellationToken);
+        JsonElement baselineStateElement = input.State is { ValueKind: JsonValueKind.Object } providedState
+            ? providedState
+            : JsonSerializer.SerializeToElement(currentState, _jsonOptions);
         string userPrompt = ExtractLatestUserPrompt(input.Messages);
         (string? imageDataUrl, IReadOnlyList<string> imageHints) = ExtractInspirationAttachment(input.ForwardedProps);
 
         yield return new AgUiStreamEvent("STEP_FINISHED", StepName: "Sincronizare context CozyNest");
         yield return new AgUiStreamEvent("STEP_STARTED", StepName: "Evaluare imobiliară & calcule deterministe");
 
-        AgentTurnResult? turnResult = await llmClient.CompleteTurnAsync(
-            userPrompt,
-            imageDataUrl,
-            currentState,
-            tools,
-            cancellationToken);
+        AgentTurnResult? turnResult = await TryHandleViewingDecisionAsync(input, userPrompt, currentState, cancellationToken);
 
         if (turnResult is null)
         {
-            logger.RunningDeterministicFallback();
-            turnResult = await RunDeterministicTurnAsync(userPrompt, imageDataUrl, imageHints, currentState, cancellationToken);
-        }
-        else
-        {
-            turnResult = SanitizeTurnResult(turnResult, currentState.RejectedIds);
+            turnResult = await llmClient.CompleteTurnAsync(
+                userPrompt,
+                imageDataUrl,
+                currentState,
+                tools,
+                cancellationToken);
+
+            if (turnResult is null)
+            {
+                logger.RunningDeterministicFallback();
+                turnResult = await RunDeterministicTurnAsync(userPrompt, imageDataUrl, imageHints, currentState, cancellationToken);
+            }
+            else
+            {
+                turnResult = SanitizeTurnResult(turnResult, currentState.RejectedIds);
+            }
         }
 
         yield return new AgUiStreamEvent("STEP_FINISHED", StepName: "Evaluare imobiliară & calcule deterministe");
@@ -72,19 +81,39 @@ internal sealed partial class CozyNestAgentOrchestrator(
                 Role: "tool");
         }
 
-        yield return new AgUiStreamEvent("STATE_SNAPSHOT", Snapshot: turnResult.UpdatedState);
-
-        foreach (object payload in turnResult.A2UiPayloads)
-        {
-            yield return new AgUiStreamEvent("CUSTOM", Name: "a2ui", Value: payload);
-        }
-
         if (turnResult.FrontendActionToTrigger is { } frontendAction)
         {
             string clientCallId = $"client-{Guid.NewGuid():N}";
             yield return new AgUiStreamEvent("TOOL_CALL_START", ToolCallId: clientCallId, ToolCallName: frontendAction.ToolName, ParentMessageId: assistantMessageId);
             yield return new AgUiStreamEvent("TOOL_CALL_ARGS", ToolCallId: clientCallId, Delta: frontendAction.ArgumentsJson);
             yield return new AgUiStreamEvent("TOOL_CALL_END", ToolCallId: clientCallId);
+        }
+
+        JsonElement nextStateElement = JsonSerializer.SerializeToElement(turnResult.UpdatedState, _jsonOptions);
+        IReadOnlyList<JsonPatchOperationItem> deltaOps = JsonPatchStateDiffer.ComputePatch(baselineStateElement, nextStateElement);
+
+        if (input.State is not { ValueKind: JsonValueKind.Object })
+        {
+            yield return new AgUiStreamEvent("STATE_SNAPSHOT", Snapshot: turnResult.UpdatedState);
+
+            if (deltaOps.Count > 0)
+            {
+                yield return new AgUiStreamEvent("STATE_DELTA", Delta: deltaOps);
+            }
+        }
+        else
+        {
+            if (deltaOps.Count > 0)
+            {
+                yield return new AgUiStreamEvent("STATE_DELTA", Delta: deltaOps);
+            }
+
+            yield return new AgUiStreamEvent("STATE_SNAPSHOT", Snapshot: turnResult.UpdatedState);
+        }
+
+        foreach (object payload in turnResult.A2UiPayloads)
+        {
+            yield return new AgUiStreamEvent("CUSTOM", Name: "a2ui", Value: payload);
         }
 
         yield return new AgUiStreamEvent("TEXT_MESSAGE_START", MessageId: assistantMessageId, Role: "assistant");
@@ -95,7 +124,29 @@ internal sealed partial class CozyNestAgentOrchestrator(
         }
 
         yield return new AgUiStreamEvent("TEXT_MESSAGE_END", MessageId: assistantMessageId);
-        yield return new AgUiStreamEvent("RUN_FINISHED", ThreadId: threadId, RunId: runId);
+
+        if (turnResult.InterruptDraft is { } interruptDraft)
+        {
+            string interruptId = $"int-{Guid.NewGuid():N}";
+            logger.ViewingInterruptEmitted(interruptDraft.PropertyId);
+
+            yield return new AgUiStreamEvent(
+                "INTERRUPT",
+                Id: interruptId,
+                Reason: "human_approval",
+                Payload: interruptDraft);
+
+            yield return new AgUiStreamEvent(
+                "RUN_FINISHED",
+                ThreadId: threadId,
+                RunId: runId,
+                Outcome: "interrupt",
+                Interrupt: new { id = interruptId, reason = "human_approval", payload = interruptDraft });
+
+            yield break;
+        }
+
+        yield return new AgUiStreamEvent("RUN_FINISHED", ThreadId: threadId, RunId: runId, Outcome: "success");
     }
 
     private async Task<AgUiSharedStateItem> HydrateStateAsync(JsonElement? stateElement, CancellationToken cancellationToken)
@@ -300,6 +351,15 @@ internal sealed partial class CozyNestAgentOrchestrator(
 
         string reply;
 
+        if (matches.Count > 0)
+        {
+            a2uiPayloads.Add(new
+            {
+                type = "PropertyRecommendations",
+                items = InlinePropertyCardMapper.BuildTopCards(matches, 3),
+            });
+        }
+
         if (matches.Count <= 1)
         {
             (string guidance, IReadOnlyList<QuickChipItem> compromiseChips) = await BuildCompromiseGuidanceAsync(
@@ -315,13 +375,13 @@ internal sealed partial class CozyNestAgentOrchestrator(
             }
 
             reply = matches.Count == 1
-                ? $"Am analizat atmosfera din fotografia de inspirație (**{string.Join(", ", extractedVibes)}**) și am găsit **1 locuință**: **{matches[0].Title}** ({matches[0].Price:0} EUR). {guidance}"
-                : $"Am analizat atmosfera din fotografia de inspirație (**{string.Join(", ", extractedVibes)}**), dar pe filtrele active din panou sunt **0 locuințe**. {guidance}";
+                ? $"Pe acest stil am găsit **1 apartament**: **{matches[0].Title}** ({matches[0].Price:0} EUR). {guidance}"
+                : $"Din poza de inspirație nu a rămas nicio opțiune pe filtrele curente. {guidance}";
         }
         else
         {
-            reply = $"Am analizat atmosfera din fotografia de inspirație și am extras stilul: **{string.Join(", ", extractedVibes)}**. " +
-                    $"Am găsit **{matches.Count} locuințe** în Cluj-Napoca fără mobilier învechit, ordonate după potrivirea de vibe.";
+            int shownCount = Math.Min(matches.Count, 3);
+            reply = $"Am selectat **{shownCount} locuințe** pe stilul **{string.Join(", ", extractedVibes)}** ({matches.Count} total):";
         }
 
         a2uiPayloads.Add(new { type = "QuickChips", chips });
@@ -366,6 +426,15 @@ internal sealed partial class CozyNestAgentOrchestrator(
         string modeLabel = ResolveModeLabel(nextMode);
         string reply;
 
+        if (matches.Count > 0)
+        {
+            a2uiPayloads.Add(new
+            {
+                type = "PropertyRecommendations",
+                items = InlinePropertyCardMapper.BuildTopCards(matches, 3),
+            });
+        }
+
         if (matches.Count <= 1)
         {
             (string guidance, IReadOnlyList<QuickChipItem> compromiseChips) = await BuildCompromiseGuidanceAsync(
@@ -383,16 +452,17 @@ internal sealed partial class CozyNestAgentOrchestrator(
             string filterSummary = DescribeActiveFilters(nextFilters, state.RejectedIds.Count);
 
             reply = matches.Count == 1
-                ? $"Pe criteriile active ({filterSummary}) a rămas **1 singură opțiune** {modeLabel}: **{matches[0].Title}** ({matches[0].NeighborhoodName}, {matches[0].Price:0} EUR, Vibe Match {matches[0].VibeMatchPercent}%). {guidance}"
-                : $"Pe criteriile active ({filterSummary}) nu a rămas **niciun rezultat** {modeLabel}. {guidance}";
+                ? $"Pe filtrele curente ({filterSummary}) am **1 opțiune**: **{matches[0].Title}** ({matches[0].Price:0} EUR). {guidance}"
+                : $"0 rezultate pe filtrele curente ({filterSummary}). {guidance}";
         }
         else
         {
-            string rejectedNote = state.RejectedIds.Count > 0
-                ? $" (excluzând cele {state.RejectedIds.Count} locuințe ascunse de tine)"
+            int shownCount = Math.Min(matches.Count, 3);
+            string areaNote = !string.IsNullOrWhiteSpace(nextFilters.NeighborhoodId)
+                ? $" în **{matches[0].NeighborhoodName}**"
                 : string.Empty;
 
-            reply = $"Am actualizat căutarea pentru locuințe {modeLabel} în Cluj-Napoca: **{matches.Count} opțiuni** potrivite{rejectedNote}. Top recomandare: **{matches[0].Title}** ({matches[0].Price:0} EUR, Vibe Match {matches[0].VibeMatchPercent}%).";
+            reply = $"Am selectat **{shownCount} apartamente** potrivite{areaNote} ({matches.Count} total):";
         }
 
         a2uiPayloads.Add(new { type = "QuickChips", chips });
@@ -658,7 +728,7 @@ internal sealed partial class CozyNestAgentOrchestrator(
             PendingViewingDraft = draft,
         };
 
-        string reply = $"Am pregătit cererea de vizionare pentru **{draft.PropertyTitle}**. Verifică data, prețul propus și mesajul către proprietar în cardul de confirmare înainte să o salvăm.";
+        string reply = $"Am pregătit cererea pentru **{draft.PropertyTitle}**. Confirmă sau ajustează detaliile înainte de salvare.";
 
         return new AgentTurnResult(
             reply,
@@ -668,7 +738,214 @@ internal sealed partial class CozyNestAgentOrchestrator(
             new AgentToolCallRecord(
                 CozyNestToolNames.FrontendConfirmViewingBooking,
                 JsonSerializer.Serialize(draft, _jsonOptions),
-                "{}"));
+                "{}"),
+            InterruptDraft: draft);
+    }
+
+    private async Task<AgentTurnResult?> TryHandleViewingDecisionAsync(
+        AgUiRunInputDto input,
+        string userPrompt,
+        AgUiSharedStateItem state,
+        CancellationToken cancellationToken)
+    {
+        (bool HasDecision, bool Approved, string? PropertyId, DateTimeOffset? ProposedDateTime, decimal? ProposedPrice, string? MessageToOwner, string? UserId) decision =
+            ExtractViewingDecision(input, userPrompt, state.PendingViewingDraft);
+
+        if (!decision.HasDecision)
+        {
+            return null;
+        }
+
+        string targetPropertyId = !string.IsNullOrWhiteSpace(decision.PropertyId)
+            ? decision.PropertyId
+            : state.PendingViewingDraft?.PropertyId ?? state.SelectedPropertyId ?? string.Empty;
+
+        if (!decision.Approved)
+        {
+            if (!string.IsNullOrWhiteSpace(targetPropertyId))
+            {
+                logger.ViewingCancelledViaHitl(targetPropertyId);
+            }
+
+            IReadOnlyList<QuickChipItem> cancelChips = DefaultChips(state.Mode);
+            List<object> cancelPayloads = [new { type = "QuickChips", chips = cancelChips }];
+
+            AgUiSharedStateItem cancelledState = state with
+            {
+                PendingViewingDraft = null,
+                QuickChips = cancelChips,
+            };
+
+            return new AgentTurnResult(
+                "Am anulat cererea de vizionare înainte de salvare. Spune-mi ce altă locuință vrei să verificăm.",
+                cancelledState,
+                [],
+                cancelPayloads,
+                null);
+        }
+
+        if (string.IsNullOrWhiteSpace(targetPropertyId))
+        {
+            return new AgentTurnResult(
+                "Nu există un draft activ de vizionare pentru confirmare.",
+                state with { PendingViewingDraft = null },
+                [],
+                [],
+                null);
+        }
+
+        ViewingBookingDraftItem? draft = state.PendingViewingDraft;
+        DateTimeOffset proposedDate = decision.ProposedDateTime
+            ?? draft?.ProposedDateTime
+            ?? DateTimeOffset.UtcNow.AddDays(1).Date.AddHours(17);
+
+        decimal? proposedPrice = decision.ProposedPrice ?? draft?.SuggestedPrice ?? draft?.ListingPrice;
+        string messageToOwner = !string.IsNullOrWhiteSpace(decision.MessageToOwner)
+            ? decision.MessageToOwner
+            : draft?.MessageToOwner ?? "Bună ziua! Doresc să confirmăm programarea vizionării.";
+
+        string userId = !string.IsNullOrWhiteSpace(decision.UserId) ? decision.UserId : "home-seeker-cluj";
+
+        var createRequest = new CreateViewingRequestDto
+        {
+            PropertyId = targetPropertyId,
+            UserId = userId,
+            ProposedDateTime = proposedDate,
+            ProposedPrice = proposedPrice,
+            MessageToOwner = messageToOwner,
+        };
+
+        Outcome<ViewingRequestResponseDto> outcome = await viewingService.Create(createRequest, cancellationToken);
+
+        if (outcome.Refusal is not null)
+        {
+            return new AgentTurnResult(
+                "Nu am putut salva vizionarea — verifică proprietatea și prețul propus.",
+                state,
+                [],
+                [],
+                null);
+        }
+
+        ViewingRequestResponseDto created = outcome.Value;
+        logger.ViewingConfirmedViaHitl(created.Id, created.PropertyId);
+
+        IReadOnlyList<ViewingRequestResponseDto> updatedViewings = await viewingService.GetAll(cancellationToken);
+        IReadOnlyList<QuickChipItem> chips = DefaultChips(state.Mode);
+
+        List<AgentToolCallRecord> executedTools =
+        [
+            new(
+                CozyNestToolNames.FrontendConfirmViewingBooking,
+                JsonSerializer.Serialize(createRequest, _jsonOptions),
+                JsonSerializer.Serialize(created, _jsonOptions)),
+        ];
+
+        List<object> payloads = [new { type = "QuickChips", chips }];
+
+        AgUiSharedStateItem nextState = state with
+        {
+            PendingViewingDraft = null,
+            ScheduledViewings = updatedViewings,
+            QuickChips = chips,
+        };
+
+        string reply = $"Vizionare confirmată pentru **{created.PropertyTitle}** ({created.ProposedDateTime:dd.MM HH:mm}, status: `{created.Status}`).";
+
+        return new AgentTurnResult(reply, nextState, executedTools, payloads, null);
+    }
+
+    private static (bool HasDecision, bool Approved, string? PropertyId, DateTimeOffset? ProposedDateTime, decimal? ProposedPrice, string? MessageToOwner, string? UserId) ExtractViewingDecision(
+        AgUiRunInputDto input,
+        string userPrompt,
+        ViewingBookingDraftItem? pendingDraft)
+    {
+        if (input.ForwardedProps is { ValueKind: JsonValueKind.Object } props
+            && props.TryGetProperty("viewingConfirmation", out JsonElement confirmationEl)
+            && confirmationEl.ValueKind == JsonValueKind.Object)
+        {
+            return ParseDecisionObject(confirmationEl);
+        }
+
+        if (input.Messages is { Count: > 0 })
+        {
+            AgUiMessageItem lastMessage = input.Messages[^1];
+
+            if (string.Equals(lastMessage.Role, "tool", StringComparison.OrdinalIgnoreCase)
+                && lastMessage.Content is { } toolContent)
+            {
+                if (toolContent.ValueKind == JsonValueKind.Object && toolContent.TryGetProperty("approved", out _))
+                {
+                    return ParseDecisionObject(toolContent);
+                }
+
+                if (toolContent.ValueKind == JsonValueKind.String && toolContent.GetString() is { } rawJson)
+                {
+                    try
+                    {
+                        using JsonDocument doc = JsonDocument.Parse(rawJson);
+
+                        if (doc.RootElement.ValueKind == JsonValueKind.Object && doc.RootElement.TryGetProperty("approved", out _))
+                        {
+                            return ParseDecisionObject(doc.RootElement);
+                        }
+                    }
+                    catch (JsonException)
+                    {
+                        // Ignore malformed tool payload and continue normal routing.
+                    }
+                }
+            }
+        }
+
+        if (pendingDraft is not null)
+        {
+            string normalized = userPrompt.ToLowerInvariant();
+
+            if (ContainsAny(normalized, "anuleaz", "renunț", "renunt", "nu trimite", "respinge"))
+            {
+                return (true, false, pendingDraft.PropertyId, null, null, null, null);
+            }
+
+            if (ContainsAny(normalized, "confirm", "aprob", "trimite cererea", "de acord", "salvează vizionarea", "salveaza vizionarea"))
+            {
+                return (true, true, pendingDraft.PropertyId, null, null, null, null);
+            }
+        }
+
+        return (false, false, null, null, null, null, null);
+    }
+
+    private static (bool HasDecision, bool Approved, string? PropertyId, DateTimeOffset? ProposedDateTime, decimal? ProposedPrice, string? MessageToOwner, string? UserId) ParseDecisionObject(JsonElement element)
+    {
+        bool approved = element.TryGetProperty("approved", out JsonElement approvedEl)
+            && approvedEl.ValueKind == JsonValueKind.True;
+
+        string? propertyId = element.TryGetProperty("propertyId", out JsonElement propEl) && propEl.ValueKind == JsonValueKind.String
+            ? propEl.GetString()
+            : null;
+
+        DateTimeOffset? proposedDateTime = element.TryGetProperty("proposedDateTime", out JsonElement dateEl)
+            && dateEl.ValueKind == JsonValueKind.String
+            && DateTimeOffset.TryParse(dateEl.GetString(), CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out DateTimeOffset parsedDate)
+            ? parsedDate
+            : null;
+
+        decimal? proposedPrice = element.TryGetProperty("proposedPrice", out JsonElement priceEl)
+            && priceEl.ValueKind == JsonValueKind.Number
+            && priceEl.TryGetDecimal(out decimal parsedPrice)
+            ? parsedPrice
+            : null;
+
+        string? messageToOwner = element.TryGetProperty("messageToOwner", out JsonElement msgEl) && msgEl.ValueKind == JsonValueKind.String
+            ? msgEl.GetString()
+            : null;
+
+        string? userId = element.TryGetProperty("userId", out JsonElement userEl) && userEl.ValueKind == JsonValueKind.String
+            ? userEl.GetString()
+            : null;
+
+        return (true, approved, propertyId, proposedDateTime, proposedPrice, messageToOwner, userId);
     }
 
     private async Task<(string Guidance, IReadOnlyList<QuickChipItem> Chips)> BuildCompromiseGuidanceAsync(
@@ -1271,9 +1548,8 @@ internal sealed partial class CozyNestAgentOrchestrator(
     private static IReadOnlyList<QuickChipItem> DefaultChips(string mode) =>
     [
         new("chip-central", "Doar centrală proprie", "Filtrează doar apartamente cu centrală proprie", "flame"),
-        new("chip-quiet", "Liniște vs. Centru", "Caută apartament cozy liniștit în Grigorescu sau Gheorgheni", "sparkles"),
-        new("chip-wfh", "Birou Work-from-Home", "Vreau apartament pregătit pentru work-from-home", "laptop"),
         new("chip-pet", "Pet-friendly", "Arată doar opțiuni pet-friendly", "heart"),
+        new("chip-budget-600", "Buget max 600 €", "Caută apartament până la 600 EUR", "sliders"),
         new(
             "chip-price",
             string.Equals(mode, ListingModes.Rent, StringComparison.Ordinal)
