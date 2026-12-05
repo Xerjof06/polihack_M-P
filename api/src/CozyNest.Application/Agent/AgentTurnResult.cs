@@ -7,4 +7,5 @@ public sealed record AgentTurnResult(
     AgUiSharedStateItem UpdatedState,
     IReadOnlyList<AgentToolCallRecord> ExecutedBackendTools,
     IReadOnlyList<object> A2UiPayloads,
-    AgentToolCallRecord? FrontendActionToTrigger);
+    AgentToolCallRecord? FrontendActionToTrigger,
+    ViewingBookingDraftItem? InterruptDraft = null);
