@@ -92,4 +92,27 @@ public sealed class RealEstateEndpointsTests : IClassFixture<ApiTestFactory>
 
         Assert.Equal(HttpStatusCode.NotModified, second.StatusCode);
     }
+
+    [Fact]
+    public async Task DeleteViewingsClearsSavedRequestsInDevelopment()
+    {
+        var payload = new CreateViewingRequestDto
+        {
+            PropertyId = "prop-cj-01",
+            UserId = "home-seeker-reset-test",
+            ProposedDateTime = DateTimeOffset.UtcNow.AddDays(3),
+            ProposedPrice = 590m,
+            MessageToOwner = "Test reset demo.",
+        };
+
+        HttpResponseMessage createResponse = await _client.PostAsJsonAsync("/api/viewings", payload);
+        Assert.Equal(HttpStatusCode.OK, createResponse.StatusCode);
+
+        HttpResponseMessage deleteResponse = await _client.DeleteAsync("/api/viewings");
+        Assert.Equal(HttpStatusCode.NoContent, deleteResponse.StatusCode);
+
+        List<ViewingRequestResponseDto>? all = await _client.GetFromJsonAsync<List<ViewingRequestResponseDto>>("/api/viewings");
+        Assert.NotNull(all);
+        Assert.Empty(all);
+    }
 }
