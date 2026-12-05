@@ -74,6 +74,7 @@ internal sealed class OpenAiAgentLlmClient(
             currentState.RejectedIds,
             currentState.SelectedPropertyId,
             currentState.ComparisonIds,
+            currentState.ActiveView,
             VisibleCount = currentState.Listings.Count,
             VisibleTopIds = currentState.Listings.Take(5).Select(p => new { p.Id, p.Title, p.Price, p.NeighborhoodName }),
         }, _jsonOptions);
@@ -161,8 +162,16 @@ internal sealed class OpenAiAgentLlmClient(
             case CozyNestToolNames.SearchProperties:
                 {
                     PropertyFilterQuery? parsedQuery = JsonSerializer.Deserialize<PropertyFilterQuery>(argsJson, _jsonOptions);
-                    PropertyFilterQuery effectiveQuery = (parsedQuery ?? state.Filters) with { ExcludeIds = state.RejectedIds };
-                    IReadOnlyList<PropertyResponseDto> results = await tools.SearchProperties(effectiveQuery, cancellationToken);
+                    IReadOnlyList<string> mergedExcludes = MergeIds(parsedQuery?.ExcludeIds, state.RejectedIds);
+                    PropertyFilterQuery effectiveQuery = MergeFilters(state.Filters, parsedQuery, state.Mode, mergedExcludes);
+                    HashSet<string> rejectedSet = mergedExcludes.ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+                    IReadOnlyList<PropertyResponseDto> results =
+                    [
+                        .. (await tools.SearchProperties(effectiveQuery, cancellationToken))
+                            .Where(p => !rejectedSet.Contains(p.Id)),
+                    ];
+
                     AgUiSharedStateItem nextState = state with
                     {
                         Mode = effectiveQuery.Mode ?? state.Mode,
@@ -179,6 +188,12 @@ internal sealed class OpenAiAgentLlmClient(
             case CozyNestToolNames.AnalyzePropertyPricing:
                 {
                     string propertyId = root.TryGetProperty("propertyId", out JsonElement idEl) ? idEl.GetString() ?? string.Empty : string.Empty;
+
+                    if (state.RejectedIds.Contains(propertyId, StringComparer.OrdinalIgnoreCase))
+                    {
+                        return ("{\"error\":\"property-rejected\"}", state, null);
+                    }
+
                     PropertyAnalysisResponseDto? analysis = await tools.AnalyzePropertyPricing(propertyId, cancellationToken);
 
                     if (analysis is null)
@@ -219,7 +234,9 @@ internal sealed class OpenAiAgentLlmClient(
                     {
                         foreach (JsonElement item in idsEl.EnumerateArray())
                         {
-                            if (item.ValueKind == JsonValueKind.String && item.GetString() is { } value)
+                            if (item.ValueKind == JsonValueKind.String
+                                && item.GetString() is { } value
+                                && !state.RejectedIds.Contains(value, StringComparer.OrdinalIgnoreCase))
                             {
                                 ids.Add(value);
                             }
@@ -245,9 +262,15 @@ internal sealed class OpenAiAgentLlmClient(
                     return (JsonSerializer.Serialize(comparison, _jsonOptions), nextState, action);
                 }
 
-            default:
+            case CozyNestToolNames.PrepareViewingBooking:
                 {
                     string propertyId = root.TryGetProperty("propertyId", out JsonElement idEl) ? idEl.GetString() ?? string.Empty : string.Empty;
+
+                    if (state.RejectedIds.Contains(propertyId, StringComparer.OrdinalIgnoreCase))
+                    {
+                        return ("{\"error\":\"property-rejected\"}", state, null);
+                    }
+
                     ViewingBookingDraftItem? draft = await tools.PrepareViewingBooking(propertyId, null, cancellationToken);
 
                     if (draft is null)
@@ -261,6 +284,9 @@ internal sealed class OpenAiAgentLlmClient(
 
                     return (JsonSerializer.Serialize(draft, _jsonOptions), nextState, action);
                 }
+
+            default:
+                return ("{\"error\":\"unknown-tool\"}", state, null);
         }
     }
 
@@ -268,15 +294,17 @@ internal sealed class OpenAiAgentLlmClient(
     [
         ChatTool.CreateFunctionTool(
             CozyNestToolNames.SearchProperties,
-            "Caută proprietăți din Cluj-Napoca în baza PostgreSQL după mod (rent/buy), buget maxim, camere, cartier, vibeTags, petFriendly, centralHeatingOnly și workFromHomeReady.",
+            "Caută proprietăți din Cluj-Napoca în baza PostgreSQL după mod (all/rent/buy), buget maxim, suprafață minimă, camere, cartier, searchQuery, vibeTags, petFriendly, centralHeatingOnly și workFromHomeReady.",
             BinaryData.FromString("""
             {
               "type": "object",
               "properties": {
-                "mode": { "type": "string", "enum": ["rent", "buy"] },
+                "mode": { "type": "string", "enum": ["all", "rent", "buy"] },
                 "maxPrice": { "type": "number" },
+                "minSqm": { "type": "integer" },
                 "rooms": { "type": "integer" },
                 "neighborhoodId": { "type": "string" },
+                "searchQuery": { "type": "string" },
                 "vibeTags": { "type": "array", "items": { "type": "string" } },
                 "petFriendly": { "type": "boolean" },
                 "centralHeatingOnly": { "type": "boolean" },
@@ -338,6 +366,44 @@ internal sealed class OpenAiAgentLlmClient(
         Ești CozyNest Agent, un consultant imobiliar cald, obiectiv și transparent pentru Cluj-Napoca.
         Răspunde EXCLUSIV în limba română, concis (2-4 fraze), fără jargon inutil.
         Nu inventa niciodată prețuri, procente sau costuri de utilități — apelează întotdeauna uneltele deterministe puse la dispoziție.
+        Respectă strict starea partajată (Stare curentă UI):
+        - Modul activ poate fi "all" (Toate), "rent" (Închiriere) sau "buy" (Cumpărare); păstrează filtrele manuale din Filters dacă utilizatorul nu cere explicit modificarea lor.
+        - Nu include și nu recomanda niciodată proprietăți din RejectedIds.
+        - Ține cont de FavoriteIds, ComparisonIds și SelectedPropertyId când utilizatorul cere analize, comparații sau vizionări.
+        - Dacă filtrele manuale lasă 0 sau 1 rezultat (VisibleCount <= 1), testează prin searchProperties un compromis concret (ex: extindere buget +15-20% sau eliminarea filtrului de cartier) și propune-l cu cifre reale.
         Când utilizatorul încarcă o fotografie de inspirație, extrage tag-uri de vibe (ex: cozy, scandinavian, bright, modern, quiet) și apelează searchProperties.
         """;
+
+    private static PropertyFilterQuery MergeFilters(
+        PropertyFilterQuery current,
+        PropertyFilterQuery? requested,
+        string currentMode,
+        IReadOnlyList<string> mergedExcludes)
+    {
+        if (requested is null)
+        {
+            return current with { ExcludeIds = mergedExcludes };
+        }
+
+        return new PropertyFilterQuery(
+            Mode: requested.Mode ?? current.Mode ?? currentMode,
+            MaxPrice: requested.MaxPrice ?? current.MaxPrice,
+            MinSqm: requested.MinSqm ?? current.MinSqm,
+            Rooms: requested.Rooms ?? current.Rooms,
+            NeighborhoodId: requested.NeighborhoodId ?? current.NeighborhoodId,
+            VibeTags: requested.VibeTags is { Count: > 0 } ? requested.VibeTags : current.VibeTags,
+            PetFriendly: requested.PetFriendly || current.PetFriendly,
+            CentralHeatingOnly: requested.CentralHeatingOnly || current.CentralHeatingOnly,
+            WorkFromHomeReady: requested.WorkFromHomeReady || current.WorkFromHomeReady,
+            ExcludeIds: mergedExcludes,
+            SearchQuery: requested.SearchQuery ?? current.SearchQuery);
+    }
+
+    private static IReadOnlyList<string> MergeIds(IReadOnlyList<string>? first, IReadOnlyList<string>? second) =>
+        [
+            .. (first ?? [])
+                .Concat(second ?? [])
+                .Where(id => !string.IsNullOrWhiteSpace(id))
+                .Distinct(StringComparer.OrdinalIgnoreCase),
+        ];
 }
