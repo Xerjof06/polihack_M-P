@@ -6,6 +6,8 @@
   .cnPropertyGrid {
     @include t.flex-col(4);
 
+    min-width: 0;
+
     &__header {
       @include t.flex-between(3);
 
@@ -16,6 +18,7 @@
       font-size: map.get(variables.$font-size, 'lg');
       font-weight: map.get(variables.$font-weight, 'bold');
       color: variables.$textPrimary;
+      letter-spacing: map.get(variables.$tracking, 'tight');
     }
 
     &__subtitle {
@@ -25,8 +28,15 @@
 
     &__items {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      grid-template-columns: minmax(0, 1fr);
       gap: map.get(variables.$spacing, 4);
+    }
+
+    &__skeleton {
+      padding: map.get(variables.$spacing, 4);
+      border: 1px solid variables.$borderSubtle;
+      border-radius: map.get(variables.$radius, 'md');
+      background: variables.$bgSurface;
     }
 
     &__empty {
@@ -38,6 +48,17 @@
       border: 1px dashed variables.$borderStrong;
       border-radius: map.get(variables.$radius, 'md');
       background: variables.$bgSurface;
+    }
+
+    &__empty-title {
+      font-size: map.get(variables.$font-size, 'md');
+      font-weight: map.get(variables.$font-weight, 'semibold');
+      color: variables.$textPrimary;
+    }
+
+    &__empty-text {
+      font-size: map.get(variables.$font-size, 'sm');
+      color: variables.$textSecondary;
     }
   }
 }

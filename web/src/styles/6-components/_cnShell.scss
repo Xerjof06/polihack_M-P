@@ -15,51 +15,42 @@
       z-index: 30;
       height: map.get(variables.$layout, 'topbar-height');
       border-bottom: 1px solid variables.$borderSubtle;
-      background: variables.$bgSurface;
+      background: variables.$bgPage;
     }
 
     &__inner {
-      @include t.flex-between(4);
+      @include t.flex-row(3);
 
       max-width: map.get(variables.$layout, 'content-max');
       width: 100%;
       height: 100%;
       margin: 0 auto;
       padding: 0 map.get(variables.$layout, 'gutter');
+
+      @include t.respond-below(variables.$bp-mobile) {
+        padding: 0 map.get(variables.$spacing, 4);
+      }
     }
 
     &__brand {
       @include t.flex-row(2, $inline: true);
 
-      font-size: map.get(variables.$font-size, 'md');
-      font-weight: map.get(variables.$font-weight, 'bold');
-      letter-spacing: map.get(variables.$tracking, 'tight');
       color: variables.$textPrimary;
+      font-family: map.get(variables.$font-family, 'display');
+      font-size: map.get(variables.$font-size, 'lg');
+      font-weight: map.get(variables.$font-weight, 'semibold');
+      letter-spacing: map.get(variables.$tracking, 'tight');
     }
 
-    &__brand-mark {
-      @include t.flex-center(0, $inline: true);
-
-      width: 28px;
-      height: 28px;
-      border-radius: map.get(variables.$radius, 'sm');
-      background: variables.$accentPrimary;
-      color: variables.$accentOnPrimary;
-      font-size: map.get(variables.$font-size, 'sm');
-      font-weight: map.get(variables.$font-weight, 'bold');
+    &__brand-icon {
+      width: 22px;
+      height: 22px;
+      color: variables.$accentPrimary;
+      flex-shrink: 0;
     }
 
-    &__meta {
-      @include t.flex-row(3, $inline: true);
-    }
-
-    &__city-pill {
-      padding: map.get(variables.$spacing, 1) map.get(variables.$spacing, 3);
-      border-radius: map.get(variables.$radius, 'pill');
-      background: variables.$bgSubtle;
-      color: variables.$textSecondary;
-      font-size: map.get(variables.$font-size, 'xs');
-      font-weight: map.get(variables.$font-weight, 'medium');
+    &__brand-name {
+      line-height: map.get(variables.$leading, 'tight');
     }
 
     &__main {

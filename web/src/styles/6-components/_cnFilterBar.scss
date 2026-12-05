@@ -6,133 +6,202 @@
   .cnFilterBar {
     @include t.flex-col(3);
 
-    padding: map.get(variables.$spacing, 4);
-    border: 1px solid variables.$borderSubtle;
-    border-radius: map.get(variables.$radius, 'md');
-    background: variables.$bgSurface;
-    box-shadow: variables.$shadowCard;
+    min-width: 0;
 
-    &__top {
+    &__header {
       @include t.flex-between(3);
 
       flex-wrap: wrap;
     }
 
+    &__heading {
+      font-size: map.get(variables.$font-size, 'xl');
+      font-weight: map.get(variables.$font-weight, 'semibold');
+      letter-spacing: map.get(variables.$tracking, 'tight');
+      color: variables.$textPrimary;
+    }
+
+    &__row {
+      @include t.flex-row(2);
+
+      flex-wrap: nowrap;
+      width: 100%;
+      min-width: 0;
+
+      @include t.respond-below(variables.$bp-tablet) {
+        flex-wrap: wrap;
+      }
+    }
+
     &__mode {
       display: inline-flex;
-      padding: map.get(variables.$spacing, 1);
+      flex-shrink: 0;
+      gap: 2px;
+      padding: 3px;
+      border: 1px solid variables.$borderSubtle;
       border-radius: map.get(variables.$radius, 'pill');
       background: variables.$bgSubtle;
-      gap: map.get(variables.$spacing, 1);
+
+      @include t.respond-below(variables.$bp-mobile) {
+        width: 100%;
+      }
     }
 
     &__mode-btn {
-      padding: map.get(variables.$spacing, '1h') map.get(variables.$spacing, 4);
+      height: 32px;
+      padding: 0 map.get(variables.$spacing, 3);
       border: 0;
       border-radius: map.get(variables.$radius, 'pill');
       background: transparent;
       color: variables.$textSecondary;
       font: inherit;
       font-size: map.get(variables.$font-size, 'sm');
-      font-weight: map.get(variables.$font-weight, 'semibold');
+      font-weight: map.get(variables.$font-weight, 'medium');
+      white-space: nowrap;
       cursor: pointer;
+
+      &:hover {
+        color: variables.$textPrimary;
+      }
 
       &.is-active {
         background: variables.$bgSurface;
-        color: variables.$accentPrimary;
+        color: variables.$textPrimary;
+        font-weight: map.get(variables.$font-weight, 'semibold');
         box-shadow: variables.$shadowCard;
+      }
+
+      &:focus-visible {
+        @include t.focus-ring;
+      }
+
+      @include t.respond-below(variables.$bp-mobile) {
+        flex: 1;
+        text-align: center;
       }
     }
 
-    &__actions {
-      @include t.flex-row(2, $inline: true);
+    &__search {
+      position: relative;
+      display: flex;
+      align-items: center;
+      flex: 1 1 180px;
+      min-width: 170px;
 
-      flex-wrap: wrap;
+      @include t.respond-below(variables.$bp-mobile) {
+        flex: 1 1 100%;
+        min-width: 0;
+      }
     }
 
-    &__controls {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-      gap: map.get(variables.$spacing, 3);
-      align-items: end;
+    &__search-icon {
+      position: absolute;
+      left: map.get(variables.$spacing, 3);
+      width: 16px;
+      height: 16px;
+      color: variables.$textMuted;
+      pointer-events: none;
+      flex-shrink: 0;
     }
 
-    &__field {
-      @include t.flex-col(1);
-    }
-
-    &__label {
-      color: variables.$textSecondary;
-      font-size: map.get(variables.$font-size, 'xs');
-      font-weight: map.get(variables.$font-weight, 'semibold');
-    }
-
-    &__select,
-    &__range {
+    &__search-input {
       width: 100%;
+      min-width: 0;
       height: map.get(variables.$layout, 'control-height');
-      padding: 0 map.get(variables.$spacing, 3);
+      padding: 0 map.get(variables.$spacing, 3) 0 map.get(variables.$spacing, 8);
       border: 1px solid variables.$borderStrong;
       border-radius: map.get(variables.$radius, 'sm');
       background: variables.$bgSurface;
       color: variables.$textPrimary;
       font: inherit;
       font-size: map.get(variables.$font-size, 'sm');
+
+      &::placeholder {
+        color: variables.$textMuted;
+      }
+
+      &:focus-visible {
+        @include t.focus-ring;
+
+        border-color: variables.$accentPrimary;
+      }
     }
 
-    &__range {
-      padding: 0;
-      border: 0;
-      accent-color: variables.$accentPrimary;
-    }
+    &__select-wrap {
+      @include t.flex-row(2, $inline: true);
 
-    &__rooms {
-      @include t.flex-row(1);
-    }
-
-    &__room-btn {
-      flex: 1;
+      flex: 0 0 auto;
       height: map.get(variables.$layout, 'control-height');
+      padding: 0 map.get(variables.$spacing, 3);
       border: 1px solid variables.$borderStrong;
       border-radius: map.get(variables.$radius, 'sm');
       background: variables.$bgSurface;
-      color: variables.$textSecondary;
+
+      &:focus-within {
+        @include t.focus-ring;
+
+        border-color: variables.$accentPrimary;
+      }
+
+      @include t.respond-below(variables.$bp-mobile) {
+        flex: 1 1 0;
+        min-width: 0;
+      }
+    }
+
+    &__select-label {
+      color: variables.$textMuted;
+      font-size: map.get(variables.$font-size, 'xs');
+      font-weight: map.get(variables.$font-weight, 'medium');
+      white-space: nowrap;
+    }
+
+    &__select {
+      height: 100%;
+      min-width: 0;
+      border: 0;
+      background: transparent;
+      color: variables.$textPrimary;
       font: inherit;
       font-size: map.get(variables.$font-size, 'sm');
       font-weight: map.get(variables.$font-weight, 'medium');
       cursor: pointer;
 
-      &.is-active {
-        border-color: variables.$accentPrimary;
-        background: variables.$accentSoft;
-        color: variables.$accentPrimary;
-        font-weight: map.get(variables.$font-weight, 'semibold');
+      &:focus {
+        outline: none;
+      }
+
+      @include t.respond-below(variables.$bp-mobile) {
+        width: 100%;
       }
     }
 
-    &__chips {
-      @include t.flex-row(2);
-
-      flex-wrap: wrap;
+    &__submit {
+      flex: 0 0 auto;
     }
 
-    &__chip {
-      @include t.flex-row('1h', $inline: true);
-
-      padding: map.get(variables.$spacing, '1h') map.get(variables.$spacing, 3);
-      border: 1px solid variables.$borderSubtle;
-      border-radius: map.get(variables.$radius, 'pill');
-      background: variables.$bgSubtle;
+    &__reset {
+      height: map.get(variables.$layout, 'control-height');
+      padding: 0 map.get(variables.$spacing, 2);
+      border: 0;
+      border-radius: map.get(variables.$radius, 'sm');
+      background: transparent;
       color: variables.$textSecondary;
       font: inherit;
-      font-size: map.get(variables.$font-size, 'xs');
+      font-size: map.get(variables.$font-size, 'sm');
       font-weight: map.get(variables.$font-weight, 'medium');
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      white-space: nowrap;
       cursor: pointer;
+      flex-shrink: 0;
 
-      &.is-active {
-        border-color: variables.$accentPrimary;
-        background: variables.$accentSoft;
-        color: variables.$accentPrimary;
+      &:hover {
+        color: variables.$textPrimary;
+      }
+
+      &:focus-visible {
+        @include t.focus-ring;
       }
     }
   }

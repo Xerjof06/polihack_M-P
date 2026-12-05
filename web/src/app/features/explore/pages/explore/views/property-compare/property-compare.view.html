@@ -21,7 +21,7 @@
 
       <div class="cnCompare__row">
         <span class="cnCompare__label">Preț listat</span>
-        <span class="cnCompare__val">{{ item.property.price }} EUR</span>
+        <span class="cnCompare__val">{{ formatPrice(item.property.price) }} EUR</span>
       </div>
       <div class="cnCompare__row">
         <span class="cnCompare__label">Delta vs. mediană</span>
@@ -34,8 +34,8 @@
         <span class="cnCompare__val">
           {{
             item.trueCost.mode === 'rent'
-              ? item.trueCost.totalMonthlyRentCost + ' EUR'
-              : item.trueCost.estimatedRenovationCost + ' EUR'
+              ? formatPrice(item.trueCost.totalMonthlyRentCost) + ' EUR'
+              : formatPrice(item.trueCost.estimatedRenovationCost) + ' EUR'
           }}
         </span>
       </div>

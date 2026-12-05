@@ -67,6 +67,7 @@ export class CnExplorePage implements OnInit {
 
   private readonly _searchTrigger$ = new Subject<CoreModels.PropertyFilters>();
   private readonly _pendingA2UiCards = signal<CoreModels.A2UiPayload[]>([]);
+  private _activeSearchId = 0;
 
   protected readonly state = inject(CnWorkspaceStateService);
   protected readonly isAgentRunning = computed(() => this._agentStore().isRunning());
@@ -103,8 +104,19 @@ export class CnExplorePage implements OnInit {
     this._searchTrigger$.next(this.state.filters());
   }
 
-  protected onModeChange(mode: CoreModels.ListingMode): void {
-    const defaultBudget = mode === 'rent' ? 1200 : 300000;
+  protected onModeChange(mode: CoreModels.ListingFilterMode): void {
+    const currentMaxPrice = this.state.filters().maxPrice;
+    const nextMaxPrice =
+      mode === 'all'
+        ? null
+        : mode === 'rent'
+          ? currentMaxPrice !== null && currentMaxPrice > 5000
+            ? null
+            : currentMaxPrice
+          : currentMaxPrice !== null && currentMaxPrice <= 5000
+            ? null
+            : currentMaxPrice;
+
     this.state.mode.set(mode);
     this.state.activeView.set('grid');
     this.state.selectedPropertyId.set(null);
@@ -114,7 +126,7 @@ export class CnExplorePage implements OnInit {
     const updated: CoreModels.PropertyFilters = {
       ...this.state.filters(),
       mode,
-      maxPrice: defaultBudget,
+      maxPrice: nextMaxPrice,
       excludeIds: this.state.rejectedIds(),
     };
     this.state.filters.set(updated);
@@ -122,21 +134,23 @@ export class CnExplorePage implements OnInit {
   }
 
   protected onFiltersChange(patch: Partial<CoreModels.PropertyFilters>): void {
+    const nextMode = patch.mode ?? this.state.filters().mode;
     const updated: CoreModels.PropertyFilters = {
       ...this.state.filters(),
       ...patch,
+      mode: nextMode,
       excludeIds: this.state.rejectedIds(),
     };
+    this.state.mode.set(nextMode);
     this.state.filters.set(updated);
     this.state.activeView.set('grid');
     this._searchTrigger$.next(updated);
   }
 
   protected onResetFilters(): void {
-    const mode = this.state.mode();
     const reset: CoreModels.PropertyFilters = {
-      mode,
-      maxPrice: mode === 'rent' ? 1200 : 300000,
+      mode: 'all',
+      maxPrice: null,
       minSqm: null,
       rooms: null,
       neighborhoodId: null,
@@ -147,13 +161,17 @@ export class CnExplorePage implements OnInit {
       excludeIds: this.state.rejectedIds(),
       searchQuery: null,
     };
+    this.state.mode.set('all');
     this.state.favoritesOnly.set(false);
+    this.state.activeView.set('grid');
+    this.state.notice.set(null);
     this.state.filters.set(reset);
     this._searchTrigger$.next(reset);
   }
 
   protected onSelectProperty(propertyId: string): void {
     this.state.selectedPropertyId.set(propertyId);
+    this.state.activeAnalysis.set(null);
     this.state.activeView.set('detail');
     this._loading.setGlobalLoading(true);
 
@@ -361,7 +379,7 @@ export class CnExplorePage implements OnInit {
       name: 'updateFilters',
       description: 'Actualizează filtrele de căutare și lista de proprietăți afișate.',
       parameters: z.object({
-        mode: z.enum(['rent', 'buy']).optional(),
+        mode: z.enum(['all', 'rent', 'buy']).optional(),
         maxPrice: z.number().nullable().optional(),
         rooms: z.number().nullable().optional(),
         neighborhoodId: z.string().nullable().optional(),
@@ -518,10 +536,6 @@ export class CnExplorePage implements OnInit {
   private listenToPropertySearches(): void {
     this._searchTrigger$
       .pipe(
-        tap(() => {
-          this.state.loadingListings.set(true);
-          this._loading.setGlobalLoading(true);
-        }),
         switchMap(filters => this.executeSearch(filters)),
         takeUntilDestroyed(this._destroyRef),
       )
@@ -531,9 +545,17 @@ export class CnExplorePage implements OnInit {
   private executeSearch(
     filters: CoreModels.PropertyFilters,
   ): Observable<readonly CoreModels.Property[] | null> {
+    const requestId = ++this._activeSearchId;
+    this.state.notice.set(null);
+    this.state.loadingListings.set(true);
+    this._loading.setGlobalLoading(true);
+
     return this._propertiesApi.searchProperties(filters).pipe(
       catchError((error: unknown) => {
-        this.state.notice.set({ kind: 'danger', text: this._errorHandler.handleError(error) });
+        this.state.notice.set({
+          kind: 'danger',
+          text: `${this._errorHandler.handleError(error)} Încearcă din nou.`,
+        });
 
         return of(null);
       }),
@@ -543,8 +565,10 @@ export class CnExplorePage implements OnInit {
         }
       }),
       finalize(() => {
-        this.state.loadingListings.set(false);
-        this._loading.setGlobalLoading(false);
+        if (requestId === this._activeSearchId) {
+          this.state.loadingListings.set(false);
+          this._loading.setGlobalLoading(false);
+        }
       }),
     );
   }
