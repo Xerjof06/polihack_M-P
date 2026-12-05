@@ -16,7 +16,7 @@ const colors = {
   bold: '\x1b[1m',
 };
 
-console.log(`${colors.cyan}${colors.bold}🔍 [PoliHack Guardian] Verificare Structura Proiect & Securitate...${colors.reset}\n`);
+console.log(`${colors.cyan}${colors.bold}🔍 [CozyNest Guardian] Verificare Structura Proiect & Securitate...${colors.reset}\n`);
 
 let errorsCount = 0;
 let warningsCount = 0;
@@ -33,20 +33,19 @@ function check(title, condition, isWarning = false, errorMsg = '') {
   }
 }
 
-// 1. Required Folders
 const requiredDirs = [
   'web/src/app/core',
   'web/src/app/shared',
   'web/src/app/ui',
-  'web/src/app/features',
+  'web/src/app/features/explore',
   'web/src/styles',
-  'api/src/Bmw.Domain',
-  'api/src/Bmw.Application',
-  'api/src/Bmw.Infrastructure',
-  'api/src/Bmw.Api',
-  'api/tests/Bmw.Domain.Tests',
-  'api/tests/Bmw.Application.Tests',
-  'api/tests/Bmw.Api.Tests',
+  'api/src/CozyNest.Domain',
+  'api/src/CozyNest.Application',
+  'api/src/CozyNest.Infrastructure',
+  'api/src/CozyNest.Api',
+  'api/tests/CozyNest.Domain.Tests',
+  'api/tests/CozyNest.Application.Tests',
+  'api/tests/CozyNest.Api.Tests',
   'shared/contracts',
   'shared/datasets',
 ];
@@ -57,7 +56,6 @@ for (const relDir of requiredDirs) {
   check(`Folder: ${relDir}`, fs.existsSync(fullPath) && fs.statSync(fullPath).isDirectory());
 }
 
-// 2. Required Files
 const requiredFiles = [
   'CLAUDE.md',
   'README.md',
@@ -67,19 +65,21 @@ const requiredFiles = [
   '.editorconfig',
   '.gitattributes',
   '.gitignore',
-  'api/Bmw.slnx',
+  'api/CozyNest.slnx',
   'api/Directory.Build.props',
   'api/.editorconfig',
   'api/docs/coding-guidelines.md',
-  'api/src/Bmw.Api/Dockerfile',
-  'api/src/Bmw.Api/Program.cs',
-  'api/src/Bmw.Api/appsettings.Development.template.json',
-  'api/src/Bmw.Application/Diagnostics/AiAnalysisResponseDto.cs',
+  'api/src/CozyNest.Api/Dockerfile',
+  'api/src/CozyNest.Api/Program.cs',
+  'api/src/CozyNest.Api/appsettings.Development.template.json',
+  'api/src/CozyNest.Application/RealEstate/FairPriceAnalysisDto.cs',
   'web/docs/coding-guidelines.md',
   'web/src/app/core/models/core.models.ts',
   'shared/contracts/CONTRACT-GUIDE.md',
-  'shared/datasets/cardata-telemetry.json',
-  'shared/datasets/bmw-knowledge-base.json',
+  'shared/contracts/cozynest-contracts.ts',
+  'shared/datasets/cluj-neighborhoods.json',
+  'shared/datasets/cluj-properties.json',
+  'scripts/init-postgres.sql',
 ];
 
 console.log(`\n${colors.bold}2. Fisiere Cheie de Baza:${colors.reset}`);
@@ -88,7 +88,6 @@ for (const relFile of requiredFiles) {
   check(`Fisier: ${relFile}`, fs.existsSync(fullPath) && fs.statSync(fullPath).isFile());
 }
 
-// 3. Security & Anti-Leak Checks
 console.log(`\n${colors.bold}3. Gardian de Securitate (Fara Tokeni sau Secrete pe Git):${colors.reset}`);
 
 const forbiddenPatterns = ['.env', 'id_rsa', 'server.key', 'cert.pem'];
@@ -97,7 +96,7 @@ for (const forbidden of forbiddenPatterns) {
   check(`Fisier secret '${forbidden}' absent din repo`, !fs.existsSync(forbiddenPath));
 }
 
-const appsettingsDev = path.join(rootDir, 'api/src/Bmw.Api/appsettings.Development.json');
+const appsettingsDev = path.join(rootDir, 'api/src/CozyNest.Api/appsettings.Development.json');
 if (fs.existsSync(appsettingsDev)) {
   try {
     const raw = fs.readFileSync(appsettingsDev, 'utf8');
@@ -106,13 +105,12 @@ if (fs.existsSync(appsettingsDev)) {
     const hasLiveSecret = key && key.startsWith('sk-') && key.length > 20;
     check('appsettings.Development.json nu contine cheie OpenAI reala comisa', !hasLiveSecret, false, 'Cheia OpenAI live nu trebuie comisa in git!');
   } catch {
-    // JSON invalid is handled elsewhere
+    // ignore invalid json here
   }
 } else {
   check('appsettings.Development.json este ignorat de git (local only)', true);
 }
 
-// 4. Clean Root Check
 console.log(`\n${colors.bold}4. Curatenie in Root-ul Proiectului:${colors.reset}`);
 const rootEntries = fs.readdirSync(rootDir);
 const allowedRootPatterns = [
@@ -144,10 +142,9 @@ if (unexpectedEntries.length > 0) {
   check('Nu exista fisiere temporare sau neorganizate in root', true);
 }
 
-// Summary
 console.log(`\n--------------------------------------------------`);
 if (errorsCount === 0) {
-  console.log(`${colors.green}${colors.bold}✔ SUCCES: Structura proiectului respecta 100% conventiile proiectului!${colors.reset}`);
+  console.log(`${colors.green}${colors.bold}✔ SUCCES: Structura proiectului CozyNest respecta 100% conventiile!${colors.reset}`);
   if (warningsCount > 0) {
     console.log(`${colors.yellow}  Avertismente minore: ${warningsCount}${colors.reset}`);
   }

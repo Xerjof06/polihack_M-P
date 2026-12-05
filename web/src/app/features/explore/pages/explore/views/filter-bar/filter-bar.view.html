@@ -1,0 +1,139 @@
+<div class="cnFilterBar__top">
+  <div class="cnFilterBar__mode" role="group" aria-label="Mod tranzacție">
+    <button
+      type="button"
+      class="cnFilterBar__mode-btn"
+      [class.is-active]="mode() === 'rent'"
+      (click)="modeChange.emit('rent')"
+    >
+      Chirie
+    </button>
+    <button
+      type="button"
+      class="cnFilterBar__mode-btn"
+      [class.is-active]="mode() === 'buy'"
+      (click)="modeChange.emit('buy')"
+    >
+      Cumpărare
+    </button>
+  </div>
+
+  <div class="cnFilterBar__actions">
+    <button
+      type="button"
+      class="cnFilterBar__chip"
+      [class.is-active]="favoritesOnly()"
+      (click)="favoritesOnlyToggle.emit()"
+    >
+      Favorite ({{ favoriteCount() }})
+    </button>
+
+    <cn-button
+      size="sm"
+      [variant]="comparisonCount() >= 2 ? 'primary' : 'secondary'"
+      [disabled]="comparisonCount() < 2"
+      [label]="'Compară (' + comparisonCount() + ')'"
+      (click)="openCompare.emit()"
+    />
+
+    @if (scheduledCount() > 0) {
+      <span class="cnFilterBar__chip is-active">Vizionări: {{ scheduledCount() }}</span>
+    }
+
+    @if (!assistantOpen()) {
+      <cn-button
+        size="sm"
+        variant="primary"
+        label="Deschide CozyNest Agent"
+        (click)="toggleAssistant.emit()"
+      />
+    }
+  </div>
+</div>
+
+<div class="cnFilterBar__controls">
+  <div class="cnFilterBar__field">
+    <label class="cnFilterBar__label" for="cn-budget-range">
+      Buget maxim: {{ activeBudget() }} {{ mode() === 'rent' ? 'EUR/lună' : 'EUR' }}
+    </label>
+    <input
+      id="cn-budget-range"
+      type="range"
+      class="cnFilterBar__range"
+      [min]="budgetMinLimit()"
+      [max]="budgetMaxLimit()"
+      [step]="budgetStep()"
+      [value]="activeBudget()"
+      (input)="onBudgetInput($event)"
+    />
+  </div>
+
+  <div class="cnFilterBar__field">
+    <span class="cnFilterBar__label">Camere</span>
+    <div class="cnFilterBar__rooms">
+      @for (count of [1, 2, 3]; track count) {
+        <button
+          type="button"
+          class="cnFilterBar__room-btn"
+          [class.is-active]="filters().rooms === count"
+          (click)="toggleRooms(count)"
+        >
+          {{ count }}{{ count === 3 ? '+' : '' }}
+        </button>
+      }
+    </div>
+  </div>
+
+  <div class="cnFilterBar__field">
+    <label class="cnFilterBar__label" for="cn-neighborhood-select">Cartier Cluj-Napoca</label>
+    <select
+      id="cn-neighborhood-select"
+      class="cnFilterBar__select"
+      [value]="filters().neighborhoodId ?? ''"
+      (change)="onNeighborhoodChange($event)"
+    >
+      <option value="">Toate cartierele</option>
+      @for (item of neighborhoods(); track item.id) {
+        <option [value]="item.id">{{ item.name }}</option>
+      }
+    </select>
+  </div>
+</div>
+
+<div class="cnFilterBar__chips">
+  <button
+    type="button"
+    class="cnFilterBar__chip"
+    [class.is-active]="hasCozyVibe()"
+    (click)="toggleCozyVibe()"
+  >
+    Cozy &amp; fără mobilă veche
+  </button>
+
+  <button
+    type="button"
+    class="cnFilterBar__chip"
+    [class.is-active]="filters().centralHeatingOnly"
+    (click)="filtersChange.emit({ centralHeatingOnly: !filters().centralHeatingOnly })"
+  >
+    Doar centrală proprie
+  </button>
+
+  <button
+    type="button"
+    class="cnFilterBar__chip"
+    [class.is-active]="filters().petFriendly"
+    (click)="filtersChange.emit({ petFriendly: !filters().petFriendly })"
+  >
+    Pet-friendly
+  </button>
+
+  <button
+    type="button"
+    class="cnFilterBar__chip"
+    [class.is-active]="filters().workFromHomeReady"
+    (click)="filtersChange.emit({ workFromHomeReady: !filters().workFromHomeReady })"
+  >
+    Birou WFH
+  </button>
+</div>

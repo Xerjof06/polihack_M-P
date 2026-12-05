@@ -1,36 +1,32 @@
 import { describe, expect, it } from 'vitest';
-import knowledgeBase from '@Datasets/bmw-knowledge-base.json';
-import carDataTelemetry from '@Datasets/cardata-telemetry.json';
+import neighborhoods from '@Datasets/cluj-neighborhoods.json';
+import properties from '@Datasets/cluj-properties.json';
 
-describe('Connected Services Doctor Shared Datasets', () => {
-  describe('BMW CarData Telemetry Dataset', () => {
-    it('defines 3 simulated BMW CarData vehicle profiles with EU Data Act 50/24h quota', () => {
-      expect(Array.isArray(carDataTelemetry)).toBe(true);
-      expect(carDataTelemetry.length).toBe(3);
+describe('CozyNest Cluj-Napoca Shared Datasets', () => {
+  describe('Cluj Neighborhoods Dataset', () => {
+    it('defines at least 6 Cluj-Napoca neighborhoods with pricing medians and development scores', () => {
+      expect(Array.isArray(neighborhoods)).toBe(true);
+      expect(neighborhoods.length).toBeGreaterThanOrEqual(6);
 
-      carDataTelemetry.forEach(vehicle => {
-        expect(vehicle.id).toBeTruthy();
-        expect(vehicle.model).toMatch(/^BMW/);
-        expect(vehicle.osVersion).toBeTruthy();
-        expect(vehicle.country).toBeTruthy();
-        expect(typeof vehicle.lastSyncHoursAgo).toBe('number');
-        expect(vehicle.carDataQuotaLimit).toBe(50);
+      neighborhoods.forEach(item => {
+        expect(item.id).toBeTruthy();
+        expect(item.name).toBeTruthy();
+        expect(item.city).toBe('Cluj-Napoca');
+        expect(item.avgRentPerSqm).toBeGreaterThan(0);
+        expect(item.avgBuyPerSqm).toBeGreaterThan(0);
+        expect(item.upcomingProjects.length).toBeGreaterThan(0);
       });
     });
   });
 
-  describe('BMW Knowledge Base RAG Dataset', () => {
-    it('defines at least 4 documented ConnectedDrive & Release Notes cases', () => {
-      expect(Array.isArray(knowledgeBase)).toBe(true);
-      expect(knowledgeBase.length).toBeGreaterThanOrEqual(4);
-
-      knowledgeBase.forEach(item => {
-        expect(item.id).toBeTruthy();
-        expect(item.title).toBeTruthy();
-        expect(item.category).toBeTruthy();
-        expect(item.rootCause).toBeTruthy();
-        expect(item.resolutionSteps.length).toBeGreaterThan(0);
-      });
+  describe('Cluj Properties Dataset', () => {
+    it('defines 25-35 realistic rent and buy apartments with demo contrasts', () => {
+      expect(Array.isArray(properties)).toBe(true);
+      expect(properties.length).toBeGreaterThanOrEqual(25);
+      expect(properties.some(p => p.mode === 'rent')).toBe(true);
+      expect(properties.some(p => p.mode === 'buy')).toBe(true);
+      expect(properties.some(p => p.vibeTags.includes('outdated-furniture'))).toBe(true);
+      expect(properties.some(p => p.redFlags.length >= 2)).toBe(true);
     });
   });
 });

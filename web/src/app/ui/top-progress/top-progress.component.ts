@@ -7,19 +7,19 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import { BmwAnnouncerComponent } from '../announcer/announcer.component';
+import { CnAnnouncerComponent } from '../announcer/announcer.component';
 
 @Component({
-  selector: 'bmw-top-progress',
-  imports: [BmwAnnouncerComponent],
+  selector: 'cn-top-progress',
+  imports: [CnAnnouncerComponent],
   templateUrl: './top-progress.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
-    class: 'bmwTopProgress',
+    class: 'cnTopProgress',
   },
 })
-export class BmwTopProgressComponent {
-  private readonly _announcer = viewChild(BmwAnnouncerComponent);
+export class CnTopProgressComponent {
+  private readonly _announcer = viewChild(CnAnnouncerComponent);
   private _announced = false;
 
   public readonly active = input<boolean, unknown>(false, { transform: booleanAttribute });

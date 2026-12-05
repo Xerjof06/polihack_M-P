@@ -1,0 +1,35 @@
+@use 'sass:map';
+@use '../1-settings/variables' as variables;
+@use '../2-tools' as t;
+
+@layer components {
+  .cnTopProgress {
+    position: fixed;
+    top: 0;
+    right: 0;
+    left: 0;
+    z-index: 40;
+    overflow: hidden;
+    pointer-events: none;
+
+    &__bar {
+      height: 2px;
+      background: variables.$accentPrimary;
+      animation: cn-top-progress 1.4s map.get(variables.$motion, 'easing') infinite;
+
+      @include t.reduced-motion {
+        animation: none;
+      }
+    }
+  }
+
+  @keyframes cn-top-progress {
+    from {
+      transform: translateX(-100%);
+    }
+
+    to {
+      transform: translateX(100%);
+    }
+  }
+}

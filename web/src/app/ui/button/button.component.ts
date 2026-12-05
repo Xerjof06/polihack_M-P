@@ -13,21 +13,21 @@ import {
 import { ButtonSize, ButtonType, ButtonVariant } from '../ui.types';
 
 @Component({
-  selector: 'bmw-button',
+  selector: 'cn-button',
   templateUrl: './button.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
-    class: 'bmwButton',
-    '[class.bmwButton--primary]': "variant() === 'primary'",
-    '[class.bmwButton--secondary]': "variant() === 'secondary'",
-    '[class.bmwButton--success]': "variant() === 'success'",
-    '[class.bmwButton--sm]': "size() === 'sm'",
-    '[class.bmwButton--block]': 'block()',
+    class: 'cnButton',
+    '[class.cnButton--primary]': "variant() === 'primary'",
+    '[class.cnButton--secondary]': "variant() === 'secondary'",
+    '[class.cnButton--success]': "variant() === 'success'",
+    '[class.cnButton--sm]': "size() === 'sm'",
+    '[class.cnButton--block]': 'block()',
     '[class.is-loading]': 'loading()',
     '[class.is-disabled]': 'disabled()',
   },
 })
-export class BmwButtonComponent {
+export class CnButtonComponent {
   private readonly _control = viewChild.required<ElementRef<HTMLButtonElement>>('control');
 
   public readonly label = input<string>('');

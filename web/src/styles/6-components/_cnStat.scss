@@ -1,0 +1,73 @@
+@use 'sass:map';
+@use '../1-settings/variables' as variables;
+@use '../2-tools' as t;
+
+@layer components {
+  .cnStat {
+    @include t.flex-col(2);
+
+    min-width: 0;
+    padding: map.get(variables.$spacing, 4) map.get(variables.$spacing, 5);
+
+    &__header {
+      @include t.flex-between(3);
+    }
+
+    &__label {
+      color: variables.$textMuted;
+      font-size: map.get(variables.$font-size, 'xs');
+      font-weight: map.get(variables.$font-weight, 'medium');
+    }
+
+    &__status {
+      @include t.flex-row('1h', $inline: true);
+
+      flex: none;
+      font-size: map.get(variables.$font-size, 'xs');
+      font-weight: map.get(variables.$font-weight, 'medium');
+      color: variables.$statusOk;
+    }
+
+    &__dot {
+      flex: none;
+      width: 6px;
+      height: 6px;
+      border-radius: map.get(variables.$radius, 'pill');
+      background: variables.$statusOk;
+    }
+
+    &__value {
+      font-size: map.get(variables.$font-size, 'xl');
+      font-weight: map.get(variables.$font-weight, 'semibold');
+      line-height: map.get(variables.$leading, 'tight');
+      letter-spacing: map.get(variables.$tracking, 'tight');
+      font-variant-numeric: tabular-nums;
+      color: variables.$textPrimary;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    &__note {
+      font-size: map.get(variables.$font-size, 'sm');
+      font-variant-numeric: tabular-nums;
+      color: variables.$textSecondary;
+    }
+
+    &--warn &__status {
+      color: variables.$statusWarn;
+    }
+
+    &--warn &__dot {
+      background: variables.$statusWarn;
+    }
+
+    &--crit &__status {
+      color: variables.$statusDanger;
+    }
+
+    &--crit &__dot {
+      background: variables.$statusDanger;
+    }
+  }
+}

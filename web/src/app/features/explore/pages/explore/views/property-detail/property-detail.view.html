@@ -1,0 +1,161 @@
+<div class="cnPropertyDetail__topbar">
+  <cn-button size="sm" label="← Înapoi la listă" (click)="backToGrid.emit()" />
+
+  <div class="cnFilterBar__actions">
+    <cn-button
+      size="sm"
+      [variant]="isFavorite() ? 'success' : 'secondary'"
+      [label]="isFavorite() ? '♥ Salvat la favorite' : '♡ Salvează la favorite'"
+      (click)="toggleFavorite.emit(analysis().property.id)"
+    />
+    <cn-button
+      size="sm"
+      variant="primary"
+      label="Programează vizionare (HITL)"
+      (click)="requestViewing.emit(analysis().property.id)"
+    />
+  </div>
+</div>
+
+<div class="cnPropertyDetail__hero">
+  @if (analysis().property.images.length > 0) {
+    <img
+      class="cnPropertyDetail__img"
+      [src]="analysis().property.images[0]"
+      [alt]="analysis().property.title"
+    />
+  }
+
+  <div class="cnPropertyDetail__info">
+    <h1 class="cnPropertyDetail__title">{{ analysis().property.title }}</h1>
+    <p class="cnPropertyDetail__address">
+      {{ analysis().property.address }} • {{ analysis().neighborhood.name }}
+    </p>
+    <p>{{ analysis().property.description }}</p>
+
+    <div class="cnPropertyDetail__specs">
+      <div class="cnPropertyDetail__spec">
+        Preț listat:
+        <strong>
+          {{ analysis().property.price }}
+          {{ analysis().property.mode === 'rent' ? 'EUR/lună' : 'EUR' }}
+        </strong>
+      </div>
+      <div class="cnPropertyDetail__spec">
+        Suprafață:
+        <strong>{{ analysis().property.sqm }} mp • {{ analysis().property.rooms }} cam</strong>
+      </div>
+      <div class="cnPropertyDetail__spec">
+        Încălzire: <strong>{{ heatingText(analysis().property.heatingType) }}</strong>
+      </div>
+      <div class="cnPropertyDetail__spec">
+        Confort:
+        <strong
+          >Cozy {{ analysis().property.cozyScore }}/10 • Lumină
+          {{ analysis().property.naturalLightScore }}/10</strong
+        >
+      </div>
+    </div>
+  </div>
+</div>
+
+@if (analysis().property.redFlags.length > 0) {
+  <div class="cnPropertyDetail__redflags" [class.is-highlighted]="redFlagHighlighted()">
+    <strong>Semnale de risc detectate:</strong>
+    <ul class="cnA2uiCard__list">
+      @for (flag of analysis().property.redFlags; track flag) {
+        <li>{{ flag }}</li>
+      }
+    </ul>
+  </div>
+}
+
+<div class="cnPropertyDetail__cards">
+  <section class="cnA2uiCard">
+    <div class="cnA2uiCard__header">
+      <h2 class="cnA2uiCard__title">Analiză Fair-Price (Deterministă)</h2>
+      <span class="cnA2uiCard__badge">Delta {{ analysis().fairPrice.deltaPercent }}%</span>
+    </div>
+    <div class="cnA2uiCard__row">
+      <span>Preț/mp apartament</span>
+      <span class="cnA2uiCard__strong">{{ analysis().fairPrice.pricePerSqm }} EUR/mp</span>
+    </div>
+    <div class="cnA2uiCard__row">
+      <span>Mediană {{ analysis().neighborhood.name }}</span>
+      <span class="cnA2uiCard__strong"
+        >{{ analysis().fairPrice.neighborhoodMedianPerSqm }} EUR/mp</span
+      >
+    </div>
+    <div class="cnA2uiCard__row">
+      <span>Valoare corectă estimată</span>
+      <span class="cnA2uiCard__strong">{{ analysis().fairPrice.expectedFairPrice }} EUR</span>
+    </div>
+    <div class="cnA2uiCard__row">
+      <span>Țintă recomandată negociere</span>
+      <span class="cnA2uiCard__strong"
+        >{{ analysis().fairPrice.suggestedNegotiationTarget }} EUR</span
+      >
+    </div>
+    <p>{{ analysis().fairPrice.negotiationArgument }}</p>
+    <ul class="cnA2uiCard__list">
+      @for (factor of analysis().fairPrice.reasoningFactors; track factor) {
+        <li>{{ factor }}</li>
+      }
+    </ul>
+  </section>
+
+  <section class="cnA2uiCard">
+    <div class="cnA2uiCard__header">
+      <h2 class="cnA2uiCard__title">Cost Real &amp; Potențial Cartier</h2>
+      <span class="cnA2uiCard__badge">
+        Dezvoltare {{ analysis().trueCost.developmentPotentialScore }}/10
+      </span>
+    </div>
+
+    @if (analysis().trueCost.mode === 'rent') {
+      <div class="cnA2uiCard__row">
+        <span>Chirie lunară</span>
+        <span class="cnA2uiCard__strong">{{ analysis().trueCost.monthlyRent }} EUR</span>
+      </div>
+      <div class="cnA2uiCard__row">
+        <span>Utilități estimate iarna</span>
+        <span class="cnA2uiCard__strong"
+          >{{ analysis().trueCost.estimatedWinterUtilities }} EUR</span
+        >
+      </div>
+      <div class="cnA2uiCard__row">
+        <span>Total real lunar (iarnă)</span>
+        <span class="cnA2uiCard__strong"
+          >{{ analysis().trueCost.totalMonthlyRentCost }} EUR/lună</span
+        >
+      </div>
+      <div class="cnA2uiCard__row">
+        <span>Garanție + comision (50%)</span>
+        <span class="cnA2uiCard__strong">
+          {{ analysis().trueCost.deposit }} + {{ analysis().trueCost.agencyFee }} EUR
+        </span>
+      </div>
+      <div class="cnA2uiCard__row">
+        <span>Cost total la mutare (luna 1)</span>
+        <span class="cnA2uiCard__strong">{{ analysis().trueCost.upfrontMoveInCost }} EUR</span>
+      </div>
+    } @else {
+      <div class="cnA2uiCard__row">
+        <span>Preț/mp achiziție</span>
+        <span class="cnA2uiCard__strong">{{ analysis().trueCost.pricePerSqm }} EUR/mp</span>
+      </div>
+      <div class="cnA2uiCard__row">
+        <span>Estimare renovare</span>
+        <span class="cnA2uiCard__strong"
+          >{{ analysis().trueCost.estimatedRenovationCost }} EUR</span
+        >
+      </div>
+      <div class="cnA2uiCard__row">
+        <span>Buget total estimat</span>
+        <span class="cnA2uiCard__strong">{{ analysis().trueCost.upfrontMoveInCost }} EUR</span>
+      </div>
+    }
+
+    <p>{{ analysis().trueCost.upcomingProjectsSummary }}</p>
+  </section>
+</div>

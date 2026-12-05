@@ -1,11 +1,11 @@
-<div class="bmwStat__header">
-  <span class="bmwStat__label">{{ label() }}</span>
-  <span class="bmwStat__status">
-    <span class="bmwStat__dot" aria-hidden="true"></span>
+<div class="cnStat__header">
+  <span class="cnStat__label">{{ label() }}</span>
+  <span class="cnStat__status">
+    <span class="cnStat__dot" aria-hidden="true"></span>
     {{ badge() }}
   </span>
 </div>
-<div class="bmwStat__value">{{ value() }}</div>
+<div class="cnStat__value">{{ value() }}</div>
 @if (subtext()) {
-  <div class="bmwStat__note">{{ subtext() }}</div>
+  <div class="cnStat__note">{{ subtext() }}</div>
 }

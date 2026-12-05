@@ -1,12 +1,12 @@
 <button
   #control
-  class="bmwButton__control"
+  class="cnButton__control"
   [type]="type()"
   [disabled]="inactive()"
   [attr.aria-busy]="loading() ? 'true' : 'false'"
 >
   @if (loading()) {
-    <span class="bmwButton__control-spinner" aria-hidden="true"></span>
+    <span class="cnButton__control-spinner" aria-hidden="true"></span>
   }
   {{ text() }}
 </button>

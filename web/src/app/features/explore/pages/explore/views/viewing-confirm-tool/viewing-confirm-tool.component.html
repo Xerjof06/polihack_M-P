@@ -1,0 +1,9 @@
+<div class="cnA2uiCard__header">
+  <span class="cnA2uiCard__title">Confirmare vizionare (HITL)</span>
+  <span class="cnA2uiCard__badge">{{ toolCall().status }}</span>
+</div>
+<p>{{ toolCall().args.propertyTitle }}</p>
+<div class="cnA2uiCard__actions">
+  <button type="button" class="cnFilterBar__chip is-active" (click)="approve()">Aprobă</button>
+  <button type="button" class="cnFilterBar__chip" (click)="reject()">Anulează</button>
+</div>

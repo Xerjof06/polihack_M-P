@@ -1,4 +1,4 @@
-<div class="bmwNotice__body">
+<div class="cnNotice__body">
   @if (shownText() !== null) {
     <ng-container>{{ shownText() }}</ng-container>
   } @else {
@@ -6,7 +6,7 @@
   }
 </div>
 @if (dismissible()) {
-  <button type="button" class="bmwNotice__close" aria-label="Închide notificarea" (click)="clear()">
+  <button type="button" class="cnNotice__close" aria-label="Închide notificarea" (click)="clear()">
     &times;
   </button>
 }

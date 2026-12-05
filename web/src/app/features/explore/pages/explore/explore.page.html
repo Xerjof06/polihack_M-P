@@ -1,0 +1,88 @@
+<div class="cnWorkspace__main">
+  @if (state.notice(); as notice) {
+    <cn-notice [kind]="notice.kind" [dismissible]="true">{{ notice.text }}</cn-notice>
+  }
+
+  <cn-filter-bar-view
+    [mode]="state.mode()"
+    [filters]="state.filters()"
+    [neighborhoods]="state.neighborhoods()"
+    [favoriteCount]="state.favoriteIds().length"
+    [comparisonCount]="state.comparisonIds().length"
+    [favoritesOnly]="state.favoritesOnly()"
+    [assistantOpen]="state.assistantOpen()"
+    [scheduledCount]="state.scheduledViewings().length"
+    (modeChange)="onModeChange($event)"
+    (filtersChange)="onFiltersChange($event)"
+    (favoritesOnlyToggle)="state.favoritesOnly.set(!state.favoritesOnly())"
+    (openCompare)="onOpenCompare()"
+    (toggleAssistant)="state.assistantOpen.set(!state.assistantOpen())"
+  />
+
+  @switch (state.activeView()) {
+    @case ('detail') {
+      @if (state.activeAnalysis(); as analysis) {
+        <cn-property-detail-view
+          [analysis]="analysis"
+          [isFavorite]="state.favoriteIds().includes(analysis.property.id)"
+          [redFlagHighlighted]="state.highlightedRedFlagPropertyId() === analysis.property.id"
+          (backToGrid)="state.activeView.set('grid')"
+          (toggleFavorite)="onToggleFavorite($event)"
+          (requestViewing)="onRequestViewing($event)"
+        />
+      }
+    }
+    @case ('compare') {
+      @if (state.activeComparison(); as comparison) {
+        <cn-property-compare-view
+          [comparison]="comparison"
+          (backToGrid)="state.activeView.set('grid')"
+          (selectProperty)="onSelectProperty($event)"
+        />
+      }
+    }
+    @default {
+      <cn-property-grid-view
+        [properties]="state.visibleListings()"
+        [favoriteIds]="state.favoriteIds()"
+        [comparisonIds]="state.comparisonIds()"
+        [highlightedId]="state.highlightedRedFlagPropertyId()"
+        [loading]="state.loadingListings()"
+        (selectProperty)="onSelectProperty($event)"
+        (toggleFavorite)="onToggleFavorite($event)"
+        (toggleCompare)="onToggleCompare($event)"
+        (dismissProperty)="onDismissProperty($event)"
+        (resetFilters)="onResetFilters()"
+      />
+    }
+  }
+</div>
+
+@if (state.assistantOpen()) {
+  <aside class="cnWorkspace__aside" aria-label="Asistent imobiliar CozyNest Agent">
+    <cn-assistant-dock-view
+      [messages]="state.chatEntries()"
+      [quickChips]="state.quickChips()"
+      [isRunning]="isAgentRunning()"
+      [activeStep]="state.activeStep()"
+      [pendingDraft]="state.pendingViewingDraft()"
+      [viewingBusy]="viewingBusy()"
+      (sendPrompt)="onSendPrompt($event)"
+      (uploadInspiration)="onUploadInspiration($event)"
+      (approveViewing)="onApproveViewing($event)"
+      (cancelViewing)="onCancelViewing()"
+      (resetChat)="onResetChat()"
+      (collapse)="state.assistantOpen.set(false)"
+      (focusProperty)="onSelectProperty($event)"
+    />
+  </aside>
+} @else {
+  <button
+    type="button"
+    class="cnWorkspace__floating-toggle"
+    (click)="state.assistantOpen.set(true)"
+  >
+    <span>✦</span>
+    <span>CozyNest Agent</span>
+  </button>
+}

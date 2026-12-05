@@ -1,4 +1,4 @@
-name: PoliHack Guardian CI
+name: CozyNest Guardian CI
 
 on:
   push:
@@ -27,7 +27,7 @@ jobs:
       - name: Verificare structura fisiere si anti-leak
         run: node scripts/verify-structure.mjs
 
-      - name: Verificare sincronizare contracte DTO & Mock-uri
+      - name: Verificare sincronizare contracte & dataset-uri Cluj-Napoca
         run: node scripts/verify-contracts.mjs
 
   api:
@@ -48,19 +48,19 @@ jobs:
           dotnet-version: ${{ steps.sdk.outputs.version }}
 
       - name: Restore dependencies
-        run: dotnet restore api/Bmw.slnx
+        run: dotnet restore api/CozyNest.slnx
 
       - name: Build Solution (Release)
-        run: dotnet build api/Bmw.slnx -c Release --no-restore
+        run: dotnet build api/CozyNest.slnx -c Release --no-restore
 
       - name: Run Domain, Application & API Tests
-        run: dotnet test api/Bmw.slnx -c Release --no-build --verbosity normal
+        run: dotnet test api/CozyNest.slnx -c Release --no-build --verbosity normal
 
       - name: Format check
-        run: dotnet format api/Bmw.slnx --verify-no-changes --no-restore
+        run: dotnet format api/CozyNest.slnx --verify-no-changes --no-restore
 
   web:
-    name: 🎨 Web (Angular 22 Build, Lint, Format & Tests)
+    name: 🎨 Web (Angular 22 + CopilotKit Build, Lint, Format & Tests)
     runs-on: ubuntu-24.04
     needs: structure-and-contracts
     steps:

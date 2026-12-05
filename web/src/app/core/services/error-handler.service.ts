@@ -4,7 +4,7 @@ import { CoreConstants } from '@Core/constants';
 import type { CoreModels } from '@Core/models';
 
 @Injectable({ providedIn: 'root' })
-export class BmwErrorHandlerService {
+export class CnErrorHandlerService {
   public handleError(error: unknown): string {
     const code = this.readErrorCode(error);
     const message = code === null ? null : (CoreConstants.ERROR_CODE_MESSAGES[code] ?? null);

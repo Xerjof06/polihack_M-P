@@ -1,12 +1,36 @@
-name: polihack-bmw-2026
+name: cozynest
 
 services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-cozynest}
+      POSTGRES_USER: ${POSTGRES_USER:-cozynest}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-cozynest_dev}
+    ports:
+      - "5432:5432"
+    volumes:
+      - cozynest_pgdata:/var/lib/postgresql/data
+      - ./scripts/init-postgres.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-cozynest} -d ${POSTGRES_DB:-cozynest}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
   api:
     build:
       context: .
-      dockerfile: api/src/Bmw.Api/Dockerfile
+      dockerfile: api/src/CozyNest.Api/Dockerfile
     ports:
       - "5000:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
-      - OpenAI__ApiKey=${OPENAI_API_KEY}
+      - ConnectionStrings__DefaultConnection=Host=postgres;Port=5432;Database=${POSTGRES_DB:-cozynest};Username=${POSTGRES_USER:-cozynest};Password=${POSTGRES_PASSWORD:-cozynest_dev}
+      - OpenAI__ApiKey=${OPENAI_API_KEY:-}
+
+volumes:
+  cozynest_pgdata:

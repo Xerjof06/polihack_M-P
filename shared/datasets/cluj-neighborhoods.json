@@ -1,0 +1,107 @@
+[
+  {
+    "id": "gheorgheni",
+    "name": "Gheorgheni",
+    "city": "Cluj-Napoca",
+    "avgRentPerSqm": 11.5,
+    "avgBuyPerSqm": 2750,
+    "developmentPotentialScore": 8,
+    "quietnessScore": 8,
+    "transitScore": 9,
+    "upcomingProjects": [
+      "Extinderea și modernizarea zonei Iulius Parc & Riviera",
+      "Amenajarea Parcului Est (coridor verde de agrement)",
+      "Stație planificată pe magistrala de metrou Cluj (zona Iulius)"
+    ]
+  },
+  {
+    "id": "manastur",
+    "name": "Mănăștur",
+    "city": "Cluj-Napoca",
+    "avgRentPerSqm": 9.8,
+    "avgBuyPerSqm": 2350,
+    "developmentPotentialScore": 7,
+    "quietnessScore": 7,
+    "transitScore": 8,
+    "upcomingProjects": [
+      "Reabilitarea bazei sportive La Terenuri și piste noi de biciclete",
+      "Modernizarea nodului de transport Calea Florești - Bucium",
+      "Coridor verde pe malul pârâului Calvaria"
+    ]
+  },
+  {
+    "id": "zorilor",
+    "name": "Zorilor",
+    "city": "Cluj-Napoca",
+    "avgRentPerSqm": 11.2,
+    "avgBuyPerSqm": 2680,
+    "developmentPotentialScore": 8,
+    "quietnessScore": 8,
+    "transitScore": 8,
+    "upcomingProjects": [
+      "Modernizarea infrastructurii pietonale spre Observator și UMF",
+      "Extinderea parcului Observator și zone noi de coworking",
+      "Optimizarea liniilor de transport electric către Centru"
+    ]
+  },
+  {
+    "id": "grigorescu",
+    "name": "Grigorescu",
+    "city": "Cluj-Napoca",
+    "avgRentPerSqm": 11.8,
+    "avgBuyPerSqm": 2820,
+    "developmentPotentialScore": 7,
+    "quietnessScore": 9,
+    "transitScore": 8,
+    "upcomingProjects": [
+      "Conectivitate pietonală completă pe malul Someșului (zona Ștrand Sun)",
+      "Reabilitarea străzilor rezidențiale și iluminat inteligent",
+      "Amenajare zone de relaxare lângă Parcul Rozelor"
+    ]
+  },
+  {
+    "id": "buna-ziua",
+    "name": "Bună Ziua",
+    "city": "Cluj-Napoca",
+    "avgRentPerSqm": 12.0,
+    "avgBuyPerSqm": 2880,
+    "developmentPotentialScore": 9,
+    "quietnessScore": 8,
+    "transitScore": 7,
+    "upcomingProjects": [
+      "Dezvoltarea noului parc de cartier Bună Ziua (11 hectare)",
+      "Construcția centrului educațional și hub-ului comunitar",
+      "Benzi dedicate de autobuz către Piața Cipariu"
+    ]
+  },
+  {
+    "id": "centru",
+    "name": "Centru",
+    "city": "Cluj-Napoca",
+    "avgRentPerSqm": 13.8,
+    "avgBuyPerSqm": 3250,
+    "developmentPotentialScore": 8,
+    "quietnessScore": 5,
+    "transitScore": 10,
+    "upcomingProjects": [
+      "Pietonalizarea extinsă a străzilor adiacente Pieței Unirii",
+      "Stație centrală pe ruta de metrou Cluj și tren metropolitan",
+      "Restaurarea fațadelor istorice și curți interioare verzi"
+    ]
+  },
+  {
+    "id": "marasti",
+    "name": "Mărăști",
+    "city": "Cluj-Napoca",
+    "avgRentPerSqm": 10.5,
+    "avgBuyPerSqm": 2520,
+    "developmentPotentialScore": 9,
+    "quietnessScore": 6,
+    "transitScore": 9,
+    "upcomingProjects": [
+      "Regenerarea urbană a zonei Expo Transilvania și Canalul Morii",
+      "Stații de metrou Aurel Vlaicu și Piața Mărăști",
+      "Noi clădiri de birouri și hub-uri tech pe Bulevardul 21 Decembrie"
+    ]
+  }
+]

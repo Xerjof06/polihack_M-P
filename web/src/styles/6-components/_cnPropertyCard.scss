@@ -1,0 +1,183 @@
+@use 'sass:map';
+@use '../1-settings/variables' as variables;
+@use '../2-tools' as t;
+
+@layer components {
+  .cnPropertyCard {
+    @include t.flex-col(0);
+
+    overflow: hidden;
+    border: 1px solid variables.$borderSubtle;
+    border-radius: map.get(variables.$radius, 'md');
+    background: variables.$bgSurface;
+    box-shadow: variables.$shadowCard;
+    transition:
+      transform map.get(variables.$motion, 'fast') map.get(variables.$motion, 'easing'),
+      border-color map.get(variables.$motion, 'fast') map.get(variables.$motion, 'easing');
+
+    &:hover {
+      transform: translateY(-2px);
+      border-color: variables.$borderStrong;
+    }
+
+    &.is-highlighted {
+      border-color: variables.$statusDanger;
+      box-shadow: variables.$shadowFloat;
+    }
+
+    &__media {
+      position: relative;
+      height: 184px;
+      background: variables.$bgSubtle;
+      cursor: pointer;
+    }
+
+    &__img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    &__badges {
+      @include t.flex-between(2);
+
+      position: absolute;
+      top: map.get(variables.$spacing, 2);
+      left: map.get(variables.$spacing, 2);
+      right: map.get(variables.$spacing, 2);
+      pointer-events: none;
+    }
+
+    &__vibe {
+      padding: map.get(variables.$spacing, 1) map.get(variables.$spacing, 2);
+      border-radius: map.get(variables.$radius, 'pill');
+      background: variables.$bgSurface;
+      color: variables.$assistantAccent;
+      font-size: map.get(variables.$font-size, 'xs');
+      font-weight: map.get(variables.$font-weight, 'bold');
+      box-shadow: variables.$shadowCard;
+    }
+
+    &__dismiss {
+      pointer-events: auto;
+      width: 28px;
+      height: 28px;
+      border: 0;
+      border-radius: map.get(variables.$radius, 'pill');
+      background: variables.$bgSurface;
+      color: variables.$textSecondary;
+      font: inherit;
+      font-weight: map.get(variables.$font-weight, 'bold');
+      cursor: pointer;
+      box-shadow: variables.$shadowCard;
+
+      &:hover {
+        color: variables.$statusDanger;
+      }
+    }
+
+    &__body {
+      @include t.flex-col(3);
+
+      flex: 1;
+      padding: map.get(variables.$spacing, 4);
+    }
+
+    &__price-row {
+      @include t.flex-between(2);
+    }
+
+    &__price {
+      font-size: map.get(variables.$font-size, 'lg');
+      font-weight: map.get(variables.$font-weight, 'bold');
+      color: variables.$textPrimary;
+    }
+
+    &__verdict {
+      padding: map.get(variables.$spacing, 1) map.get(variables.$spacing, 2);
+      border-radius: map.get(variables.$radius, 'pill');
+      font-size: map.get(variables.$font-size, 'xs');
+      font-weight: map.get(variables.$font-weight, 'semibold');
+
+      &.is-ok {
+        background: variables.$statusOkBg;
+        color: variables.$statusOk;
+      }
+
+      &.is-warn {
+        background: variables.$statusWarnBg;
+        color: variables.$statusWarn;
+      }
+
+      &.is-danger {
+        background: variables.$statusDangerBg;
+        color: variables.$statusDanger;
+      }
+    }
+
+    &__title {
+      font-size: map.get(variables.$font-size, 'md');
+      font-weight: map.get(variables.$font-weight, 'semibold');
+      color: variables.$textPrimary;
+      line-height: map.get(variables.$leading, 'tight');
+      cursor: pointer;
+    }
+
+    &__meta {
+      font-size: map.get(variables.$font-size, 'xs');
+      color: variables.$textSecondary;
+    }
+
+    &__tags {
+      @include t.flex-row(1);
+
+      flex-wrap: wrap;
+    }
+
+    &__tag {
+      padding: map.get(variables.$spacing, 1) map.get(variables.$spacing, 2);
+      border-radius: map.get(variables.$radius, 'sm');
+      background: variables.$bgSubtle;
+      color: variables.$textSecondary;
+      font-size: map.get(variables.$font-size, 'xs');
+    }
+
+    &__flag {
+      padding: map.get(variables.$spacing, '1h') map.get(variables.$spacing, 2);
+      border-radius: map.get(variables.$radius, 'sm');
+      background: variables.$statusDangerBg;
+      color: variables.$statusDanger;
+      font-size: map.get(variables.$font-size, 'xs');
+      font-weight: map.get(variables.$font-weight, 'medium');
+    }
+
+    &__footer {
+      @include t.flex-between(2);
+
+      margin-top: auto;
+      padding-top: map.get(variables.$spacing, 2);
+      border-top: 1px solid variables.$borderSubtle;
+    }
+
+    &__icon-btn {
+      @include t.flex-row(1, $inline: true);
+
+      padding: map.get(variables.$spacing, '1h') map.get(variables.$spacing, 3);
+      border: 1px solid variables.$borderSubtle;
+      border-radius: map.get(variables.$radius, 'pill');
+      background: variables.$bgSurface;
+      color: variables.$textSecondary;
+      font: inherit;
+      font-size: map.get(variables.$font-size, 'xs');
+      font-weight: map.get(variables.$font-weight, 'medium');
+      cursor: pointer;
+
+      &.is-active {
+        border-color: variables.$accentPrimary;
+        background: variables.$accentSoft;
+        color: variables.$accentPrimary;
+      }
+    }
+  }
+}

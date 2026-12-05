@@ -9,16 +9,16 @@ import {
 } from '@angular/core';
 
 @Component({
-  selector: 'bmw-skiplink',
+  selector: 'cn-skiplink',
   templateUrl: './skiplink.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
-    class: 'bmwSkiplink',
-    '[class.bmwSkiplink--visible]': 'visible()',
+    class: 'cnSkiplink',
+    '[class.cnSkiplink--visible]': 'visible()',
     '[class.is-focused]': 'focused()',
   },
 })
-export class BmwSkiplinkComponent {
+export class CnSkiplinkComponent {
   private readonly _document = inject(DOCUMENT);
 
   public readonly target = input<string>('#main');

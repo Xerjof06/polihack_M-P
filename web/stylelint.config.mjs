@@ -6,12 +6,12 @@ const ANY_EM = /(?:^|[\s(,+*/-])(?:0*[1-9]\d*(?:\.\d+)?|0*\.\d*[1-9]\d*)r?em\b/;
 
 export default {
   extends: ['stylelint-config-standard-scss'],
-  plugins: ['./tools/stylelint/bmw-plugin.mjs'],
+  plugins: ['./tools/stylelint/cozynest-plugin.mjs'],
   ignoreFiles: ['src/styles/1-settings/_variables.scss'],
   rules: {
     'selector-class-pattern': null,
-    'bmw/class-pattern': [BEM_PATTERN_SOURCE, { statePattern: STATE_PATTERN_SOURCE }],
-    'bmw/no-comment': true,
+    'cn/class-pattern': [BEM_PATTERN_SOURCE, { statePattern: STATE_PATTERN_SOURCE }],
+    'cn/no-comment': true,
     'declaration-no-important': true,
     'color-no-hex': true,
     'color-named': 'never',

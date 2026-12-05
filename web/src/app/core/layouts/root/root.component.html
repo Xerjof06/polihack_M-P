@@ -1,13 +1,20 @@
-<bmw-skiplink target="#main" label="Sari la conținutul principal" />
-<bmw-top-progress [active]="isLoading()" label="Se analizează diagnoza" />
-<bmw-announcer [pageTitle]="true" />
+<cn-skiplink target="#main" label="Sari la conținutul principal" />
+<cn-top-progress [active]="isLoading()" label="Se actualizează căutarea CozyNest" />
+<cn-announcer [pageTitle]="true" />
 
-<header class="bmwShell__header">
-  <div class="bmwShell__inner">
-    <div class="bmwShell__brand">BMW Connected Services Doctor</div>
+<header class="cnShell__header">
+  <div class="cnShell__inner">
+    <div class="cnShell__brand">
+      <span class="cnShell__brand-mark" aria-hidden="true">CN</span>
+      <span>CozyNest</span>
+    </div>
+    <div class="cnShell__meta">
+      <span class="cnShell__city-pill">Cluj-Napoca • Chirie &amp; Achiziție</span>
+      <cn-status [kind]="healthKind()" [label]="healthLabel()" />
+    </div>
   </div>
 </header>
 
-<main id="main" class="bmwShell__main bmwPage" tabindex="-1">
+<main id="main" class="cnShell__main cnPage" tabindex="-1">
   <router-outlet />
 </main>

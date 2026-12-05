@@ -1,12 +1,12 @@
 import { Directive, ElementRef, Injector, afterNextRender, inject } from '@angular/core';
 
 @Directive({
-  selector: 'form[bmwFocusFirstInvalid]',
+  selector: 'form[cnFocusFirstInvalid]',
   host: {
     '(ngSubmit)': 'onNgSubmit()',
   },
 })
-export class BmwFocusFirstInvalidDirective {
+export class CnFocusFirstInvalidDirective {
   private readonly _host = inject<ElementRef<HTMLFormElement>>(ElementRef);
   private readonly _injector = inject(Injector);
 

@@ -1,0 +1,87 @@
+@use 'sass:map';
+@use '../1-settings/variables' as variables;
+@use '../2-tools' as t;
+
+@layer components {
+  .cnPropertyDetail {
+    @include t.flex-col(4);
+
+    &__topbar {
+      @include t.flex-between(3);
+
+      flex-wrap: wrap;
+    }
+
+    &__hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+      gap: map.get(variables.$spacing, 4);
+      padding: map.get(variables.$spacing, 5);
+      border: 1px solid variables.$borderSubtle;
+      border-radius: map.get(variables.$radius, 'md');
+      background: variables.$bgSurface;
+      box-shadow: variables.$shadowCard;
+
+      @include t.respond-below(variables.$bp-tablet) {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    &__img {
+      width: 100%;
+      height: 290px;
+      object-fit: cover;
+      border-radius: map.get(variables.$radius, 'sm');
+      background: variables.$bgSubtle;
+    }
+
+    &__info {
+      @include t.flex-col(3);
+    }
+
+    &__title {
+      font-size: map.get(variables.$font-size, 'xl');
+      font-weight: map.get(variables.$font-weight, 'bold');
+      color: variables.$textPrimary;
+    }
+
+    &__address {
+      font-size: map.get(variables.$font-size, 'sm');
+      color: variables.$textSecondary;
+    }
+
+    &__specs {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: map.get(variables.$spacing, 2);
+    }
+
+    &__spec {
+      padding: map.get(variables.$spacing, 2) map.get(variables.$spacing, 3);
+      border-radius: map.get(variables.$radius, 'sm');
+      background: variables.$bgSubtle;
+      font-size: map.get(variables.$font-size, 'xs');
+      color: variables.$textSecondary;
+    }
+
+    &__redflags {
+      @include t.flex-col(2);
+
+      padding: map.get(variables.$spacing, 4);
+      border: 1px solid variables.$statusDanger;
+      border-radius: map.get(variables.$radius, 'md');
+      background: variables.$statusDangerBg;
+      color: variables.$statusDanger;
+
+      &.is-highlighted {
+        box-shadow: variables.$shadowFloat;
+      }
+    }
+
+    &__cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: map.get(variables.$spacing, 4);
+    }
+  }
+}

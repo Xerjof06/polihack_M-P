@@ -1,0 +1,343 @@
+using System.Text.Json;
+
+using CozyNest.Application.Agent;
+using CozyNest.Application.RealEstate;
+
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
+
+using OpenAI.Chat;
+
+namespace CozyNest.Infrastructure.Ai;
+
+internal sealed class OpenAiAgentLlmClient(
+    IConfiguration configuration,
+    ILogger<OpenAiAgentLlmClient> logger) : IAgentLlmClient
+{
+    private const string DefaultModel = "gpt-4o-mini";
+    private const string PlaceholderKey = "your_openai_api_key_here";
+
+    private static readonly JsonSerializerOptions _jsonOptions = new(JsonSerializerDefaults.Web);
+
+    private readonly string _apiKey = configuration["OpenAI:ApiKey"] ?? Environment.GetEnvironmentVariable("OPENAI_API_KEY") ?? string.Empty;
+    private readonly string _model = configuration["OpenAI:Model"] ?? DefaultModel;
+
+    public async Task<AgentTurnResult?> CompleteTurnAsync(
+        string userPrompt,
+        string? inspirationImageDataUrl,
+        AgUiSharedStateItem currentState,
+        ICozyNestAgentTools tools,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(currentState);
+        ArgumentNullException.ThrowIfNull(tools);
+
+        if (string.IsNullOrWhiteSpace(_apiKey)
+            || string.Equals(_apiKey, PlaceholderKey, StringComparison.Ordinal)
+            || _apiKey.StartsWith("PUNE_", StringComparison.OrdinalIgnoreCase))
+        {
+            logger.MissingOpenAiKey();
+
+            return null;
+        }
+
+        try
+        {
+            return await ExecuteChatCompletionAsync(userPrompt, inspirationImageDataUrl, currentState, tools, cancellationToken);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            logger.OpenAiCompletionFailed(ex);
+
+            return null;
+        }
+    }
+
+    private async Task<AgentTurnResult?> ExecuteChatCompletionAsync(
+        string userPrompt,
+        string? inspirationImageDataUrl,
+        AgUiSharedStateItem currentState,
+        ICozyNestAgentTools tools,
+        CancellationToken cancellationToken)
+    {
+        var client = new ChatClient(_model, _apiKey);
+        List<AgentToolCallRecord> executedTools = [];
+        List<object> a2uiPayloads = [];
+        AgUiSharedStateItem nextState = currentState;
+        AgentToolCallRecord? frontendAction = null;
+
+        string stateSummary = JsonSerializer.Serialize(new
+        {
+            currentState.Mode,
+            currentState.Filters,
+            currentState.FavoriteIds,
+            currentState.RejectedIds,
+            currentState.SelectedPropertyId,
+            currentState.ComparisonIds,
+            VisibleCount = currentState.Listings.Count,
+            VisibleTopIds = currentState.Listings.Take(5).Select(p => new { p.Id, p.Title, p.Price, p.NeighborhoodName }),
+        }, _jsonOptions);
+
+        List<ChatMessageContentPart> userParts =
+        [
+            ChatMessageContentPart.CreateTextPart($"Stare curentă UI: {stateSummary}\nCerere utilizator: {userPrompt}"),
+        ];
+
+        if (!string.IsNullOrWhiteSpace(inspirationImageDataUrl) && Uri.TryCreate(inspirationImageDataUrl, UriKind.Absolute, out Uri? imageUri))
+        {
+            userParts.Add(ChatMessageContentPart.CreateImagePart(imageUri));
+        }
+
+        List<ChatMessage> messages =
+        [
+            new SystemChatMessage(BuildSystemPrompt()),
+            new UserChatMessage(userParts),
+        ];
+
+        var options = new ChatCompletionOptions();
+
+        foreach (ChatTool tool in GetChatTools())
+        {
+            options.Tools.Add(tool);
+        }
+
+        ChatCompletion completion = await client.CompleteChatAsync(messages, options, cancellationToken);
+        int loopCount = 0;
+
+        while (completion.FinishReason == ChatFinishReason.ToolCalls && completion.ToolCalls.Count > 0 && loopCount < 4)
+        {
+            loopCount++;
+            messages.Add(new AssistantChatMessage(completion));
+
+            foreach (ChatToolCall call in completion.ToolCalls)
+            {
+                string argsJson = call.FunctionArguments.ToString();
+                (string toolJson, nextState, AgentToolCallRecord? clientAction) = await DispatchToolAsync(
+                    call.FunctionName,
+                    argsJson,
+                    nextState,
+                    tools,
+                    a2uiPayloads,
+                    cancellationToken);
+
+                executedTools.Add(new AgentToolCallRecord(call.FunctionName, argsJson, toolJson));
+
+                if (clientAction is not null)
+                {
+                    frontendAction = clientAction;
+                }
+
+                messages.Add(new ToolChatMessage(call.Id, toolJson));
+            }
+
+            completion = await client.CompleteChatAsync(messages, options, cancellationToken);
+        }
+
+        string reply = completion.Content.FirstOrDefault()?.Text?.Trim() ?? string.Empty;
+
+        if (string.IsNullOrWhiteSpace(reply))
+        {
+            return null;
+        }
+
+        a2uiPayloads.Add(new { type = "QuickChips", chips = nextState.QuickChips });
+
+        return new AgentTurnResult(reply, nextState, executedTools, a2uiPayloads, frontendAction);
+    }
+
+    private static async Task<(string ResultJson, AgUiSharedStateItem NextState, AgentToolCallRecord? ClientAction)> DispatchToolAsync(
+        string toolName,
+        string argsJson,
+        AgUiSharedStateItem state,
+        ICozyNestAgentTools tools,
+        List<object> a2uiPayloads,
+        CancellationToken cancellationToken)
+    {
+        using JsonDocument doc = string.IsNullOrWhiteSpace(argsJson) ? JsonDocument.Parse("{}") : JsonDocument.Parse(argsJson);
+        JsonElement root = doc.RootElement;
+
+        switch (toolName)
+        {
+            case CozyNestToolNames.SearchProperties:
+                {
+                    PropertyFilterQuery? parsedQuery = JsonSerializer.Deserialize<PropertyFilterQuery>(argsJson, _jsonOptions);
+                    PropertyFilterQuery effectiveQuery = (parsedQuery ?? state.Filters) with { ExcludeIds = state.RejectedIds };
+                    IReadOnlyList<PropertyResponseDto> results = await tools.SearchProperties(effectiveQuery, cancellationToken);
+                    AgUiSharedStateItem nextState = state with
+                    {
+                        Mode = effectiveQuery.Mode ?? state.Mode,
+                        Filters = effectiveQuery,
+                        Listings = results,
+                        ActiveView = "grid",
+                    };
+                    string resultJson = JsonSerializer.Serialize(new { count = results.Count, top = results.Take(5) }, _jsonOptions);
+                    var action = new AgentToolCallRecord(CozyNestToolNames.FrontendUpdateFilters, JsonSerializer.Serialize(effectiveQuery, _jsonOptions), "{}");
+
+                    return (resultJson, nextState, action);
+                }
+
+            case CozyNestToolNames.AnalyzePropertyPricing:
+                {
+                    string propertyId = root.TryGetProperty("propertyId", out JsonElement idEl) ? idEl.GetString() ?? string.Empty : string.Empty;
+                    PropertyAnalysisResponseDto? analysis = await tools.AnalyzePropertyPricing(propertyId, cancellationToken);
+
+                    if (analysis is null)
+                    {
+                        return ("{\"error\":\"not-found\"}", state, null);
+                    }
+
+                    a2uiPayloads.Add(new { type = "FairPriceCard", analysis = analysis.FairPrice });
+                    a2uiPayloads.Add(new { type = "TrueCostCard", breakdown = analysis.TrueCost });
+                    bool hasRedFlags = analysis.Property.RedFlags.Count > 0;
+                    AgUiSharedStateItem nextState = state with
+                    {
+                        SelectedPropertyId = propertyId,
+                        ActiveView = "detail",
+                        ActiveAnalysis = analysis,
+                        HighlightedRedFlagPropertyId = hasRedFlags ? propertyId : null,
+                    };
+                    AgentToolCallRecord action = hasRedFlags
+                        ? new AgentToolCallRecord(CozyNestToolNames.FrontendHighlightRedFlags, JsonSerializer.Serialize(new { propertyId, redFlags = analysis.Property.RedFlags }, _jsonOptions), "{}")
+                        : new AgentToolCallRecord(CozyNestToolNames.FrontendFocusProperty, JsonSerializer.Serialize(new { propertyId }, _jsonOptions), "{}");
+
+                    return (JsonSerializer.Serialize(analysis, _jsonOptions), nextState, action);
+                }
+
+            case CozyNestToolNames.GetNeighborhoodInsights:
+                {
+                    string neighborhoodId = root.TryGetProperty("neighborhoodId", out JsonElement idEl) ? idEl.GetString() ?? "gheorgheni" : "gheorgheni";
+                    NeighborhoodResponseDto? neighborhood = await tools.GetNeighborhoodInsights(neighborhoodId, cancellationToken);
+
+                    return (JsonSerializer.Serialize(neighborhood, _jsonOptions), state, null);
+                }
+
+            case CozyNestToolNames.CompareProperties:
+                {
+                    List<string> ids = [];
+
+                    if (root.TryGetProperty("propertyIds", out JsonElement idsEl) && idsEl.ValueKind == JsonValueKind.Array)
+                    {
+                        foreach (JsonElement item in idsEl.EnumerateArray())
+                        {
+                            if (item.ValueKind == JsonValueKind.String && item.GetString() is { } value)
+                            {
+                                ids.Add(value);
+                            }
+                        }
+                    }
+
+                    PropertyComparisonResponseDto? comparison = await tools.CompareProperties(ids, cancellationToken);
+
+                    if (comparison is null)
+                    {
+                        return ("{\"error\":\"invalid-comparison\"}", state, null);
+                    }
+
+                    a2uiPayloads.Add(new { type = "PropertyComparator", comparison });
+                    AgUiSharedStateItem nextState = state with
+                    {
+                        ComparisonIds = ids,
+                        ActiveView = "compare",
+                        ActiveComparison = comparison,
+                    };
+                    var action = new AgentToolCallRecord(CozyNestToolNames.FrontendOpenComparisonView, JsonSerializer.Serialize(new { propertyIds = ids }, _jsonOptions), "{}");
+
+                    return (JsonSerializer.Serialize(comparison, _jsonOptions), nextState, action);
+                }
+
+            default:
+                {
+                    string propertyId = root.TryGetProperty("propertyId", out JsonElement idEl) ? idEl.GetString() ?? string.Empty : string.Empty;
+                    ViewingBookingDraftItem? draft = await tools.PrepareViewingBooking(propertyId, null, cancellationToken);
+
+                    if (draft is null)
+                    {
+                        return ("{\"error\":\"not-found\"}", state, null);
+                    }
+
+                    a2uiPayloads.Add(new { type = "ViewingConfirmationForm", draft });
+                    AgUiSharedStateItem nextState = state with { SelectedPropertyId = propertyId, PendingViewingDraft = draft };
+                    var action = new AgentToolCallRecord(CozyNestToolNames.FrontendConfirmViewingBooking, JsonSerializer.Serialize(draft, _jsonOptions), "{}");
+
+                    return (JsonSerializer.Serialize(draft, _jsonOptions), nextState, action);
+                }
+        }
+    }
+
+    private static IReadOnlyList<ChatTool> GetChatTools() =>
+    [
+        ChatTool.CreateFunctionTool(
+            CozyNestToolNames.SearchProperties,
+            "Caută proprietăți din Cluj-Napoca în baza PostgreSQL după mod (rent/buy), buget maxim, camere, cartier, vibeTags, petFriendly, centralHeatingOnly și workFromHomeReady.",
+            BinaryData.FromString("""
+            {
+              "type": "object",
+              "properties": {
+                "mode": { "type": "string", "enum": ["rent", "buy"] },
+                "maxPrice": { "type": "number" },
+                "rooms": { "type": "integer" },
+                "neighborhoodId": { "type": "string" },
+                "vibeTags": { "type": "array", "items": { "type": "string" } },
+                "petFriendly": { "type": "boolean" },
+                "centralHeatingOnly": { "type": "boolean" },
+                "workFromHomeReady": { "type": "boolean" }
+              }
+            }
+            """)),
+        ChatTool.CreateFunctionTool(
+            CozyNestToolNames.AnalyzePropertyPricing,
+            "Calculează determinist prețul corect față de media cartierului, argumentul de negociere, costurile reale de iarnă/renovare și semnalele de risc.",
+            BinaryData.FromString("""
+            {
+              "type": "object",
+              "properties": {
+                "propertyId": { "type": "string" }
+              },
+              "required": ["propertyId"]
+            }
+            """)),
+        ChatTool.CreateFunctionTool(
+            CozyNestToolNames.GetNeighborhoodInsights,
+            "Returnează scorurile de dezvoltare, liniște, transport și proiectele viitoare pentru un cartier din Cluj-Napoca.",
+            BinaryData.FromString("""
+            {
+              "type": "object",
+              "properties": {
+                "neighborhoodId": { "type": "string" }
+              },
+              "required": ["neighborhoodId"]
+            }
+            """)),
+        ChatTool.CreateFunctionTool(
+            CozyNestToolNames.CompareProperties,
+            "Compară 2-3 proprietăți față în față după preț corect, cost real și scor cozy.",
+            BinaryData.FromString("""
+            {
+              "type": "object",
+              "properties": {
+                "propertyIds": { "type": "array", "items": { "type": "string" }, "minItems": 2, "maxItems": 3 }
+              },
+              "required": ["propertyIds"]
+            }
+            """)),
+        ChatTool.CreateFunctionTool(
+            CozyNestToolNames.PrepareViewingBooking,
+            "Pregătește o cerere de vizionare și un mesaj de negociere pentru aprobare umană (HITL).",
+            BinaryData.FromString("""
+            {
+              "type": "object",
+              "properties": {
+                "propertyId": { "type": "string" }
+              },
+              "required": ["propertyId"]
+            }
+            """)),
+    ];
+
+    private static string BuildSystemPrompt() => """
+        Ești CozyNest Agent, un consultant imobiliar cald, obiectiv și transparent pentru Cluj-Napoca.
+        Răspunde EXCLUSIV în limba română, concis (2-4 fraze), fără jargon inutil.
+        Nu inventa niciodată prețuri, procente sau costuri de utilități — apelează întotdeauna uneltele deterministe puse la dispoziție.
+        Când utilizatorul încarcă o fotografie de inspirație, extrage tag-uri de vibe (ex: cozy, scandinavian, bright, modern, quiet) și apelează searchProperties.
+        """;
+}

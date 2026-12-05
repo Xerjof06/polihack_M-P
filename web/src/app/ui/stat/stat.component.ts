@@ -2,16 +2,16 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { StatStatus } from '../ui.types';
 
 @Component({
-  selector: 'bmw-stat',
+  selector: 'cn-stat',
   templateUrl: './stat.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
-    class: 'bmwStat',
-    '[class.bmwStat--warn]': "status() === 'warn'",
-    '[class.bmwStat--crit]': "status() === 'crit'",
+    class: 'cnStat',
+    '[class.cnStat--warn]': "status() === 'warn'",
+    '[class.cnStat--crit]': "status() === 'crit'",
   },
 })
-export class BmwStatComponent {
+export class CnStatComponent {
   public readonly label = input<string>('Metric');
   public readonly value = input<string>('--');
   public readonly subtext = input<string>('');

@@ -1,0 +1,71 @@
+@use 'sass:map';
+@use '../1-settings/variables' as variables;
+@use '../2-tools' as t;
+
+@layer components {
+  .cnA2uiCard {
+    @include t.flex-col(2);
+
+    padding: map.get(variables.$spacing, 4);
+    border: 1px solid variables.$borderSubtle;
+    border-radius: map.get(variables.$radius, 'md');
+    background: variables.$bgSurface;
+    box-shadow: variables.$shadowCard;
+
+    &__header {
+      @include t.flex-between(2);
+    }
+
+    &__title {
+      font-size: map.get(variables.$font-size, 'sm');
+      font-weight: map.get(variables.$font-weight, 'bold');
+      color: variables.$textPrimary;
+    }
+
+    &__badge {
+      padding: map.get(variables.$spacing, 1) map.get(variables.$spacing, 2);
+      border-radius: map.get(variables.$radius, 'pill');
+      background: variables.$accentSoft;
+      color: variables.$accentPrimary;
+      font-size: map.get(variables.$font-size, 'xs');
+      font-weight: map.get(variables.$font-weight, 'semibold');
+    }
+
+    &__row {
+      @include t.flex-between(2);
+
+      font-size: map.get(variables.$font-size, 'xs');
+      color: variables.$textSecondary;
+    }
+
+    &__strong {
+      font-weight: map.get(variables.$font-weight, 'semibold');
+      color: variables.$textPrimary;
+    }
+
+    &__list {
+      margin: 0;
+      padding-left: map.get(variables.$spacing, 4);
+      font-size: map.get(variables.$font-size, 'xs');
+      color: variables.$textSecondary;
+    }
+
+    &__input,
+    &__textarea {
+      width: 100%;
+      padding: map.get(variables.$spacing, 2);
+      border: 1px solid variables.$borderStrong;
+      border-radius: map.get(variables.$radius, 'sm');
+      background: variables.$bgSurface;
+      color: variables.$textPrimary;
+      font: inherit;
+      font-size: map.get(variables.$font-size, 'xs');
+    }
+
+    &__actions {
+      @include t.flex-row(2);
+
+      margin-top: map.get(variables.$spacing, 1);
+    }
+  }
+}

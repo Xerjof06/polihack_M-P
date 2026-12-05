@@ -15,7 +15,7 @@ const colors = {
   bold: '\x1b[1m',
 };
 
-console.log(`${colors.cyan}${colors.bold}⚡ [Hackathon Fast Contract Tests] Verificare Dataset-uri CarData & KB...${colors.reset}\n`);
+console.log(`${colors.cyan}${colors.bold}⚡ [CozyNest Contract Tests] Verificare Dataset-uri Cluj-Napoca & Contracte...${colors.reset}\n`);
 
 let failed = false;
 
@@ -28,33 +28,34 @@ function assert(condition, message) {
   }
 }
 
-// 1. Verify CarData Telemetry Dataset
-const carDataPath = path.join(rootDir, 'shared/datasets/cardata-telemetry.json');
+const neighborhoodsPath = path.join(rootDir, 'shared/datasets/cluj-neighborhoods.json');
 try {
-  const vehicles = JSON.parse(fs.readFileSync(carDataPath, 'utf8'));
-  assert(Array.isArray(vehicles) && vehicles.length >= 3, 'cardata-telemetry.json: 3 profiluri BMW CarData definite');
-  for (const v of vehicles) {
-    assert(v.id && v.model && v.osVersion && v.country && typeof v.lastSyncHoursAgo === 'number', `Vehicul CarData '${v.model || v.id}': telemetrie completa`);
+  const neighborhoods = JSON.parse(fs.readFileSync(neighborhoodsPath, 'utf8'));
+  assert(Array.isArray(neighborhoods) && neighborhoods.length >= 6, 'cluj-neighborhoods.json: minim 6 cartiere din Cluj-Napoca definite');
+  for (const n of neighborhoods) {
+    assert(
+      n.id && n.name && n.city === 'Cluj-Napoca' && typeof n.avgRentPerSqm === 'number' && typeof n.avgBuyPerSqm === 'number',
+      `Cartier '${n.name || n.id}': medii de preț și scoruri complete`,
+    );
   }
 } catch (err) {
-  assert(false, `Eroare la citirea cardata-telemetry.json: ${err.message}`);
+  assert(false, `Eroare la citirea cluj-neighborhoods.json: ${err.message}`);
 }
 
-// 2. Verify BMW Knowledge Base Dataset
-const kbPath = path.join(rootDir, 'shared/datasets/bmw-knowledge-base.json');
+const propertiesPath = path.join(rootDir, 'shared/datasets/cluj-properties.json');
 try {
-  const articles = JSON.parse(fs.readFileSync(kbPath, 'utf8'));
-  assert(Array.isArray(articles) && articles.length >= 4, 'bmw-knowledge-base.json: minim 4 cazuri documentate in baza RAG');
-  for (const art of articles) {
-    assert(art.id && art.title && art.rootCause && Array.isArray(art.resolutionSteps), `Articol KB '${art.id}': structura completa`);
-  }
+  const properties = JSON.parse(fs.readFileSync(propertiesPath, 'utf8'));
+  assert(Array.isArray(properties) && properties.length >= 25, 'cluj-properties.json: minim 25 apartamente realiste definite');
+  assert(properties.some(p => p.mode === 'rent') && properties.some(p => p.mode === 'buy'), 'cluj-properties.json: conține atât chirii cât și vânzări');
+  assert(properties.some(p => Array.isArray(p.vibeTags) && p.vibeTags.includes('outdated-furniture')), 'cluj-properties.json: conține exemple cu mobilier învechit pentru filtrare vibe');
+  assert(properties.some(p => Array.isArray(p.redFlags) && p.redFlags.length >= 2), 'cluj-properties.json: conține exemple capcană cu red flags');
 } catch (err) {
-  assert(false, `Eroare la citirea bmw-knowledge-base.json: ${err.message}`);
+  assert(false, `Eroare la citirea cluj-properties.json: ${err.message}`);
 }
 
 console.log(`\n--------------------------------------------------`);
 if (!failed) {
-  console.log(`${colors.green}${colors.bold}✔ SUCCES: Toate dataset-urile si contractele sunt sincronizate 100%!${colors.reset}`);
+  console.log(`${colors.green}${colors.bold}✔ SUCCES: Toate dataset-urile si contractele CozyNest sunt sincronizate 100%!${colors.reset}`);
   process.exit(0);
 } else {
   console.log(`${colors.red}${colors.bold}✖ EROARE: Au fost detectate neconcordante in dataset-uri!${colors.reset}`);

@@ -13,34 +13,34 @@ import { checkTemplate, checkHostMetadata } from '../lint/check-template-classes
 const webDir = fileURLToPath(new URL('../..', import.meta.url));
 
 describe('class pattern', () => {
-  it('accepts valid bmw BEM and state classes', () => {
-    expect(BEM_PATTERN_SOURCE).toContain('^bmw[A-Z]');
+  it('accepts valid cn BEM and state classes', () => {
+    expect(BEM_PATTERN_SOURCE).toContain('^cn[A-Z]');
     expect(STATE_PATTERN_SOURCE).toBe('^(is|has)-[a-z][a-zA-Z0-9]*$');
-    expect(isValidClass('bmwButton')).toBe(true);
-    expect(isValidClass('bmwButton--primary')).toBe(true);
-    expect(isValidClass('bmwDiagnosis__action-card')).toBe(true);
+    expect(isValidClass('cnButton')).toBe(true);
+    expect(isValidClass('cnButton--primary')).toBe(true);
+    expect(isValidClass('cnPropertyCard__price-row')).toBe(true);
     expect(isValidClass('is-loading')).toBe(true);
     expect(CLASS_PATTERN.test('has-error')).toBe(true);
   });
 
   it('rejects kebab-case or invalid BEM classes', () => {
-    expect(isValidClass('bmw-button')).toBe(false);
-    expect(isValidClass('bmwButton__Title')).toBe(false);
-    expect(isValidClass('bmwButton__a__b')).toBe(false);
-    expect(isValidClass('bmwButton__a--b')).toBe(false);
+    expect(isValidClass('cn-button')).toBe(false);
+    expect(isValidClass('cnButton__Title')).toBe(false);
+    expect(isValidClass('cnButton__a__b')).toBe(false);
+    expect(isValidClass('cnButton__a--b')).toBe(false);
   });
 });
 
 describe('checkTemplate', () => {
   it('detects invalid class names and dynamic bindings', () => {
-    expect(checkTemplate('<div class="bmwCard is-active"></div>', 'test.html')).toEqual([]);
+    expect(checkTemplate('<div class="cnCard is-active"></div>', 'test.html')).toEqual([]);
     expect(checkTemplate('<div class="bad-class"></div>', 'test.html')).toHaveLength(1);
     expect(checkTemplate('<div [ngClass]="x"></div>', 'test.html')[0].reason).toBe('dynamic');
   });
 
   it('validates host metadata classes', () => {
     expect(
-      checkHostMetadata("host: { class: 'bmwCard', '[class.is-loading]': 'x()' }", 'a.ts'),
+      checkHostMetadata("host: { class: 'cnCard', '[class.is-loading]': 'x()' }", 'a.ts'),
     ).toEqual([]);
     expect(checkHostMetadata("host: { class: 'bad-host' }", 'a.ts')).toHaveLength(1);
   });

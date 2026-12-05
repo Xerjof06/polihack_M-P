@@ -1,0 +1,66 @@
+<div class="cnCompare__header">
+  <div>
+    <h1 class="cnCompare__title">Comparație obiectivă</h1>
+    <p>{{ comparison().summary }}</p>
+  </div>
+  <cn-button size="sm" label="← Înapoi la listă" (click)="backToGrid.emit()" />
+</div>
+
+<div class="cnCompare__grid">
+  @for (item of comparison().items; track item.property.id) {
+    <article class="cnCompare__col">
+      <h2>{{ item.property.title }}</h2>
+      <p>{{ item.neighborhood.name }} • {{ item.property.sqm }} mp</p>
+
+      @if (item.property.id === comparison().bestValuePropertyId) {
+        <span class="cnCompare__winner">Cel mai bun raport preț/piață</span>
+      }
+      @if (item.property.id === comparison().coziestPropertyId) {
+        <span class="cnCompare__winner">Cel mai cozy</span>
+      }
+
+      <div class="cnCompare__row">
+        <span class="cnCompare__label">Preț listat</span>
+        <span class="cnCompare__val">{{ item.property.price }} EUR</span>
+      </div>
+      <div class="cnCompare__row">
+        <span class="cnCompare__label">Delta vs. mediană</span>
+        <span class="cnCompare__val">{{ item.fairPrice.deltaPercent }}%</span>
+      </div>
+      <div class="cnCompare__row">
+        <span class="cnCompare__label">
+          {{ item.trueCost.mode === 'rent' ? 'Cost real iarnă/lună' : 'Estimare renovare' }}
+        </span>
+        <span class="cnCompare__val">
+          {{
+            item.trueCost.mode === 'rent'
+              ? item.trueCost.totalMonthlyRentCost + ' EUR'
+              : item.trueCost.estimatedRenovationCost + ' EUR'
+          }}
+        </span>
+      </div>
+      <div class="cnCompare__row">
+        <span class="cnCompare__label">Scor cozy / lumină</span>
+        <span class="cnCompare__val">
+          {{ item.property.cozyScore }}/10 • {{ item.property.naturalLightScore }}/10
+        </span>
+      </div>
+      <div class="cnCompare__row">
+        <span class="cnCompare__label">Potențial zonă</span>
+        <span class="cnCompare__val">{{ item.neighborhood.developmentPotentialScore }}/10</span>
+      </div>
+      <div class="cnCompare__row">
+        <span class="cnCompare__label">Semnale de risc</span>
+        <span class="cnCompare__val">{{ item.property.redFlags.length }}</span>
+      </div>
+
+      <cn-button
+        size="sm"
+        variant="primary"
+        [block]="true"
+        label="Deschide analiza completă"
+        (click)="selectProperty.emit(item.property.id)"
+      />
+    </article>
+  }
+</div>

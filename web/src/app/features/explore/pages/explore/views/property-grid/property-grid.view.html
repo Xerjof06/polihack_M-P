@@ -1,0 +1,127 @@
+<div class="cnPropertyGrid__header">
+  <div>
+    <h1 class="cnPropertyGrid__title">Locuințe filtrate în Cluj-Napoca</h1>
+    <p class="cnPropertyGrid__subtitle">
+      {{ properties().length }} proprietăți afișate • Preț corect calculat determinist
+    </p>
+  </div>
+</div>
+
+@if (loading()) {
+  <div class="cnPropertyGrid__items">
+    @for (slot of [1, 2, 3, 4]; track slot) {
+      <cn-skeleton kind="block" />
+    }
+  </div>
+} @else if (properties().length === 0) {
+  <div class="cnPropertyGrid__empty">
+    <p>Nicio locuință nu corespunde tuturor filtrelor curente.</p>
+    <cn-button variant="primary" label="Resetează filtrele" (click)="resetFilters.emit()" />
+  </div>
+} @else {
+  <div class="cnPropertyGrid__items">
+    @for (item of properties(); track item.id) {
+      <article class="cnPropertyCard" [class.is-highlighted]="highlightedId() === item.id">
+        <div
+          class="cnPropertyCard__media"
+          role="button"
+          tabindex="0"
+          [attr.aria-label]="'Vezi detalii pentru ' + item.title"
+          (click)="selectProperty.emit(item.id)"
+          (keydown.enter)="selectProperty.emit(item.id)"
+        >
+          @if (item.images.length > 0) {
+            <img
+              class="cnPropertyCard__img"
+              [src]="item.images[0]"
+              [alt]="item.title"
+              loading="lazy"
+            />
+          }
+          <div class="cnPropertyCard__badges">
+            <span class="cnPropertyCard__vibe">Vibe {{ item.vibeMatchPercent }}%</span>
+            <button
+              type="button"
+              class="cnPropertyCard__dismiss"
+              [attr.aria-label]="'Respinge ' + item.title"
+              (click)="dismissProperty.emit(item.id); $event.stopPropagation()"
+            >
+              ✕
+            </button>
+          </div>
+        </div>
+
+        <div class="cnPropertyCard__body">
+          <div class="cnPropertyCard__price-row">
+            <span class="cnPropertyCard__price">
+              {{ item.price }} {{ item.mode === 'rent' ? 'EUR/lună' : 'EUR' }}
+            </span>
+            <span
+              class="cnPropertyCard__verdict"
+              [class.is-ok]="
+                item.fairPriceVerdict === 'great_deal' || item.fairPriceVerdict === 'fair'
+              "
+              [class.is-warn]="item.fairPriceVerdict === 'slightly_overpriced'"
+              [class.is-danger]="
+                item.fairPriceVerdict === 'overpriced' ||
+                item.fairPriceVerdict === 'suspicious_red_flags'
+              "
+            >
+              {{ verdictLabel(item.fairPriceVerdict) }}
+            </span>
+          </div>
+
+          <h2
+            class="cnPropertyCard__title"
+            role="button"
+            tabindex="0"
+            (click)="selectProperty.emit(item.id)"
+            (keydown.enter)="selectProperty.emit(item.id)"
+          >
+            {{ item.title }}
+          </h2>
+
+          <p class="cnPropertyCard__meta">
+            {{ item.neighborhoodName }} • {{ item.sqm }} mp • {{ item.rooms }} cam • Etaj
+            {{ item.floor }}/{{ item.totalFloors }}
+            {{ item.hasElevator ? '(lift)' : '(fără lift)' }}
+          </p>
+
+          <div class="cnPropertyCard__tags">
+            <span class="cnPropertyCard__tag">{{ heatingLabel(item.heatingType) }}</span>
+            @if (item.petFriendly) {
+              <span class="cnPropertyCard__tag">Pet-friendly</span>
+            }
+            @for (tag of item.vibeTags.slice(0, 2); track tag) {
+              <span class="cnPropertyCard__tag">{{ tag }}</span>
+            }
+          </div>
+
+          @if (item.redFlags.length > 0) {
+            <div class="cnPropertyCard__flag">⚠ {{ item.redFlags[0] }}</div>
+          }
+
+          <div class="cnPropertyCard__footer">
+            <button
+              type="button"
+              class="cnPropertyCard__icon-btn"
+              [class.is-active]="isFavorite(item.id)"
+              (click)="toggleFavorite.emit(item.id)"
+            >
+              {{ isFavorite(item.id) ? '♥ Salvat' : '♡ Favorit' }}
+            </button>
+
+            <button
+              type="button"
+              class="cnPropertyCard__icon-btn"
+              [class.is-active]="isCompared(item.id)"
+              (click)="toggleCompare.emit(item.id)"
+            >
+              {{ isCompared(item.id) ? '✓ În comparație' : '+ Compară' }}
+            </button>
+          </div>
+        </div>
+      </article>
+    }
+  </div>
+}

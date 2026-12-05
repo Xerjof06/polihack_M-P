@@ -10,8 +10,8 @@ import { MESSAGES } from '../lint/import-rules.mjs';
 const webDir = fileURLToPath(new URL('../..', import.meta.url));
 const appDir = path.join(webDir, 'src', 'app');
 const testDir = path.join(webDir, 'src', 'test');
-const BOUNDARIES = 'bmw-imports/boundaries';
-const WALK = 'bmw-imports/no-parent-walk';
+const BOUNDARIES = 'cn-imports/boundaries';
+const WALK = 'cn-imports/no-parent-walk';
 const PARENT_IMPORT = /(?:\bfrom\s+|\bimport\s*\(\s*|^\s*import\s+)['"`](\.\.\/[^'"`]*)['"`]/gm;
 
 function walkFiles(dir, acc = []) {
@@ -50,7 +50,7 @@ describe('ESLint import boundary rules', () => {
   let eslint;
 
   beforeAll(() => {
-    root = fs.mkdtempSync(path.join(os.tmpdir(), 'bmw-imports-'));
+    root = fs.mkdtempSync(path.join(os.tmpdir(), 'cn-imports-'));
     const fixtures = {
       'src/app/features/a/cross.ts': "import { B } from '@App/features/b/constants';",
       'src/app/ui/x/core-alias.ts': "import { C } from '@Core/constants';",

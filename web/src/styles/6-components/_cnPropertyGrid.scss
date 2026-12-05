@@ -1,0 +1,43 @@
+@use 'sass:map';
+@use '../1-settings/variables' as variables;
+@use '../2-tools' as t;
+
+@layer components {
+  .cnPropertyGrid {
+    @include t.flex-col(4);
+
+    &__header {
+      @include t.flex-between(3);
+
+      flex-wrap: wrap;
+    }
+
+    &__title {
+      font-size: map.get(variables.$font-size, 'lg');
+      font-weight: map.get(variables.$font-weight, 'bold');
+      color: variables.$textPrimary;
+    }
+
+    &__subtitle {
+      font-size: map.get(variables.$font-size, 'sm');
+      color: variables.$textSecondary;
+    }
+
+    &__items {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: map.get(variables.$spacing, 4);
+    }
+
+    &__empty {
+      @include t.flex-col(3);
+
+      align-items: center;
+      text-align: center;
+      padding: map.get(variables.$spacing, 8);
+      border: 1px dashed variables.$borderStrong;
+      border-radius: map.get(variables.$radius, 'md');
+      background: variables.$bgSurface;
+    }
+  }
+}

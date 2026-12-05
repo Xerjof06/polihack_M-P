@@ -1,6 +1,6 @@
-# BMW TechWorks Copilot Web
+# CozyNest Web
 
-Angular 22 standalone frontend with Signal API, Reactive Forms, ITCSS Dark Cockpit styling, and ESLint/Stylelint/Prettier tooling.
+Angular 22 standalone frontend using native Angular Signals, `@copilotkit/angular` for AG-UI / A2UI & HITL workflows, warm CozyNest ITCSS styling, and ESLint/Stylelint/Prettier tooling.
 
 ## Commands
 
@@ -16,4 +16,4 @@ pnpm -C web format:check
 
 ## Coding guidelines
 
-Every change under `web/` follows [docs/coding-guidelines.md](docs/coding-guidelines.md).
+Every change under `web/` follows [docs/coding-guidelines.md](web/docs/coding-guidelines.md).

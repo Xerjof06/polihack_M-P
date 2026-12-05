@@ -1,14 +1,14 @@
 import { ChangeDetectionStrategy, Component, booleanAttribute, input } from '@angular/core';
 
 @Component({
-  selector: 'bmw-card',
+  selector: 'cn-card',
   templateUrl: './card.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
-    class: 'bmwCard',
-    '[class.bmwCard--raised]': 'raised()',
+    class: 'cnCard',
+    '[class.cnCard--raised]': 'raised()',
   },
 })
-export class BmwCardComponent {
+export class CnCardComponent {
   public readonly raised = input<boolean, unknown>(false, { transform: booleanAttribute });
 }

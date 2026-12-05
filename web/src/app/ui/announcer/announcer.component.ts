@@ -12,14 +12,14 @@ import {
 } from '@angular/core';
 
 @Component({
-  selector: 'bmw-announcer',
+  selector: 'cn-announcer',
   templateUrl: './announcer.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
-    class: 'bmwAnnouncer',
+    class: 'cnAnnouncer',
   },
 })
-export class BmwAnnouncerComponent implements OnInit {
+export class CnAnnouncerComponent implements OnInit {
   private readonly _liveAnnouncer = inject(LiveAnnouncer);
   private readonly _document = inject(DOCUMENT);
   private readonly _destroyRef = inject(DestroyRef);

@@ -1,0 +1,140 @@
+using System.Text.Json;
+
+using CozyNest.Domain.RealEstate;
+
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
+
+namespace CozyNest.Infrastructure.Persistence;
+
+public sealed class CozyNestDbContext(DbContextOptions<CozyNestDbContext> options) : DbContext(options)
+{
+    private static readonly JsonSerializerOptions _jsonOptions = new(JsonSerializerDefaults.Web);
+
+    public DbSet<Neighborhood> Neighborhoods => Set<Neighborhood>();
+
+    public DbSet<PropertyListing> Properties => Set<PropertyListing>();
+
+    public DbSet<ViewingRequest> ViewingRequests => Set<ViewingRequest>();
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        ArgumentNullException.ThrowIfNull(modelBuilder);
+
+        bool isNpgsql = string.Equals(Database.ProviderName, "Npgsql.EntityFrameworkCore.PostgreSQL", StringComparison.Ordinal);
+
+        ConfigureNeighborhood(modelBuilder.Entity<Neighborhood>(), isNpgsql);
+        ConfigureProperty(modelBuilder.Entity<PropertyListing>(), isNpgsql);
+        ConfigureViewingRequest(modelBuilder.Entity<ViewingRequest>());
+    }
+
+    private static void ConfigureNeighborhood(EntityTypeBuilder<Neighborhood> entity, bool isNpgsql)
+    {
+        entity.ToTable("neighborhoods");
+        entity.HasKey(n => n.Id);
+
+        entity.Property(n => n.Id).HasColumnName("id").IsRequired();
+        entity.Property(n => n.Name).HasColumnName("name").IsRequired();
+        entity.Property(n => n.City).HasColumnName("city").IsRequired();
+        entity.Property(n => n.AvgRentPerSqm).HasColumnName("avg_rent_per_sqm").HasPrecision(10, 2);
+        entity.Property(n => n.AvgBuyPerSqm).HasColumnName("avg_buy_per_sqm").HasPrecision(10, 2);
+        entity.Property(n => n.DevelopmentPotentialScore).HasColumnName("development_potential_score");
+        entity.Property(n => n.QuietnessScore).HasColumnName("quietness_score");
+        entity.Property(n => n.TransitScore).HasColumnName("transit_score");
+
+        PropertyBuilder<IReadOnlyList<string>> upcoming = entity.Property(n => n.UpcomingProjects)
+            .HasColumnName("upcoming_projects")
+            .HasConversion(StringListConverter(), StringListComparer());
+
+        if (isNpgsql)
+        {
+            upcoming.HasColumnType("jsonb");
+        }
+    }
+
+    private static void ConfigureProperty(EntityTypeBuilder<PropertyListing> entity, bool isNpgsql)
+    {
+        entity.ToTable("properties");
+        entity.HasKey(p => p.Id);
+
+        entity.Property(p => p.Id).HasColumnName("id").IsRequired();
+        entity.Property(p => p.Title).HasColumnName("title").IsRequired();
+        entity.Property(p => p.Mode).HasColumnName("mode").IsRequired();
+        entity.Property(p => p.Price).HasColumnName("price").HasPrecision(12, 2);
+        entity.Property(p => p.Sqm).HasColumnName("sqm");
+        entity.Property(p => p.Rooms).HasColumnName("rooms");
+        entity.Property(p => p.Floor).HasColumnName("floor");
+        entity.Property(p => p.TotalFloors).HasColumnName("total_floors");
+        entity.Property(p => p.HasElevator).HasColumnName("has_elevator");
+        entity.Property(p => p.BuildYear).HasColumnName("build_year");
+        entity.Property(p => p.NeighborhoodId).HasColumnName("neighborhood_id").IsRequired();
+        entity.Property(p => p.Address).HasColumnName("address").IsRequired();
+        entity.Property(p => p.Lat).HasColumnName("lat");
+        entity.Property(p => p.Lng).HasColumnName("lng");
+        entity.Property(p => p.HeatingType).HasColumnName("heating_type").IsRequired();
+        entity.Property(p => p.Insulated).HasColumnName("insulated");
+        entity.Property(p => p.PetFriendly).HasColumnName("pet_friendly");
+        entity.Property(p => p.WorkFromHomeReady).HasColumnName("work_from_home_ready");
+        entity.Property(p => p.NaturalLightScore).HasColumnName("natural_light_score");
+        entity.Property(p => p.CozyScore).HasColumnName("cozy_score");
+        entity.Property(p => p.Description).HasColumnName("description").IsRequired();
+        entity.Property(p => p.OwnerContact).HasColumnName("owner_contact").IsRequired();
+
+        PropertyBuilder<IReadOnlyList<string>> vibeTags = entity.Property(p => p.VibeTags)
+            .HasColumnName("vibe_tags")
+            .HasConversion(StringListConverter(), StringListComparer());
+        PropertyBuilder<IReadOnlyList<string>> images = entity.Property(p => p.Images)
+            .HasColumnName("images")
+            .HasConversion(StringListConverter(), StringListComparer());
+        PropertyBuilder<IReadOnlyList<string>> redFlags = entity.Property(p => p.RedFlags)
+            .HasColumnName("red_flags")
+            .HasConversion(StringListConverter(), StringListComparer());
+
+        if (isNpgsql)
+        {
+            vibeTags.HasColumnType("jsonb");
+            images.HasColumnType("jsonb");
+            redFlags.HasColumnType("jsonb");
+        }
+
+        entity.HasOne(p => p.Neighborhood)
+            .WithMany()
+            .HasForeignKey(p => p.NeighborhoodId)
+            .OnDelete(DeleteBehavior.Restrict);
+    }
+
+    private static void ConfigureViewingRequest(EntityTypeBuilder<ViewingRequest> entity)
+    {
+        entity.ToTable("viewing_requests");
+        entity.HasKey(v => v.Id);
+
+        entity.Property(v => v.Id).HasColumnName("id");
+        entity.Property(v => v.PropertyId).HasColumnName("property_id").IsRequired();
+        entity.Property(v => v.UserId).HasColumnName("user_id").IsRequired();
+        entity.Property(v => v.ProposedDateTime).HasColumnName("proposed_date_time");
+        entity.Property(v => v.ProposedPrice).HasColumnName("proposed_price").HasPrecision(12, 2);
+        entity.Property(v => v.MessageToOwner).HasColumnName("message_to_owner").IsRequired();
+        entity.Property(v => v.Status).HasColumnName("status").IsRequired();
+        entity.Property(v => v.CreatedAt).HasColumnName("created_at");
+
+        entity.HasOne(v => v.Property)
+            .WithMany()
+            .HasForeignKey(v => v.PropertyId)
+            .OnDelete(DeleteBehavior.Cascade);
+    }
+
+    private static ValueConverter<IReadOnlyList<string>, string> StringListConverter() =>
+        new(
+            list => JsonSerializer.Serialize(list, _jsonOptions),
+            json => string.IsNullOrWhiteSpace(json)
+                ? Array.Empty<string>()
+                : JsonSerializer.Deserialize<string[]>(json, _jsonOptions) ?? Array.Empty<string>());
+
+    private static ValueComparer<IReadOnlyList<string>> StringListComparer() =>
+        new(
+            (left, right) => (left ?? Array.Empty<string>()).SequenceEqual(right ?? Array.Empty<string>(), StringComparer.Ordinal),
+            list => list.Aggregate(0, (hash, item) => HashCode.Combine(hash, item.GetHashCode(StringComparison.Ordinal))),
+            list => list.ToArray());
+}

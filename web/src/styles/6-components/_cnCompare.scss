@@ -1,0 +1,64 @@
+@use 'sass:map';
+@use '../1-settings/variables' as variables;
+@use '../2-tools' as t;
+
+@layer components {
+  .cnCompare {
+    @include t.flex-col(4);
+
+    &__header {
+      @include t.flex-between(3);
+
+      flex-wrap: wrap;
+    }
+
+    &__title {
+      font-size: map.get(variables.$font-size, 'lg');
+      font-weight: map.get(variables.$font-weight, 'bold');
+      color: variables.$textPrimary;
+    }
+
+    &__grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: map.get(variables.$spacing, 4);
+    }
+
+    &__col {
+      @include t.flex-col(3);
+
+      padding: map.get(variables.$spacing, 4);
+      border: 1px solid variables.$borderSubtle;
+      border-radius: map.get(variables.$radius, 'md');
+      background: variables.$bgSurface;
+      box-shadow: variables.$shadowCard;
+    }
+
+    &__winner {
+      display: inline-block;
+      padding: map.get(variables.$spacing, 1) map.get(variables.$spacing, 2);
+      border-radius: map.get(variables.$radius, 'pill');
+      background: variables.$statusOkBg;
+      color: variables.$statusOk;
+      font-size: map.get(variables.$font-size, 'xs');
+      font-weight: map.get(variables.$font-weight, 'semibold');
+    }
+
+    &__row {
+      @include t.flex-between(2);
+
+      padding-top: map.get(variables.$spacing, 2);
+      border-top: 1px solid variables.$borderSubtle;
+      font-size: map.get(variables.$font-size, 'sm');
+    }
+
+    &__label {
+      color: variables.$textSecondary;
+    }
+
+    &__val {
+      font-weight: map.get(variables.$font-weight, 'semibold');
+      color: variables.$textPrimary;
+    }
+  }
+}

@@ -21,4 +21,7 @@ How the API answers a request it refuses: the body, the codes, the field list an
 | `too-long` | `[MaxLength]` validation error. |
 | `too-short` | `[MinLength]` validation error. |
 | `invalid-value` | Any other validation attribute or binding failure. |
-| `vehicle-not-found` | Requested vehicle profile does not exist (`422`). |
+| `property-not-found` | Requested property does not exist (`422`). |
+| `neighborhood-not-found` | Requested neighborhood does not exist (`422`). |
+| `invalid-comparison-count` | Comparison request does not contain 2-3 unique property IDs (`422`). |
+| `viewing-not-found` | Requested viewing request does not exist (`422`). |

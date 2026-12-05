@@ -151,6 +151,6 @@ const noParentWalk = {
 };
 
 export default {
-  meta: { name: 'bmw-imports' },
+  meta: { name: 'cn-imports' },
   rules: { boundaries, 'no-parent-walk': noParentWalk },
 };

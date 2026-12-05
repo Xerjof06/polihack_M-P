@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/CozyNest.Api/CozyNest.Api.csproj" />
+    <Project Path="src/CozyNest.Application/CozyNest.Application.csproj" />
+    <Project Path="src/CozyNest.Domain/CozyNest.Domain.csproj" />
+    <Project Path="src/CozyNest.Infrastructure/CozyNest.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/CozyNest.Api.Tests/CozyNest.Api.Tests.csproj" />
+    <Project Path="tests/CozyNest.Application.Tests/CozyNest.Application.Tests.csproj" />
+    <Project Path="tests/CozyNest.Domain.Tests/CozyNest.Domain.Tests.csproj" />
+  </Folder>
+</Solution>

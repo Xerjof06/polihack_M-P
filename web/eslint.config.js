@@ -3,7 +3,7 @@ const eslint = require('@eslint/js');
 const { defineConfig } = require('eslint/config');
 const tseslint = require('typescript-eslint');
 const angular = require('angular-eslint');
-const bmwImports = require('./tools/lint/import-rules.mjs').default;
+const cnImports = require('./tools/lint/import-rules.mjs').default;
 
 module.exports = defineConfig([
   {
@@ -56,7 +56,7 @@ module.exports = defineConfig([
         'error',
         {
           type: 'attribute',
-          prefix: 'bmw',
+          prefix: 'cn',
           style: 'camelCase',
         },
       ],
@@ -64,7 +64,7 @@ module.exports = defineConfig([
         'error',
         {
           type: 'element',
-          prefix: 'bmw',
+          prefix: 'cn',
           style: 'kebab-case',
         },
       ],
@@ -95,17 +95,17 @@ module.exports = defineConfig([
   },
   {
     files: ['src/app/**/*.ts'],
-    plugins: { 'bmw-imports': bmwImports },
+    plugins: { 'cn-imports': cnImports },
     rules: {
-      'bmw-imports/boundaries': 'error',
+      'cn-imports/boundaries': 'error',
     },
   },
   {
     files: ['src/app/**/*.ts', 'src/test/**/*.ts'],
     ignores: ['src/app/ui/**'],
-    plugins: { 'bmw-imports': bmwImports },
+    plugins: { 'cn-imports': cnImports },
     rules: {
-      'bmw-imports/no-parent-walk': 'error',
+      'cn-imports/no-parent-walk': 'error',
     },
   },
   {

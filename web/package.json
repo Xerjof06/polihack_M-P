@@ -1,5 +1,5 @@
 {
-  "name": "bmw-copilot-web",
+  "name": "cozynest-web",
   "version": "1.0.0",
   "scripts": {
     "ng": "ng",
@@ -16,6 +16,7 @@
   "private": true,
   "packageManager": "pnpm@12.16.1",
   "dependencies": {
+    "@ag-ui/client": "1.0.2",
     "@angular/cdk": "^22.2.5",
     "@angular/common": "^22.2.0",
     "@angular/compiler": "^22.2.0",
@@ -23,8 +24,10 @@
     "@angular/forms": "^22.2.0",
     "@angular/platform-browser": "^22.2.0",
     "@angular/router": "^22.2.0",
+    "@copilotkit/angular": "^0.6.0",
     "rxjs": "~7.8.0",
-    "tslib": "^2.3.0"
+    "tslib": "^2.3.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@angular-eslint/builder": "22.6.0",

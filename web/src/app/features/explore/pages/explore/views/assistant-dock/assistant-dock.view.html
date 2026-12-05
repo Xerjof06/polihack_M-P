@@ -1,0 +1,230 @@
+<div class="cnAssistantDock__header">
+  <button
+    type="button"
+    class="cnAssistantDock__header-btn"
+    title="Conversație nouă"
+    (click)="resetChat.emit()"
+  >
+    Nou
+  </button>
+
+  <div class="cnAssistantDock__brand">
+    <span class="cnAssistantDock__sparkle" aria-hidden="true">✦</span>
+    <span>CozyNest</span>
+    <span class="cnAssistantDock__beta">BETA</span>
+  </div>
+
+  <button
+    type="button"
+    class="cnAssistantDock__header-btn"
+    aria-label="Restrânge asistentul"
+    (click)="collapse.emit()"
+  >
+    ✕
+  </button>
+</div>
+
+@if (isRunning()) {
+  <div class="cnAssistantDock__step" role="status">
+    ✦ {{ activeStep() ?? 'CozyNest Agent analizează opțiunile...' }}
+  </div>
+}
+
+<div class="cnAssistantDock__messages">
+  @for (entry of messages(); track entry.id) {
+    <div
+      class="cnAssistantDock__bubble"
+      [class.is-user]="entry.role === 'user'"
+      [class.is-assistant]="entry.role === 'assistant'"
+    >
+      @if (entry.imagePreviewUrl) {
+        <img
+          class="cnAssistantDock__preview"
+          [src]="entry.imagePreviewUrl"
+          alt="Poză de inspirație încărcată"
+        />
+      }
+      <p>{{ entry.text }}</p>
+    </div>
+
+    @if (entry.a2uiCards && entry.a2uiCards.length > 0) {
+      @for (card of entry.a2uiCards; track $index) {
+        @switch (card.type) {
+          @case ('FairPriceCard') {
+            <div class="cnA2uiCard">
+              <div class="cnA2uiCard__header">
+                <span class="cnA2uiCard__title">Evaluare Fair-Price</span>
+                <span class="cnA2uiCard__badge">{{ card.analysis.deltaPercent }}%</span>
+              </div>
+              <div class="cnA2uiCard__row">
+                <span>Preț corect estimat</span>
+                <span class="cnA2uiCard__strong">{{ card.analysis.expectedFairPrice }} EUR</span>
+              </div>
+              <div class="cnA2uiCard__row">
+                <span>Țintă negociere</span>
+                <span class="cnA2uiCard__strong">
+                  {{ card.analysis.suggestedNegotiationTarget }} EUR
+                </span>
+              </div>
+              <p>{{ card.analysis.negotiationArgument }}</p>
+            </div>
+          }
+          @case ('TrueCostCard') {
+            <div class="cnA2uiCard">
+              <div class="cnA2uiCard__header">
+                <span class="cnA2uiCard__title">Cost Real</span>
+                <span class="cnA2uiCard__badge">
+                  Zonă {{ card.breakdown.developmentPotentialScore }}/10
+                </span>
+              </div>
+              @if (card.breakdown.mode === 'rent') {
+                <div class="cnA2uiCard__row">
+                  <span>Utilități iarnă</span>
+                  <span class="cnA2uiCard__strong">
+                    {{ card.breakdown.estimatedWinterUtilities }} EUR
+                  </span>
+                </div>
+                <div class="cnA2uiCard__row">
+                  <span>Total lunar iarna</span>
+                  <span class="cnA2uiCard__strong">
+                    {{ card.breakdown.totalMonthlyRentCost }} EUR
+                  </span>
+                </div>
+              } @else {
+                <div class="cnA2uiCard__row">
+                  <span>Renovare estimată</span>
+                  <span class="cnA2uiCard__strong">
+                    {{ card.breakdown.estimatedRenovationCost }} EUR
+                  </span>
+                </div>
+              }
+            </div>
+          }
+          @case ('PropertyComparator') {
+            <div class="cnA2uiCard">
+              <div class="cnA2uiCard__header">
+                <span class="cnA2uiCard__title">Comparație A2UI</span>
+                <span class="cnA2uiCard__badge">{{ card.comparison.items.length }} opțiuni</span>
+              </div>
+              <p>{{ card.comparison.summary }}</p>
+              <button
+                type="button"
+                class="cnAssistantDock__chip"
+                (click)="focusProperty.emit(card.comparison.bestValuePropertyId)"
+              >
+                <span>✦ Vezi cel mai bun raport preț/piață</span>
+                <span>›</span>
+              </button>
+            </div>
+          }
+        }
+      }
+    }
+  }
+
+  @if (pendingDraft(); as draft) {
+    <form
+      class="cnA2uiCard"
+      [formGroup]="viewingForm"
+      cnFocusFirstInvalid
+      (ngSubmit)="submitViewingApproval()"
+    >
+      <div class="cnA2uiCard__header">
+        <span class="cnA2uiCard__title">Confirmare vizionare (HITL)</span>
+        <span class="cnA2uiCard__badge">Aprobare necesară</span>
+      </div>
+      <p class="cnA2uiCard__strong">{{ draft.propertyTitle }}</p>
+
+      <label class="cnFilterBar__label" for="cn-hitl-date">Data și ora propusă</label>
+      <input
+        id="cn-hitl-date"
+        type="datetime-local"
+        class="cnA2uiCard__input"
+        formControlName="proposedDateTime"
+      />
+
+      <label class="cnFilterBar__label" for="cn-hitl-price">
+        Preț propus (opțional, EUR — listat {{ draft.listingPrice }})
+      </label>
+      <input
+        id="cn-hitl-price"
+        type="number"
+        class="cnA2uiCard__input"
+        formControlName="proposedPrice"
+      />
+
+      <label class="cnFilterBar__label" for="cn-hitl-msg">Mesaj către proprietar</label>
+      <textarea
+        id="cn-hitl-msg"
+        rows="3"
+        class="cnA2uiCard__textarea"
+        formControlName="messageToOwner"
+      ></textarea>
+
+      <div class="cnA2uiCard__actions">
+        <cn-button
+          type="submit"
+          size="sm"
+          variant="primary"
+          [loading]="viewingBusy()"
+          label="Aprobă și programează"
+        />
+        <cn-button
+          type="button"
+          size="sm"
+          variant="secondary"
+          label="Anulează"
+          (click)="cancelViewing.emit()"
+        />
+      </div>
+    </form>
+  }
+
+  @if (quickChips().length > 0 && !isRunning()) {
+    <div class="cnAssistantDock__chips">
+      @for (chip of quickChips(); track chip.id) {
+        <button type="button" class="cnAssistantDock__chip" (click)="onChipClick(chip)">
+          <span>✦ {{ chip.label }}</span>
+          <span aria-hidden="true">›</span>
+        </button>
+      }
+    </div>
+  }
+</div>
+
+<div class="cnAssistantDock__composer">
+  <div class="cnAssistantDock__composer-box">
+    <textarea
+      rows="2"
+      class="cnAssistantDock__textarea"
+      aria-label="Întreabă CozyNest Agent"
+      placeholder="Caută o chirie cozy sau urcă o poză de inspirație..."
+      [value]="promptText()"
+      (input)="onPromptInput($event)"
+      (keydown)="onComposerKeydown($event)"
+    ></textarea>
+
+    <div class="cnAssistantDock__composer-bar">
+      <label class="cnAssistantDock__upload">
+        <span aria-hidden="true">📷</span>
+        <span>Poză inspirație</span>
+        <input
+          type="file"
+          accept="image/*"
+          class="cnAssistantDock__file-input"
+          (change)="onFileSelected($event)"
+        />
+      </label>
+
+      <button
+        type="button"
+        class="cnAssistantDock__send"
+        aria-label="Trimite mesaj"
+        [disabled]="promptText().trim().length === 0 || isRunning()"
+        (click)="submitPrompt()"
+      >
+        ↑
+      </button>
+    </div>
+  </div>
+</div>

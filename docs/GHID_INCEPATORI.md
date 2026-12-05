@@ -1,6 +1,6 @@
-# 📘 Ghid pentru Începători – Structura `api/` + `web/`
+# 📘 Ghid de Arhitectură — CozyNest (`api/` + `web/`)
 
-Acest ghid explică structura proiectului după reorganizarea pe modelul Clean Architecture (`api/`) și Angular modular cu ITCSS (`web/`).
+Acest ghid explică structura proiectului **CozyNest** (Clean Architecture `.NET 10 + PostgreSQL` în `api/` și `Angular 22 + CopilotKit` în `web/`).
 
 ---
 
@@ -8,30 +8,28 @@ Acest ghid explică structura proiectului după reorganizarea pe modelul Clean A
 
 | Parte | Rol | Unde e în proiect |
 | --- | --- | --- |
-| **Frontend (Angular 22 + pnpm)** | Interfața Dark Cockpit, Reactive Forms, componente UI izolate | `web/` |
-| **Backend (.NET 10 Clean Architecture)** | Domeniu, orchestrare MCP, infrastructură dataset/OpenAI, controllere | `api/` |
-| **Contractul (DTO)** | Forma comună request/response între C# și TypeScript | `api/src/Bmw.Application/Diagnostics/` + `web/src/app/core/models/core.models.ts` |
-| **Dataset-urile MCP** | Date telemetrie CarData și bază de cunoștințe Release Notes | `shared/datasets/` |
-| **Testele** | xUnit (Domain, Application, API + Layering) & Vitest | `api/tests/` și `web/src/test/` |
+| **Frontend (Angular 22 + CopilotKit)** | Workspace 70% + Asistent lateral 30% inspirat din eMAG `izi`, Signal API | `web/` |
+| **Backend (.NET 10 + PostgreSQL)** | Domeniu imobiliar, matematică deterministă, EF Core + Npgsql, server AG-UI SSE | `api/` |
+| **Contracte & Dataset-uri** | Contracte canonice TypeScript și date inițiale pentru Cluj-Napoca (7 cartiere, 28 locuințe) | `shared/` |
+| **Scripturi** | Inițializare PostgreSQL și verificări pre-push | `scripts/` |
 
 ---
 
-## 2. Structura Backend (`api/Bmw.slnx`)
+## 2. Structura Backend (`api/CozyNest.slnx`)
 
-- `api/src/Bmw.Domain/`: entități de domeniu (`CarDataVehicleProfile`, `KnowledgeBaseArticle`) și value objects (`RegionalBackendStatus`), fără dependențe externe.
-- `api/src/Bmw.Application/`: DTO-uri, erori (`ErrorCode`, `Outcome<T>`, `Refusal`), unelte MCP (`BmwMcpToolbox`) și orchestrarea (`DiagnosticsService`, `HealthService`).
-- `api/src/Bmw.Infrastructure/`: încărcarea dataset-urilor JSON (`JsonCarDataDatasetProvider`, `JsonKnowledgeBaseProvider`), probe de health și clientul OpenAI (`OpenAiCompletionClient`).
-- `api/src/Bmw.Api/`: controllere (`HealthController`, `AiController`, `TelemetryController`), logare JSON (`JsonLogConsoleFormatter`), `RequestCorrelationMiddleware` (`X-Correlation-Id`), `EntityTag` caching (`304`) și mapare erori `application/problem+json`.
+- `api/src/CozyNest.Domain/`: entități de domeniu (`Neighborhood`, `PropertyListing`, `ViewingRequest`) și constante (`ListingModes`, `HeatingTypes`, `FairPriceVerdicts`, `ViewingStatuses`), fără dependențe externe.
+- `api/src/CozyNest.Application/`: servicii deterministe (`FairPriceService`, `TrueCostService`), servicii CRUD/filtrare (`PropertyService`, `NeighborhoodService`, `ViewingService`) și orchestrator AG-UI/A2UI (`CozyNestAgentOrchestrator`, `CozyNestAgentTools`).
+- `api/src/CozyNest.Infrastructure/`: `CozyNestDbContext` (PostgreSQL + EF Core), migrări, `CozyNestDbSeeder`, repository-uri și `OpenAiAgentLlmClient`.
+- `api/src/CozyNest.Api/`: controllere (`HealthController`, `PropertiesController`, `NeighborhoodsController`, `ViewingsController`, `AgentController` pentru `/api/agent/ag-ui`), logare JSON și mapare `application/problem+json`.
 
 ---
 
 ## 3. Structura Frontend (`web/`)
 
-- `web/src/app/ui/`: componente UI generice (`bmw-button`, `bmw-stat`, `bmw-status`, `bmw-notice`, `bmw-skeleton`, `bmw-top-progress`, `bmw-skiplink`, `bmw-announcer`, `bmw-card`), fără importuri din `core/`, `shared/` sau `features/`.
-- `web/src/app/core/`: servicii globale (`BmwLoadingService`, `BmwErrorHandlerService`, `BmwHealthApiService`), layout `BmwRootComponent` și modele DTO.
-- `web/src/app/shared/`: directive (`bmwFocusFirstInvalid`) și constante partajate.
-- `web/src/app/features/dashboard/`: pagina smart `BmwDashboardPage` și view-urile `BmwScenarioControlsView` (Reactive Form) + `BmwDiagnosisPanelView` (2 coloane: rezumat + pași recomandați / tichet dealer).
-- `web/src/styles/`: straturi ITCSS (`1-settings` → `7-utilities`) cu tema BMW Dark Cockpit și clase BEM `bmw...`.
+- `web/src/app/ui/`: componente UI generice (`cn-button`, `cn-card`, `cn-notice`, `cn-skeleton`, `cn-skiplink`, `cn-stat`, `cn-status`, `cn-top-progress`, `cn-announcer`), izolate complet.
+- `web/src/app/core/`: servicii HTTP (`CnPropertiesApiService`, `CnViewingsApiService`, `CnHealthApiService`), layout `CnRootComponent` și modele `core.models.ts`.
+- `web/src/app/features/explore/`: `CnExplorePage` (70% workspace cu filtre/grid/detaliu/comparație + 30% `CnAssistantDockView` conectat prin `@copilotkit/angular` cu AG-UI shared state, quick chips, upload poză de inspirație și HITL confirmare vizionare).
+- `web/src/styles/`: straturi ITCSS (`1-settings` → `7-utilities`) cu tema caldă CozyNest și clase BEM `.cn...`.
 
 ---
 

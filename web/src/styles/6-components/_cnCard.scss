@@ -1,0 +1,18 @@
+@use 'sass:map';
+@use '../1-settings/variables' as variables;
+
+@layer components {
+  .cnCard {
+    display: block;
+    padding: map.get(variables.$spacing, 5);
+    border: 1px solid variables.$borderSubtle;
+    border-radius: map.get(variables.$radius, 'md');
+    background: variables.$bgSurface;
+    box-shadow: variables.$shadowCard;
+
+    &--raised {
+      border-color: variables.$borderStrong;
+      box-shadow: variables.$shadowFloat;
+    }
+  }
+}

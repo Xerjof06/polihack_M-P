@@ -1,48 +1,20 @@
-# 🏆 Hackathon Survival & Winning Guide (PoliHack x BMW TechWorks)
+# 🏆 Ghid Demo & Reziliență — CozyNest
 
-Un ghid condensat pentru echipă ca să maximizați punctajul juriului și să evitați capcanele clasice ale hackathoanelor.
-
----
-
-## ⏱️ Regula Primelor 60 de Minute (Anti-Blocaj)
-
-1. **Minutul 0 – 30:** Stabiliți **povestea demonstrabilă în 3 minute** (user persona, scenariul BMW specific, problema rezolvată).
-2. **Minutul 30 – 60:** Înghețați contractele DTO:
-   - Modificați `server/src/Api/Models/AiContracts.cs` și `client/src/app/core/models/api.models.ts`.
-   - Actualizați `client/src/assets/mocks/sample-response.json`.
-   - Rulați `node scripts/verify-contracts.mjs` – dacă trece, **Frontend-ul lucrează 100% pe mock-uri**, iar Backend-ul pe logica reală fără să se blocheze reciproc!
+Acest ghid rezumă fluxul de demo de 3 minute și mecanismele de reziliență ale aplicației **CozyNest**.
 
 ---
 
-## 🛡️ Strategia de Reziliență în Demo (Fără 500 la Jurizare)
+## 🛡️ Reziliență în Demo (Zero 500 la Jurizare)
 
-* **Problema:** La jurizare, rețeaua Wi-Fi a hackathonului se blochează, sau OpenAI are rate-limit (429) ori timeout.
-* **Soluția deja implementată:** În `OpenAiService.cs`, orice eroare sau lipsă a cheii comută automat și instantaneu pe **Fallback Response determinist**.
-* **Frontend Toggle:** Angular are flag-ul `useMocks: true/false` în bara de sus. Dacă backend-ul pică sau nu există internet, comutați instantaneu pe Mock fără ca juriul să observe vreo eroare!
-
----
-
-## 🎤 Structura Câștigătoare a Pitch-ului de 3 Minute
-
-| Interval | Secțiune | Ce spui / Ce arăți |
-|---|---|---|
-| **0:00 – 0:30** | **Cârligul & Problema** | Statistică clară: *"48% dintre șoferii de BMW EV încă suferă de range anxiety..."* |
-| **0:30 – 2:00** | **Live Demo (Inima Prezentării)** | Arătați interfața live: vehiculul conectat, scenariul simulat, AI-ul calculând ruta optimă și stațiile pe hartă. |
-| **2:00 – 2:30** | **Arhitectura Tehnică** | *"Backend scalabil în .NET 8 Minimal API, Frontend Angular 18 Standalone, Leaflet GIS și LLM Orchestration cu fallback fail-safe."* |
-| **2:30 – 3:00** | **Impact de Business & Încheiere** | Economie de timp, costuri reduse per flotă, apel la acțiune memorabil. |
+- **PostgreSQL + Seed automat:** `docker compose up -d` pornește PostgreSQL 16 și aplică automat schema din `scripts/init-postgres.sql`, iar API-ul populează cele 7 cartiere și 28 de proprietăți din Cluj-Napoca la pornire.
+- **Fallback determinist AG-UI:** Dacă `OPENAI_API_KEY` lipsește sau are rate-limit, `OpenAiAgentLlmClient` returnează `null`, iar `CozyNestAgentOrchestrator` rulează automat fluxul determinist complet (incluzând evenimente SSE `RUN_STARTED`, `TOOL_CALL_*`, `STATE_SNAPSHOT`, `CUSTOM` A2UI și `TEXT_MESSAGE_*`).
+- **Calcule deterministe:** `FairPriceService` și `TrueCostService` calculează exact prețul/mp, delta procentuală, ținta de negociere și costurile de iarnă/renovare în C#, fără aproximări ale LLM-ului.
 
 ---
 
-## 🛠️ Comenzi Rapide pentru Toată Echipa
+## 🎤 Scenariul de Demo în 3 Minute
 
-```bash
-# Verificare locală completă înainte de Push (Rulează ambele teste):
-./scripts/hackathon-check.ps1      # Pe Windows (PowerShell)
-./scripts/hackathon-check.sh       # Pe Linux / macOS
-
-# Rulare teste C# manual:
-dotnet test server/PoliHack.Bmw.sln
-
-# Verificare rapidă contracte:
-node scripts/verify-contracts.mjs
-```
+1. **0:00 – 0:45 | Căutare după vibe & poză de inspirație:** În panoul din dreapta (`CozyNest Agent`), încarcă o fotografie de interior cozy sau apasă chip-urile rapide (`Doar centrală proprie`, `Liniște vs. Centru`). Lista din stânga elimină automat apartamentele cu mobilier vechi și sortează după `Vibe Match %`.
+2. **0:45 – 1:30 | Sincronizare bidirecțională UI ↔ Agent:** Trage sliderul de buget și apasă `✕` pe un apartament capcană (etaj 4 fără lift, încălzire electrică). Starea partajată AG-UI se actualizează instantaneu către agent.
+3. **1:30 – 2:15 | Fair-Price, Cost Real & Comparație:** Întreabă *"E preț corect și ce costuri are iarna?"* sau compară 2 favorite. A2UI afișează cardurile deterministe și argumentul de negociere.
+4. **2:15 – 3:00 | Programare vizionare cu Human-in-the-Loop (HITL):** Cere programarea unei vizionări. Agentul pregătește formularul HITL editabil cu prețul negociat și mesajul către proprietar; după aprobare (`Aprobă și programează`), cererea este salvată în PostgreSQL (`viewing_requests`).

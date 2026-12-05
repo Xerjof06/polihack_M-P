@@ -9,21 +9,21 @@ import {
 import { NoticeKind } from '../ui.types';
 
 @Component({
-  selector: 'bmw-notice',
+  selector: 'cn-notice',
   templateUrl: './notice.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
-    class: 'bmwNotice',
-    '[class.bmwNotice--info]': "kind() === 'info'",
-    '[class.bmwNotice--success]': "kind() === 'success'",
-    '[class.bmwNotice--warning]': "kind() === 'warning'",
-    '[class.bmwNotice--danger]': "kind() === 'danger'",
+    class: 'cnNotice',
+    '[class.cnNotice--info]': "kind() === 'info'",
+    '[class.cnNotice--success]': "kind() === 'success'",
+    '[class.cnNotice--warning]': "kind() === 'warning'",
+    '[class.cnNotice--danger]': "kind() === 'danger'",
     '[class.is-dismissed]': 'dismissed()',
     '[attr.role]': "kind() === 'danger' ? 'alert' : 'status'",
     '[attr.hidden]': "dismissed() ? '' : null",
   },
 })
-export class BmwNoticeComponent {
+export class CnNoticeComponent {
   public readonly kind = model<NoticeKind>('info');
   public readonly dismissible = input<boolean, unknown>(false, { transform: booleanAttribute });
 

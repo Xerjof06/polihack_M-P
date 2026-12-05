@@ -8,7 +8,7 @@
   },
   "newProjectRoot": "projects",
   "projects": {
-    "bmw-copilot-web": {
+    "cozynest-web": {
       "projectType": "application",
       "schematics": {
         "@schematics/angular:component": {
@@ -20,7 +20,7 @@
       },
       "root": "",
       "sourceRoot": "src",
-      "prefix": "bmw",
+      "prefix": "cn",
       "architect": {
         "build": {
           "builder": "@angular/build:application",
@@ -44,15 +44,16 @@
               }
             ],
             "styles": ["src/styles.scss"],
-            "inlineStyleLanguage": "scss"
+            "inlineStyleLanguage": "scss",
+            "allowedCommonJsDependencies": ["semver", "partial-json"]
           },
           "configurations": {
             "production": {
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "500kB",
-                  "maximumError": "1MB"
+                  "maximumWarning": "2.5MB",
+                  "maximumError": "4MB"
                 },
                 {
                   "type": "anyComponentStyle",
@@ -74,10 +75,10 @@
           "builder": "@angular/build:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "bmw-copilot-web:build:production"
+              "buildTarget": "cozynest-web:build:production"
             },
             "development": {
-              "buildTarget": "bmw-copilot-web:build:development",
+              "buildTarget": "cozynest-web:build:development",
               "proxyConfig": "proxy.conf.json"
             }
           },

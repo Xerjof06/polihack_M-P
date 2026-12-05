@@ -1,0 +1,61 @@
+@use 'sass:map';
+@use '../1-settings/variables' as variables;
+@use '../2-tools' as t;
+
+@layer components {
+  .cnWorkspace {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) map.get(variables.$layout, 'assistant-width');
+    gap: map.get(variables.$spacing, 5);
+    align-items: start;
+
+    &--collapsed {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    &__main {
+      @include t.flex-col(4);
+
+      min-width: 0;
+    }
+
+    &__aside {
+      position: sticky;
+      top: calc(#{map.get(variables.$layout, 'topbar-height')} + #{map.get(variables.$spacing, 4)});
+      height: calc(
+        100vh - #{map.get(variables.$layout, 'topbar-height')} - #{map.get(variables.$spacing, 7)}
+      );
+      min-width: 0;
+    }
+
+    &__floating-toggle {
+      position: fixed;
+      right: map.get(variables.$spacing, 5);
+      bottom: map.get(variables.$spacing, 5);
+      z-index: 25;
+      display: inline-flex;
+      align-items: center;
+      gap: map.get(variables.$spacing, 2);
+      height: map.get(variables.$layout, 'control-height');
+      padding: 0 map.get(variables.$spacing, 4);
+      border: 1px solid transparent;
+      border-radius: map.get(variables.$radius, 'pill');
+      background: variables.$assistantAccent;
+      color: variables.$accentOnPrimary;
+      font: inherit;
+      font-size: map.get(variables.$font-size, 'sm');
+      font-weight: map.get(variables.$font-weight, 'semibold');
+      box-shadow: variables.$shadowFloat;
+      cursor: pointer;
+    }
+
+    @include t.respond-below(variables.$bp-tablet) {
+      grid-template-columns: minmax(0, 1fr);
+
+      &__aside {
+        position: static;
+        height: auto;
+      }
+    }
+  }
+}
