@@ -31,6 +31,22 @@ internal sealed class ViewingService(
     {
         ArgumentNullException.ThrowIfNull(request);
 
+        if (string.IsNullOrWhiteSpace(request.UserId))
+        {
+            return new(new Refusal(
+                ErrorCode.Required,
+                [new FieldError(nameof(CreateViewingRequestDto.UserId), ErrorCode.Required)]));
+        }
+
+        string trimmedMessage = request.MessageToOwner?.Trim() ?? string.Empty;
+
+        if (trimmedMessage.Length < 5)
+        {
+            return new(new Refusal(
+                ErrorCode.TooShort,
+                [new FieldError(nameof(CreateViewingRequestDto.MessageToOwner), ErrorCode.TooShort)]));
+        }
+
         PropertyListing? property = await propertyRepository.GetByIdAsync(request.PropertyId, cancellationToken);
 
         if (property is null)
@@ -53,7 +69,7 @@ internal sealed class ViewingService(
             userId: request.UserId.Trim(),
             proposedDateTime: request.ProposedDateTime,
             proposedPrice: request.ProposedPrice,
-            messageToOwner: request.MessageToOwner.Trim(),
+            messageToOwner: trimmedMessage,
             status: ViewingStatuses.Confirmed,
             createdAt: DateTimeOffset.UtcNow);
 

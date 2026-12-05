@@ -5,6 +5,17 @@ namespace CozyNest.Application.Agent;
 
 public static class InlinePropertyCardMapper
 {
+    public static object BuildCardPayload(
+        IReadOnlyList<PropertyResponseDto> listings,
+        string heading,
+        int maxCount = 3) =>
+        new
+        {
+            type = "RecommendedPropertiesCard",
+            heading,
+            items = BuildTopCards(listings, maxCount),
+        };
+
     public static IReadOnlyList<InlinePropertyCardItem> BuildTopCards(
         IReadOnlyList<PropertyResponseDto> listings,
         int maxCount = 3)
@@ -25,10 +36,9 @@ public static class InlinePropertyCardMapper
                     Sqm: property.Sqm,
                     Floor: property.Floor,
                     Highlight: ResolveHighlight(property),
-                    Mode: property.Mode,
-                    Image: property.Images.Count > 0 ? property.Images[0] : string.Empty,
                     Price: property.Price,
-                    Rooms: property.Rooms)),
+                    Mode: property.Mode,
+                    ImageUrl: property.Images.Count > 0 ? property.Images[0] : string.Empty)),
         ];
     }
 
@@ -62,4 +72,3 @@ public static class InlinePropertyCardMapper
         return "Luminos & cozy";
     }
 }
-
