@@ -39,7 +39,6 @@
             />
           }
           <div class="cnPropertyCard__badges">
-            <span class="cnPropertyCard__vibe">Vibe {{ item.vibeMatchPercent }}%</span>
             <button
               type="button"
               class="cnPropertyCard__dismiss"
@@ -53,22 +52,7 @@
 
         <div class="cnPropertyCard__body">
           <div class="cnPropertyCard__price-row">
-            <span class="cnPropertyCard__price">
-              {{ item.price }} {{ item.mode === 'rent' ? 'EUR/lună' : 'EUR' }}
-            </span>
-            <span
-              class="cnPropertyCard__verdict"
-              [class.is-ok]="
-                item.fairPriceVerdict === 'great_deal' || item.fairPriceVerdict === 'fair'
-              "
-              [class.is-warn]="item.fairPriceVerdict === 'slightly_overpriced'"
-              [class.is-danger]="
-                item.fairPriceVerdict === 'overpriced' ||
-                item.fairPriceVerdict === 'suspicious_red_flags'
-              "
-            >
-              {{ verdictLabel(item.fairPriceVerdict) }}
-            </span>
+            <span class="cnPropertyCard__price">{{ formatPrice(item.price) }} EUR</span>
           </div>
 
           <h2

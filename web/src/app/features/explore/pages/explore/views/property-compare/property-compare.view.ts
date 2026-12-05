@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { formatEurAmount } from '@App/features/explore/helpers/price-format.helper';
 import type { CoreModels } from '@Core/models';
 import { CnButtonComponent } from '@Ui/index';
 
@@ -16,4 +17,8 @@ export class CnPropertyCompareView {
 
   public readonly backToGrid = output<void>();
   public readonly selectProperty = output<string>();
+
+  protected formatPrice(price: number): string {
+    return formatEurAmount(price);
+  }
 }

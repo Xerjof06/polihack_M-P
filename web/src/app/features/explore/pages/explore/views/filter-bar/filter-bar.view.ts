@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  input,
+  output,
+  signal,
+} from '@angular/core';
 import type { CoreModels } from '@Core/models';
 import { CnButtonComponent } from '@Ui/index';
 
@@ -12,62 +20,108 @@ import { CnButtonComponent } from '@Ui/index';
   },
 })
 export class CnFilterBarView {
-  public readonly mode = input.required<CoreModels.ListingMode>();
+  public readonly mode = input.required<CoreModels.ListingFilterMode>();
   public readonly filters = input.required<CoreModels.PropertyFilters>();
-  public readonly neighborhoods = input.required<readonly CoreModels.Neighborhood[]>();
-  public readonly favoriteCount = input.required<number>();
-  public readonly comparisonCount = input.required<number>();
-  public readonly favoritesOnly = input.required<boolean>();
-  public readonly assistantOpen = input.required<boolean>();
-  public readonly scheduledCount = input.required<number>();
+  public readonly totalCount = input.required<number>();
+  public readonly loading = input<boolean>(false);
+  public readonly favoritesOnly = input<boolean>(false);
 
-  public readonly modeChange = output<CoreModels.ListingMode>();
+  public readonly modeChange = output<CoreModels.ListingFilterMode>();
   public readonly filtersChange = output<Partial<CoreModels.PropertyFilters>>();
-  public readonly favoritesOnlyToggle = output<void>();
-  public readonly openCompare = output<void>();
-  public readonly toggleAssistant = output<void>();
+  public readonly resetFilters = output<void>();
 
-  protected readonly budgetMaxLimit = computed(() => (this.mode() === 'rent' ? 1400 : 320000));
-  protected readonly budgetMinLimit = computed(() => (this.mode() === 'rent' ? 350 : 90000));
-  protected readonly budgetStep = computed(() => (this.mode() === 'rent' ? 20 : 5000));
-  protected readonly activeBudget = computed(
-    () => this.filters().maxPrice ?? this.budgetMaxLimit(),
-  );
+  protected readonly searchDraft = signal<string>('');
+  private readonly _appliedSearchQuery = computed(() => this.filters().searchQuery ?? '');
 
-  protected onBudgetInput(event: Event): void {
+  protected readonly headingText = computed(() => {
+    const count = this.totalCount();
+
+    switch (this.mode()) {
+      case 'buy':
+        return `Apartamente de cumpărat (${count})`;
+      case 'rent':
+        return `Apartamente de închiriat (${count})`;
+      case 'all':
+        return `Toate apartamentele (${count})`;
+    }
+  });
+
+  protected readonly roomsValue = computed(() => {
+    const rooms = this.filters().rooms;
+
+    return rooms === null ? '' : String(rooms);
+  });
+
+  protected readonly hasActiveFilters = computed(() => {
+    const current = this.filters();
+
+    return (
+      this.mode() !== 'all' ||
+      this.searchDraft().trim().length > 0 ||
+      (current.searchQuery !== null && current.searchQuery.trim().length > 0) ||
+      current.rooms !== null ||
+      this.favoritesOnly() ||
+      current.neighborhoodId !== null ||
+      current.vibeTags.length > 0 ||
+      current.petFriendly ||
+      current.centralHeatingOnly ||
+      current.workFromHomeReady ||
+      current.maxPrice !== null ||
+      current.minSqm !== null
+    );
+  });
+
+  public constructor() {
+    effect(() => {
+      this.searchDraft.set(this._appliedSearchQuery());
+    });
+  }
+
+  protected onModeSelect(nextMode: CoreModels.ListingFilterMode): void {
+    if (nextMode !== this.mode()) {
+      this.modeChange.emit(nextMode);
+    }
+  }
+
+  protected onSearchInput(event: Event): void {
     const target = event.target;
 
     if (target instanceof HTMLInputElement) {
-      const value = Number(target.value);
+      this.searchDraft.set(target.value);
+    }
+  }
 
-      if (Number.isFinite(value)) {
-        this.filtersChange.emit({ maxPrice: value });
+  protected onRoomsChange(event: Event): void {
+    const target = event.target;
+
+    if (target instanceof HTMLSelectElement) {
+      if (target.value === '') {
+        this.filtersChange.emit({ rooms: null });
+
+        return;
+      }
+
+      const parsed = Number(target.value);
+
+      if (Number.isFinite(parsed) && parsed > 0) {
+        this.filtersChange.emit({ rooms: parsed });
       }
     }
   }
 
-  protected onNeighborhoodChange(event: Event): void {
-    const target = event.target;
+  protected onSubmit(event: Event): void {
+    event.preventDefault();
 
-    if (target instanceof HTMLSelectElement) {
-      this.filtersChange.emit({ neighborhoodId: target.value === '' ? null : target.value });
+    if (this.loading()) {
+      return;
     }
+
+    const trimmed = this.searchDraft().trim();
+    this.filtersChange.emit({ searchQuery: trimmed.length > 0 ? trimmed : null });
   }
 
-  protected toggleRooms(rooms: number): void {
-    const current = this.filters().rooms;
-    this.filtersChange.emit({ rooms: current === rooms ? null : rooms });
-  }
-
-  protected toggleCozyVibe(): void {
-    const current = this.filters().vibeTags;
-    const hasCozy = current.includes('cozy');
-    this.filtersChange.emit({
-      vibeTags: hasCozy ? current.filter(tag => tag !== 'cozy') : [...current, 'cozy'],
-    });
-  }
-
-  protected hasCozyVibe(): boolean {
-    return this.filters().vibeTags.includes('cozy');
+  protected onReset(): void {
+    this.searchDraft.set('');
+    this.resetFilters.emit();
   }
 }

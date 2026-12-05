@@ -1,0 +1,37 @@
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { CnRootComponent } from '@Core/layouts/root/root.component';
+
+describe('CnRootComponent', () => {
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [CnRootComponent],
+      providers: [provideRouter([])],
+    }).compileComponents();
+  });
+
+  it('AC-CN-02-1: renders only the minimalist house icon and brand name with zero AI-slop or status widgets', () => {
+    const fixture = TestBed.createComponent(CnRootComponent);
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    const header = el.querySelector('.cnShell__header');
+    expect(header).not.toBeNull();
+
+    const brand = header?.querySelector('.cnShell__brand');
+    expect(brand).not.toBeNull();
+    expect(brand?.querySelector('svg.cnShell__brand-icon')).not.toBeNull();
+    expect(brand?.querySelector('.cnShell__brand-name')?.textContent?.trim()).toBe('CozyNest');
+
+    expect(header?.querySelector('.cnShell__meta')).toBeNull();
+    expect(header?.querySelector('.cnShell__city-pill')).toBeNull();
+    expect(header?.querySelector('.cnShell__brand-mark')).toBeNull();
+    expect(header?.querySelector('cn-status')).toBeNull();
+
+    const headerText = header?.textContent ?? '';
+    expect(headerText).not.toContain('✦');
+    expect(headerText).not.toContain('BETA');
+    expect(headerText).not.toContain('PostgreSQL');
+  });
+});

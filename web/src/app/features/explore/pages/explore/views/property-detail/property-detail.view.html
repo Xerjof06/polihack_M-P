@@ -36,10 +36,7 @@
     <div class="cnPropertyDetail__specs">
       <div class="cnPropertyDetail__spec">
         Preț listat:
-        <strong>
-          {{ analysis().property.price }}
-          {{ analysis().property.mode === 'rent' ? 'EUR/lună' : 'EUR' }}
-        </strong>
+        <strong>{{ formatPrice(analysis().property.price) }} EUR</strong>
       </div>
       <div class="cnPropertyDetail__spec">
         Suprafață:
@@ -78,22 +75,26 @@
     </div>
     <div class="cnA2uiCard__row">
       <span>Preț/mp apartament</span>
-      <span class="cnA2uiCard__strong">{{ analysis().fairPrice.pricePerSqm }} EUR/mp</span>
+      <span class="cnA2uiCard__strong"
+        >{{ formatPrice(analysis().fairPrice.pricePerSqm) }} EUR/mp</span
+      >
     </div>
     <div class="cnA2uiCard__row">
       <span>Mediană {{ analysis().neighborhood.name }}</span>
       <span class="cnA2uiCard__strong"
-        >{{ analysis().fairPrice.neighborhoodMedianPerSqm }} EUR/mp</span
+        >{{ formatPrice(analysis().fairPrice.neighborhoodMedianPerSqm) }} EUR/mp</span
       >
     </div>
     <div class="cnA2uiCard__row">
       <span>Valoare corectă estimată</span>
-      <span class="cnA2uiCard__strong">{{ analysis().fairPrice.expectedFairPrice }} EUR</span>
+      <span class="cnA2uiCard__strong"
+        >{{ formatPrice(analysis().fairPrice.expectedFairPrice) }} EUR</span
+      >
     </div>
     <div class="cnA2uiCard__row">
       <span>Țintă recomandată negociere</span>
       <span class="cnA2uiCard__strong"
-        >{{ analysis().fairPrice.suggestedNegotiationTarget }} EUR</span
+        >{{ formatPrice(analysis().fairPrice.suggestedNegotiationTarget) }} EUR</span
       >
     </div>
     <p>{{ analysis().fairPrice.negotiationArgument }}</p>
@@ -115,44 +116,53 @@
     @if (analysis().trueCost.mode === 'rent') {
       <div class="cnA2uiCard__row">
         <span>Chirie lunară</span>
-        <span class="cnA2uiCard__strong">{{ analysis().trueCost.monthlyRent }} EUR</span>
+        <span class="cnA2uiCard__strong"
+          >{{ formatPrice(analysis().trueCost.monthlyRent) }} EUR</span
+        >
       </div>
       <div class="cnA2uiCard__row">
         <span>Utilități estimate iarna</span>
         <span class="cnA2uiCard__strong"
-          >{{ analysis().trueCost.estimatedWinterUtilities }} EUR</span
+          >{{ formatPrice(analysis().trueCost.estimatedWinterUtilities) }} EUR</span
         >
       </div>
       <div class="cnA2uiCard__row">
         <span>Total real lunar (iarnă)</span>
         <span class="cnA2uiCard__strong"
-          >{{ analysis().trueCost.totalMonthlyRentCost }} EUR/lună</span
+          >{{ formatPrice(analysis().trueCost.totalMonthlyRentCost) }} EUR</span
         >
       </div>
       <div class="cnA2uiCard__row">
         <span>Garanție + comision (50%)</span>
         <span class="cnA2uiCard__strong">
-          {{ analysis().trueCost.deposit }} + {{ analysis().trueCost.agencyFee }} EUR
+          {{ formatPrice(analysis().trueCost.deposit) }} +
+          {{ formatPrice(analysis().trueCost.agencyFee) }} EUR
         </span>
       </div>
       <div class="cnA2uiCard__row">
         <span>Cost total la mutare (luna 1)</span>
-        <span class="cnA2uiCard__strong">{{ analysis().trueCost.upfrontMoveInCost }} EUR</span>
+        <span class="cnA2uiCard__strong"
+          >{{ formatPrice(analysis().trueCost.upfrontMoveInCost) }} EUR</span
+        >
       </div>
     } @else {
       <div class="cnA2uiCard__row">
         <span>Preț/mp achiziție</span>
-        <span class="cnA2uiCard__strong">{{ analysis().trueCost.pricePerSqm }} EUR/mp</span>
+        <span class="cnA2uiCard__strong"
+          >{{ formatPrice(analysis().trueCost.pricePerSqm) }} EUR/mp</span
+        >
       </div>
       <div class="cnA2uiCard__row">
         <span>Estimare renovare</span>
         <span class="cnA2uiCard__strong"
-          >{{ analysis().trueCost.estimatedRenovationCost }} EUR</span
+          >{{ formatPrice(analysis().trueCost.estimatedRenovationCost) }} EUR</span
         >
       </div>
       <div class="cnA2uiCard__row">
         <span>Buget total estimat</span>
-        <span class="cnA2uiCard__strong">{{ analysis().trueCost.upfrontMoveInCost }} EUR</span>
+        <span class="cnA2uiCard__strong"
+          >{{ formatPrice(analysis().trueCost.upfrontMoveInCost) }} EUR</span
+        >
       </div>
     }
 

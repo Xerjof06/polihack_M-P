@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { formatEurAmount } from '@App/features/explore/helpers/price-format.helper';
 import type { CoreModels } from '@Core/models';
 import { CnButtonComponent, CnSkeletonComponent } from '@Ui/index';
 
@@ -32,19 +33,8 @@ export class CnPropertyGridView {
     return this.comparisonIds().includes(id);
   }
 
-  protected verdictLabel(verdict: CoreModels.FairPriceVerdict): string {
-    switch (verdict) {
-      case 'great_deal':
-        return 'Ofertă excelentă';
-      case 'fair':
-        return 'Preț corect';
-      case 'slightly_overpriced':
-        return 'Ușor negociabil';
-      case 'overpriced':
-        return 'Peste piață';
-      case 'suspicious_red_flags':
-        return 'Semnale de risc';
-    }
+  protected formatPrice(price: number): string {
+    return formatEurAmount(price);
   }
 
   protected heatingLabel(heating: CoreModels.HeatingType): string {

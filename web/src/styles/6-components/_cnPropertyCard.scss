@@ -40,23 +40,15 @@
     }
 
     &__badges {
-      @include t.flex-between(2);
-
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: map.get(variables.$spacing, 2);
       position: absolute;
       top: map.get(variables.$spacing, 2);
       left: map.get(variables.$spacing, 2);
       right: map.get(variables.$spacing, 2);
       pointer-events: none;
-    }
-
-    &__vibe {
-      padding: map.get(variables.$spacing, 1) map.get(variables.$spacing, 2);
-      border-radius: map.get(variables.$radius, 'pill');
-      background: variables.$bgSurface;
-      color: variables.$assistantAccent;
-      font-size: map.get(variables.$font-size, 'xs');
-      font-weight: map.get(variables.$font-weight, 'bold');
-      box-shadow: variables.$shadowCard;
     }
 
     &__dismiss {
@@ -92,28 +84,6 @@
       font-size: map.get(variables.$font-size, 'lg');
       font-weight: map.get(variables.$font-weight, 'bold');
       color: variables.$textPrimary;
-    }
-
-    &__verdict {
-      padding: map.get(variables.$spacing, 1) map.get(variables.$spacing, 2);
-      border-radius: map.get(variables.$radius, 'pill');
-      font-size: map.get(variables.$font-size, 'xs');
-      font-weight: map.get(variables.$font-weight, 'semibold');
-
-      &.is-ok {
-        background: variables.$statusOkBg;
-        color: variables.$statusOk;
-      }
-
-      &.is-warn {
-        background: variables.$statusWarnBg;
-        color: variables.$statusWarn;
-      }
-
-      &.is-danger {
-        background: variables.$statusDangerBg;
-        color: variables.$statusDanger;
-      }
     }
 
     &__title {

@@ -163,7 +163,7 @@ export type A2UiPayload =
   | { readonly type: 'ViewingConfirmationForm'; readonly draft: ViewingBookingDraft };
 
 export interface CozyNestSharedState {
-  readonly mode: ListingMode;
+  readonly mode: ListingFilterMode;
   readonly filters: PropertyFilters;
   readonly listings: readonly Property[];
   readonly favoriteIds: readonly string[];
