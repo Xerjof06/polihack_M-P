@@ -28,12 +28,14 @@ public sealed class ContractSyncTests
 
         Assert.NotNull(neighborhoods);
         Assert.True(neighborhoods.Count >= 6);
+        Assert.Contains(neighborhoods, n => n.City == "Cluj-Napoca");
+        Assert.True(neighborhoods.Select(n => n.City).Distinct(StringComparer.OrdinalIgnoreCase).Count() >= 4);
 
         foreach (NeighborhoodSeed neighborhood in neighborhoods)
         {
             Assert.False(string.IsNullOrWhiteSpace(neighborhood.Id));
             Assert.False(string.IsNullOrWhiteSpace(neighborhood.Name));
-            Assert.Equal("Cluj-Napoca", neighborhood.City);
+            Assert.False(string.IsNullOrWhiteSpace(neighborhood.City));
             Assert.True(neighborhood.AvgRentPerSqm > 0);
             Assert.True(neighborhood.AvgBuyPerSqm > 0);
             Assert.NotEmpty(neighborhood.UpcomingProjects);
@@ -66,7 +68,7 @@ public sealed class ContractSyncTests
         HashSet<string> validNeighborhoodIds = neighborhoods.Select(n => n.Id).ToHashSet(StringComparer.OrdinalIgnoreCase);
 
         Assert.NotNull(properties);
-        Assert.InRange(properties.Count, 25, 40);
+        Assert.InRange(properties.Count, 25, 100);
         Assert.Contains(properties, p => p.Mode == ListingModes.Rent);
         Assert.Contains(properties, p => p.Mode == ListingModes.Buy);
         Assert.Contains(properties, p => p.VibeTags.Contains("outdated-furniture"));
