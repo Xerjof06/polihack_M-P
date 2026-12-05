@@ -121,24 +121,36 @@ export class CnWorkspaceStateService {
   }));
 
   public applySnapshotFromAgent(snapshot: Partial<CoreModels.CozyNestSharedState>): void {
+    if (snapshot.rejectedIds !== undefined) {
+      this.rejectedIds.set(snapshot.rejectedIds);
+    }
+
     if (snapshot.mode !== undefined) {
       this.mode.set(snapshot.mode);
+    } else if (snapshot.filters !== undefined) {
+      this.mode.set(snapshot.filters.mode);
     }
 
     if (snapshot.filters !== undefined) {
-      this.filters.set(snapshot.filters);
+      const mergedExcludeIds = Array.from(
+        new Set([...snapshot.filters.excludeIds, ...this.rejectedIds()]),
+      );
+      this.filters.set({
+        ...snapshot.filters,
+        excludeIds: mergedExcludeIds,
+      });
     }
 
     if (snapshot.listings !== undefined) {
       this.listings.set(snapshot.listings);
+
+      if (snapshot.activeView === undefined) {
+        this.activeView.set('grid');
+      }
     }
 
     if (snapshot.favoriteIds !== undefined) {
       this.favoriteIds.set(snapshot.favoriteIds);
-    }
-
-    if (snapshot.rejectedIds !== undefined) {
-      this.rejectedIds.set(snapshot.rejectedIds);
     }
 
     if (snapshot.selectedPropertyId !== undefined) {

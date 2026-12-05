@@ -43,6 +43,92 @@ const QUESTION_ENTRY: AssistantChatEntry = {
   a2uiCards: [QUESTION_CARD],
 };
 
+const RECOMMENDATIONS_CARD: CoreModels.RecommendedPropertiesCard = {
+  type: 'RecommendedPropertiesCard',
+  heading: 'Recomandări în Gheorgheni',
+  items: [
+    {
+      id: 'prop-cj-32',
+      title: 'Apartament 2 camere, Str. Albini',
+      neighborhoodName: 'Gheorgheni',
+      sqm: 50,
+      floor: 2,
+      highlight: 'Mobilat modern',
+      price: 620,
+      mode: 'rent',
+      imageUrl: '/images/properties/prop-cj-32.jpg',
+    },
+    {
+      id: 'prop-cj-17',
+      title: 'Apartament scandinav 2 camere de vânzare — Iulius Parc',
+      neighborhoodName: 'Gheorgheni',
+      sqm: 56,
+      floor: 0,
+      highlight: 'Centrală proprie',
+      price: 172000,
+      mode: 'buy',
+      imageUrl: '',
+    },
+  ],
+};
+
+const RECOMMENDATIONS_ENTRY: AssistantChatEntry = {
+  id: 'assistant-rec-1',
+  role: 'assistant',
+  text: 'Am selectat 2 apartamente potrivite în Gheorgheni:',
+  a2uiCards: [RECOMMENDATIONS_CARD],
+};
+
+const EDITORIAL_CARDS_ENTRY: AssistantChatEntry = {
+  id: 'assistant-cards-1',
+  role: 'assistant',
+  text: 'Analiza completă:',
+  a2uiCards: [
+    {
+      type: 'FairPriceCard',
+      analysis: {
+        propertyId: 'prop-cj-32',
+        listingPrice: 620,
+        pricePerSqm: 12.4,
+        neighborhoodMedianPerSqm: 11.5,
+        expectedFairPrice: 650,
+        verdict: 'fair',
+        deltaPercent: -4.6,
+        suggestedNegotiationTarget: 600,
+        negotiationArgument: 'Preț aliniat cu piața din Gheorgheni.',
+        reasoningFactors: ['Centrală proprie: +5%'],
+      },
+    },
+    {
+      type: 'TrueCostCard',
+      breakdown: {
+        propertyId: 'prop-cj-32',
+        mode: 'rent',
+        monthlyRent: 620,
+        estimatedWinterUtilities: 112,
+        totalMonthlyRentCost: 732,
+        deposit: 620,
+        agencyFee: 310,
+        upfrontMoveInCost: 1550,
+        pricePerSqm: 12,
+        estimatedRenovationCost: 0,
+        developmentPotentialScore: 8,
+        upcomingProjectsSummary: 'Extindere Iulius Parc',
+      },
+    },
+    {
+      type: 'PropertyComparator',
+      comparison: {
+        items: [],
+        bestValuePropertyId: 'prop-cj-32',
+        lowestTrueCostPropertyId: 'prop-cj-32',
+        coziestPropertyId: 'prop-cj-32',
+        summary: 'Cel mai bun raport preț/piață: Str. Albini (-4.6%).',
+      },
+    },
+  ],
+};
+
 describe('CnAssistantDockView', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -272,5 +358,96 @@ describe('CnAssistantDockView', () => {
     expect(el.querySelectorAll('button.cnA2uiCard__option').length).toBe(2);
     expect(el.querySelector('textarea.cnAssistantDock__textarea')).not.toBeNull();
     expect(el.querySelector('button.cnAssistantDock__send')).not.toBeNull();
+  });
+
+  it('AC-CN-06-1: renders RecommendedPropertiesCard inline with thumbnail, title, dot-separated metadata, price, and mode pill and emits focusProperty on click and Enter', () => {
+    const fixture = createView({
+      messages: [WELCOME_ENTRY, RECOMMENDATIONS_ENTRY],
+      quickChips: [],
+    });
+    const focusSpy = vi.fn();
+    fixture.componentInstance.focusProperty.subscribe(focusSpy);
+
+    const el = fixture.nativeElement as HTMLElement;
+    const items = Array.from(
+      el.querySelectorAll<HTMLButtonElement>('.cnA2uiCard--recommendations .cnA2uiCard__item'),
+    );
+    expect(items).toHaveLength(2);
+
+    const first = items[0];
+    expect(first?.querySelector('.cnA2uiCard__thumb')?.getAttribute('src')).toBe(
+      '/images/properties/prop-cj-32.jpg',
+    );
+    expect(first?.querySelector('.cnA2uiCard__item-title')?.textContent?.trim()).toBe(
+      'Apartament 2 camere, Str. Albini',
+    );
+    expect(first?.querySelector('.cnA2uiCard__meta')?.textContent?.trim()).toBe(
+      'Gheorgheni · 50 mp · Etaj 2 · Mobilat modern',
+    );
+    expect(first?.querySelector('.cnA2uiCard__price')?.textContent?.trim()).toBe('620 €');
+    expect(first?.querySelector('.cnA2uiCard__mode')?.textContent?.trim()).toBe('De închiriat');
+    expect(first?.querySelector('.cnA2uiCard__mode')?.classList.contains('is-rent')).toBe(true);
+
+    const second = items[1];
+    expect(second?.querySelector('.cnA2uiCard__meta')?.textContent?.trim()).toBe(
+      'Gheorgheni · 56 mp · Parter · Centrală proprie',
+    );
+    expect(second?.querySelector('.cnA2uiCard__price')?.textContent?.trim()).toBe('172.000 €');
+    expect(second?.querySelector('.cnA2uiCard__mode')?.textContent?.trim()).toBe('De vânzare');
+    expect(second?.querySelector('.cnA2uiCard__mode')?.classList.contains('is-buy')).toBe(true);
+
+    first?.click();
+    expect(focusSpy).toHaveBeenCalledWith('prop-cj-32');
+
+    const enterEvent = new KeyboardEvent('keydown', {
+      key: 'Enter',
+      cancelable: true,
+      bubbles: true,
+    });
+    second?.dispatchEvent(enterEvent);
+    expect(enterEvent.defaultPrevented).toBe(true);
+    expect(focusSpy).toHaveBeenCalledWith('prop-cj-17');
+    expect(focusSpy).toHaveBeenCalledTimes(2);
+  });
+
+  it('AC-CN-06-2: falls back to placeholder.jpg when recommendation imageUrl is empty or errors', () => {
+    const fixture = createView({
+      messages: [WELCOME_ENTRY, RECOMMENDATIONS_ENTRY],
+      quickChips: [],
+    });
+
+    const el = fixture.nativeElement as HTMLElement;
+    const thumbs = Array.from(el.querySelectorAll<HTMLImageElement>('.cnA2uiCard__thumb'));
+    expect(thumbs[1]?.getAttribute('src')).toBe('/images/properties/placeholder.jpg');
+
+    thumbs[0]?.dispatchEvent(new Event('error'));
+    fixture.detectChanges();
+
+    expect(thumbs[0]?.getAttribute('src')).toBe('/images/properties/placeholder.jpg');
+  });
+
+  it('AC-CN-06-6: renders FairPriceCard, TrueCostCard, PropertyComparator, and ViewingConfirmationForm with zero ✦ or BETA chrome', () => {
+    const fixture = createView({
+      messages: [WELCOME_ENTRY, EDITORIAL_CARDS_ENTRY],
+      quickChips: [],
+    });
+    fixture.componentRef.setInput('pendingDraft', {
+      propertyId: 'prop-cj-32',
+      propertyTitle: 'Apartament 2 camere, Str. Albini',
+      listingPrice: 620,
+      suggestedPrice: null,
+      proposedDateTime: '2026-12-08T17:00:00.000Z',
+      messageToOwner: 'Bună ziua! Doresc să programăm o vizionare.',
+    });
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelectorAll('.cnA2uiCard').length).toBe(4);
+    expect(el.textContent).toContain('Evaluare Fair-Price');
+    expect(el.textContent).toContain('Cost Real');
+    expect(el.textContent).toContain('Comparație');
+    expect(el.textContent).toContain('Confirmare vizionare');
+    expect(el.textContent).not.toContain('✦');
+    expect(el.textContent).not.toContain('BETA');
   });
 });
