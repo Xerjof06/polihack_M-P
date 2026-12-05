@@ -1,36 +1,29 @@
 <div class="cnAssistantDock__header">
-  <button
-    type="button"
-    class="cnAssistantDock__header-btn"
-    title="Conversație nouă"
-    (click)="resetChat.emit()"
-  >
-    Nou
-  </button>
+  <h2 class="cnAssistantDock__title">Asistent imobiliar</h2>
 
-  <div class="cnAssistantDock__brand">
-    <span class="cnAssistantDock__sparkle" aria-hidden="true">✦</span>
-    <span>CozyNest</span>
-    <span class="cnAssistantDock__beta">BETA</span>
+  <div class="cnAssistantDock__header-actions">
+    <button type="button" class="cnAssistantDock__reset" (click)="onResetChat()">
+      Conversație nouă
+    </button>
+
+    <button
+      type="button"
+      class="cnAssistantDock__collapse"
+      aria-label="Restrânge asistentul"
+      (click)="collapse.emit()"
+    >
+      ×
+    </button>
   </div>
-
-  <button
-    type="button"
-    class="cnAssistantDock__header-btn"
-    aria-label="Restrânge asistentul"
-    (click)="collapse.emit()"
-  >
-    ✕
-  </button>
 </div>
 
 @if (isRunning()) {
-  <div class="cnAssistantDock__step" role="status">
-    ✦ {{ activeStep() ?? 'CozyNest Agent analizează opțiunile...' }}
+  <div class="cnAssistantDock__step" role="status" aria-live="polite">
+    {{ activeStep() ?? 'Analizez preferințele tale...' }}
   </div>
 }
 
-<div class="cnAssistantDock__messages">
+<div #messagesContainer class="cnAssistantDock__messages">
   @for (entry of messages(); track entry.id) {
     <div
       class="cnAssistantDock__bubble"
@@ -44,33 +37,58 @@
           alt="Poză de inspirație încărcată"
         />
       }
-      <p>{{ entry.text }}</p>
+      <p class="cnAssistantDock__text">{{ entry.text }}</p>
     </div>
 
     @if (entry.a2uiCards && entry.a2uiCards.length > 0) {
       @for (card of entry.a2uiCards; track $index) {
         @switch (card.type) {
+          @case ('PreferenceQuestionCard') {
+            <section
+              class="cnA2uiCard cnA2uiCard--question"
+              [class.is-answered]="isQuestionAnswered(entry.id, card.questionId)"
+            >
+              <p class="cnA2uiCard__question">{{ card.question }}</p>
+              <div class="cnA2uiCard__options">
+                @for (option of card.options; track option.id) {
+                  <button
+                    type="button"
+                    class="cnA2uiCard__option"
+                    [class.is-selected]="isOptionSelected(entry.id, card.questionId, option.id)"
+                    [disabled]="isRunning() || isQuestionAnswered(entry.id, card.questionId)"
+                    [attr.aria-pressed]="isOptionSelected(entry.id, card.questionId, option.id)"
+                    (click)="onSelectPreferenceOption(entry.id, card.questionId, option)"
+                  >
+                    <span>{{ option.label }}</span>
+                    <span class="cnA2uiCard__arrow" aria-hidden="true">→</span>
+                  </button>
+                }
+              </div>
+            </section>
+          }
           @case ('FairPriceCard') {
-            <div class="cnA2uiCard">
+            <section class="cnA2uiCard">
               <div class="cnA2uiCard__header">
                 <span class="cnA2uiCard__title">Evaluare Fair-Price</span>
                 <span class="cnA2uiCard__badge">{{ card.analysis.deltaPercent }}%</span>
               </div>
               <div class="cnA2uiCard__row">
                 <span>Preț corect estimat</span>
-                <span class="cnA2uiCard__strong">{{ card.analysis.expectedFairPrice }} EUR</span>
+                <span class="cnA2uiCard__strong">
+                  {{ formatAmount(card.analysis.expectedFairPrice) }} €
+                </span>
               </div>
               <div class="cnA2uiCard__row">
                 <span>Țintă negociere</span>
                 <span class="cnA2uiCard__strong">
-                  {{ card.analysis.suggestedNegotiationTarget }} EUR
+                  {{ formatAmount(card.analysis.suggestedNegotiationTarget) }} €
                 </span>
               </div>
-              <p>{{ card.analysis.negotiationArgument }}</p>
-            </div>
+              <p class="cnA2uiCard__summary">{{ card.analysis.negotiationArgument }}</p>
+            </section>
           }
           @case ('TrueCostCard') {
-            <div class="cnA2uiCard">
+            <section class="cnA2uiCard">
               <div class="cnA2uiCard__header">
                 <span class="cnA2uiCard__title">Cost Real</span>
                 <span class="cnA2uiCard__badge">
@@ -81,41 +99,42 @@
                 <div class="cnA2uiCard__row">
                   <span>Utilități iarnă</span>
                   <span class="cnA2uiCard__strong">
-                    {{ card.breakdown.estimatedWinterUtilities }} EUR
+                    {{ formatAmount(card.breakdown.estimatedWinterUtilities) }} €
                   </span>
                 </div>
                 <div class="cnA2uiCard__row">
                   <span>Total lunar iarna</span>
                   <span class="cnA2uiCard__strong">
-                    {{ card.breakdown.totalMonthlyRentCost }} EUR
+                    {{ formatAmount(card.breakdown.totalMonthlyRentCost) }} €
                   </span>
                 </div>
               } @else {
                 <div class="cnA2uiCard__row">
                   <span>Renovare estimată</span>
                   <span class="cnA2uiCard__strong">
-                    {{ card.breakdown.estimatedRenovationCost }} EUR
+                    {{ formatAmount(card.breakdown.estimatedRenovationCost) }} €
                   </span>
                 </div>
               }
-            </div>
+            </section>
           }
           @case ('PropertyComparator') {
-            <div class="cnA2uiCard">
+            <section class="cnA2uiCard">
               <div class="cnA2uiCard__header">
-                <span class="cnA2uiCard__title">Comparație A2UI</span>
+                <span class="cnA2uiCard__title">Comparație</span>
                 <span class="cnA2uiCard__badge">{{ card.comparison.items.length }} opțiuni</span>
               </div>
-              <p>{{ card.comparison.summary }}</p>
+              <p class="cnA2uiCard__summary">{{ card.comparison.summary }}</p>
               <button
                 type="button"
                 class="cnAssistantDock__chip"
+                [disabled]="isRunning()"
                 (click)="focusProperty.emit(card.comparison.bestValuePropertyId)"
               >
-                <span>✦ Vezi cel mai bun raport preț/piață</span>
-                <span>›</span>
+                <span>Vezi cel mai bun raport preț/piață</span>
+                <span aria-hidden="true">→</span>
               </button>
-            </div>
+            </section>
           }
         }
       }
@@ -130,12 +149,12 @@
       (ngSubmit)="submitViewingApproval()"
     >
       <div class="cnA2uiCard__header">
-        <span class="cnA2uiCard__title">Confirmare vizionare (HITL)</span>
+        <span class="cnA2uiCard__title">Confirmare vizionare</span>
         <span class="cnA2uiCard__badge">Aprobare necesară</span>
       </div>
       <p class="cnA2uiCard__strong">{{ draft.propertyTitle }}</p>
 
-      <label class="cnFilterBar__label" for="cn-hitl-date">Data și ora propusă</label>
+      <label class="cnA2uiCard__label" for="cn-hitl-date">Data și ora propusă</label>
       <input
         id="cn-hitl-date"
         type="datetime-local"
@@ -143,8 +162,8 @@
         formControlName="proposedDateTime"
       />
 
-      <label class="cnFilterBar__label" for="cn-hitl-price">
-        Preț propus (opțional, EUR — listat {{ draft.listingPrice }})
+      <label class="cnA2uiCard__label" for="cn-hitl-price">
+        Preț propus (opțional, € — listat {{ formatAmount(draft.listingPrice) }} €)
       </label>
       <input
         id="cn-hitl-price"
@@ -153,7 +172,7 @@
         formControlName="proposedPrice"
       />
 
-      <label class="cnFilterBar__label" for="cn-hitl-msg">Mesaj către proprietar</label>
+      <label class="cnA2uiCard__label" for="cn-hitl-msg">Mesaj către proprietar</label>
       <textarea
         id="cn-hitl-msg"
         rows="3"
@@ -180,12 +199,17 @@
     </form>
   }
 
-  @if (quickChips().length > 0 && !isRunning()) {
-    <div class="cnAssistantDock__chips">
+  @if (quickChips().length > 0) {
+    <div class="cnAssistantDock__chips" role="group" aria-label="Opțiuni rapide">
       @for (chip of quickChips(); track chip.id) {
-        <button type="button" class="cnAssistantDock__chip" (click)="onChipClick(chip)">
-          <span>✦ {{ chip.label }}</span>
-          <span aria-hidden="true">›</span>
+        <button
+          type="button"
+          class="cnAssistantDock__chip"
+          [disabled]="isRunning()"
+          (click)="onChipClick(chip)"
+        >
+          <span>{{ chip.label }}</span>
+          <span class="cnAssistantDock__chip-arrow" aria-hidden="true">→</span>
         </button>
       }
     </div>
@@ -195,36 +219,24 @@
 <div class="cnAssistantDock__composer">
   <div class="cnAssistantDock__composer-box">
     <textarea
+      #composerInput
       rows="2"
       class="cnAssistantDock__textarea"
-      aria-label="Întreabă CozyNest Agent"
-      placeholder="Caută o chirie cozy sau urcă o poză de inspirație..."
+      aria-label="Scrie zona sau preferințele tale"
+      placeholder="Scrie zona sau preferințele tale"
       [value]="promptText()"
       (input)="onPromptInput($event)"
       (keydown)="onComposerKeydown($event)"
     ></textarea>
 
-    <div class="cnAssistantDock__composer-bar">
-      <label class="cnAssistantDock__upload">
-        <span aria-hidden="true">📷</span>
-        <span>Poză inspirație</span>
-        <input
-          type="file"
-          accept="image/*"
-          class="cnAssistantDock__file-input"
-          (change)="onFileSelected($event)"
-        />
-      </label>
-
-      <button
-        type="button"
-        class="cnAssistantDock__send"
-        aria-label="Trimite mesaj"
-        [disabled]="promptText().trim().length === 0 || isRunning()"
-        (click)="submitPrompt()"
-      >
-        ↑
-      </button>
-    </div>
+    <button
+      type="button"
+      class="cnAssistantDock__send"
+      aria-label="Trimite mesaj"
+      [disabled]="promptText().trim().length === 0 || isRunning()"
+      (click)="submitPrompt()"
+    >
+      →
+    </button>
   </div>
 </div>

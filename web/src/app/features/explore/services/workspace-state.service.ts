@@ -16,35 +16,35 @@ export interface WorkspaceNotice {
 
 const DEFAULT_QUICK_CHIPS: readonly CoreModels.QuickChip[] = [
   {
-    id: 'chip-central',
-    label: 'Doar centrală proprie',
-    prompt: 'Filtrează doar apartamente cu centrală proprie',
-    icon: 'flame',
+    id: 'chip-rent',
+    label: 'Apartament de închiriat',
+    prompt: 'Caut un apartament de închiriat în Cluj-Napoca',
+    icon: 'home',
   },
   {
-    id: 'chip-quiet',
-    label: 'Liniște vs. Centru',
-    prompt: 'Caută apartament cozy liniștit în Grigorescu sau Gheorgheni',
-    icon: 'sparkles',
+    id: 'chip-buy',
+    label: 'Apartament de cumpărat',
+    prompt: 'Caut un apartament de cumpărat în Cluj-Napoca',
+    icon: 'key',
   },
   {
-    id: 'chip-wfh',
-    label: 'Birou Work-from-Home',
-    prompt: 'Vreau apartament pregătit pentru work-from-home',
-    icon: 'laptop',
+    id: 'chip-house',
+    label: 'Casă cu curte',
+    prompt: 'Caut o casă cu curte în Cluj-Napoca',
+    icon: 'trees',
   },
   {
-    id: 'chip-pet',
-    label: 'Pet-friendly',
-    prompt: 'Arată doar opțiuni pet-friendly',
-    icon: 'heart',
+    id: 'chip-gheorgheni',
+    label: '2 camere în Gheorgheni',
+    prompt: 'Caut un apartament cu 2 camere în Gheorgheni',
+    icon: 'map-pin',
   },
 ];
 
 const INITIAL_ASSISTANT_MESSAGE: AssistantChatEntry = {
   id: 'welcome-msg',
   role: 'assistant',
-  text: 'Bună! Sunt CozyNest Agent pentru Cluj-Napoca. Spune-mi ce atmosferă cauți (sau încarcă o poză de inspirație) și îți găsesc apartamente cozy, cu preț corect și fără capcane ascunse.',
+  text: 'Bună! Spune-mi ce locuință cauți în Cluj-Napoca sau alege o opțiune de pornire de mai jos.',
 };
 
 @Injectable()
@@ -207,6 +207,9 @@ export class CnWorkspaceStateService {
 
   public resetChat(): void {
     this.chatEntries.set([INITIAL_ASSISTANT_MESSAGE]);
+    this.quickChips.set(DEFAULT_QUICK_CHIPS);
     this.pendingViewingDraft.set(null);
+    this.activeStep.set(null);
+    this.notice.set(null);
   }
 }

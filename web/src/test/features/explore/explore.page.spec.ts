@@ -9,7 +9,9 @@ import { CnMockPropertiesApiService } from '@App/features/explore/services/mock-
 import { CnMockViewingsApiService } from '@App/features/explore/services/mock-viewings-api.service';
 import { CoreConstants } from '@Core/constants';
 import type { CoreModels } from '@Core/models';
+import { MOCK_AGENT_STEP_DELAY_MS } from '@Core/services/mocks/base-mock-ag-ui.agent';
 import { MOCK_LATENCY_MS } from '@Core/services/mocks/base-mock-api.service';
+import { CnMockAgUiAgent } from '@Core/services/mocks/mock-ag-ui.agent';
 import { CnPropertiesApiService } from '@Core/services/properties-api.service';
 import { CnViewingsApiService } from '@Core/services/viewings-api.service';
 
@@ -442,5 +444,124 @@ describe('CnExplorePage with CN-01 Mock Service', () => {
 
     expect(el.querySelector('.cnPropertyGrid__empty')).toBeNull();
     expect(el.querySelectorAll('.cnPropertyCard').length).toBe(initialCount);
+  });
+});
+
+describe('CnExplorePage Assistant Dock Flow (CN-05)', () => {
+  beforeEach(async () => {
+    vi.useFakeTimers();
+    await TestBed.configureTestingModule({
+      imports: [CnExplorePage],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: CnPropertiesApiService, useClass: CnMockPropertiesApiService },
+        { provide: CnViewingsApiService, useClass: CnMockViewingsApiService },
+        provideCopilotKit({
+          selfManagedAgents: {
+            default: new CnMockAgUiAgent({ agentId: 'default' }),
+          },
+          enableInspector: false,
+        }),
+      ],
+    }).compileComponents();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  async function settleAgentTurn(detect: () => void): Promise<void> {
+    await vi.advanceTimersByTimeAsync(MOCK_AGENT_STEP_DELAY_MS + 50);
+    await Promise.resolve();
+    detect();
+  }
+
+  it('AC-CN-05-4 & AC-CN-05-6: renders PreferenceQuestionCard on broad prompt, locks chosen option, advances turn, and resets via Conversație nouă', async () => {
+    const fixture = TestBed.createComponent(CnExplorePage);
+    fixture.detectChanges();
+    await vi.advanceTimersByTimeAsync(MOCK_LATENCY_MS);
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    const textarea = el.querySelector<HTMLTextAreaElement>('.cnAssistantDock__textarea');
+    const sendBtn = el.querySelector<HTMLButtonElement>('.cnAssistantDock__send');
+    if (!textarea || !sendBtn) {
+      throw new Error('Expected assistant composer controls');
+    }
+
+    textarea.value = 'Vreau să caut o locuință';
+    textarea.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    sendBtn.click();
+    fixture.detectChanges();
+    expect(el.querySelector('[role="status"]')).not.toBeNull();
+
+    await settleAgentTurn(() => fixture.detectChanges());
+
+    const firstQuestionCard = el.querySelector('.cnA2uiCard--question');
+    expect(firstQuestionCard).not.toBeNull();
+
+    const rentOption = Array.from(
+      el.querySelectorAll<HTMLButtonElement>('.cnA2uiCard__option'),
+    ).find(btn => btn.textContent?.includes('De închiriat'));
+    expect(rentOption).toBeDefined();
+
+    rentOption?.click();
+    fixture.detectChanges();
+    await settleAgentTurn(() => fixture.detectChanges());
+
+    expect(firstQuestionCard?.classList.contains('is-answered')).toBe(true);
+    expect(rentOption?.classList.contains('is-selected')).toBe(true);
+    expect(el.querySelectorAll('.cnA2uiCard--question').length).toBe(2);
+
+    const resetBtn = el.querySelector<HTMLButtonElement>('.cnAssistantDock__reset');
+    resetBtn?.click();
+    fixture.detectChanges();
+
+    expect(el.querySelectorAll('.cnAssistantDock__bubble').length).toBe(1);
+    expect(el.querySelectorAll('.cnA2uiCard--question').length).toBe(0);
+    expect(el.querySelectorAll('.cnAssistantDock__chip').length).toBe(4);
+    expect(document.activeElement).toBe(textarea);
+  });
+
+  it('AC-CN-05-7: recovers cleanly from __agent_error__, shows danger notice, and allows a follow-up prompt', async () => {
+    const fixture = TestBed.createComponent(CnExplorePage);
+    fixture.detectChanges();
+    await vi.advanceTimersByTimeAsync(MOCK_LATENCY_MS);
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    const textarea = el.querySelector<HTMLTextAreaElement>('.cnAssistantDock__textarea');
+    const sendBtn = el.querySelector<HTMLButtonElement>('.cnAssistantDock__send');
+    if (!textarea || !sendBtn) {
+      throw new Error('Expected assistant composer controls');
+    }
+
+    textarea.value = '__agent_error__';
+    textarea.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    sendBtn.click();
+    fixture.detectChanges();
+    await settleAgentTurn(() => fixture.detectChanges());
+
+    const notice = el.querySelector('cn-notice');
+    expect(notice).not.toBeNull();
+    expect(notice?.classList.contains('cnNotice--danger')).toBe(true);
+    expect(el.querySelector('[role="status"]')).toBeNull();
+
+    textarea.value = '2 camere în Gheorgheni';
+    textarea.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    expect(sendBtn.disabled).toBe(false);
+
+    sendBtn.click();
+    fixture.detectChanges();
+    await settleAgentTurn(() => fixture.detectChanges());
+
+    expect(el.querySelector('cn-notice')).toBeNull();
+    expect(el.querySelectorAll('.cnAssistantDock__bubble.is-assistant').length).toBeGreaterThan(1);
   });
 });
