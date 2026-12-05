@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Text.Json;
 
 using CozyNest.Api.Tests.Infrastructure;
 using CozyNest.Application.RealEstate;
@@ -175,5 +176,97 @@ public sealed class RealEstateEndpointsTests : IClassFixture<ApiTestFactory>
         List<ViewingRequestResponseDto>? all = await _client.GetFromJsonAsync<List<ViewingRequestResponseDto>>("/api/viewings");
         Assert.NotNull(all);
         Assert.Empty(all);
+    }
+
+    [Fact]
+    public async Task GetAnalysisForTrapListingReturnsHighWinterCostAndRedFlags()
+    {
+        PropertyAnalysisResponseDto? analysis = await _client.GetFromJsonAsync<PropertyAnalysisResponseDto>(
+            "/api/properties/prop-cj-09/analysis");
+
+        Assert.NotNull(analysis);
+        Assert.Equal("suspicious_red_flags", analysis.FairPrice.Verdict);
+        Assert.True(analysis.Property.RedFlags.Count >= 2);
+        Assert.True(analysis.TrueCost.EstimatedWinterUtilities > 200m);
+        Assert.Equal(
+            analysis.Property.Price + analysis.TrueCost.EstimatedWinterUtilities,
+            analysis.TrueCost.TotalMonthlyRentCost);
+    }
+
+    [Fact]
+    public async Task UnknownPropertyIdReturnsUnprocessableProblemJsonWithPropertyNotFoundCode()
+    {
+        HttpResponseMessage detailResponse = await _client.GetAsync("/api/properties/prop-missing");
+        await AssertProblemCodeAsync(detailResponse, HttpStatusCode.UnprocessableEntity, "property-not-found");
+
+        HttpResponseMessage analysisResponse = await _client.GetAsync("/api/properties/prop-missing/analysis");
+        await AssertProblemCodeAsync(analysisResponse, HttpStatusCode.UnprocessableEntity, "property-not-found");
+    }
+
+    [Fact]
+    public async Task ComparePropertiesSupportsThreeIdsAndRejectsInvalidCountsWithProblemJson()
+    {
+        HttpResponseMessage threeResponse = await _client.PostAsJsonAsync(
+            "/api/properties/compare",
+            new PropertyCompareRequestDto { PropertyIds = ["prop-cj-01", "prop-cj-02", "prop-cj-03"] });
+        Assert.Equal(HttpStatusCode.OK, threeResponse.StatusCode);
+
+        PropertyComparisonResponseDto? three = await threeResponse.Content.ReadFromJsonAsync<PropertyComparisonResponseDto>();
+        Assert.NotNull(three);
+        Assert.Equal(3, three.Items.Count);
+
+        foreach (IReadOnlyList<string> invalidIds in new IReadOnlyList<string>[]
+        {
+            [],
+            ["prop-cj-01"],
+            ["prop-cj-01", "prop-cj-02", "prop-cj-03", "prop-cj-06"],
+        })
+        {
+            HttpResponseMessage invalidResponse = await _client.PostAsJsonAsync(
+                "/api/properties/compare",
+                new PropertyCompareRequestDto { PropertyIds = invalidIds });
+
+            await AssertProblemCodeAsync(invalidResponse, HttpStatusCode.UnprocessableEntity, "invalid-comparison-count");
+        }
+    }
+
+    [Fact]
+    public async Task CreateViewingRejectsUnknownPropertyAndNonPositivePriceWithProblemJson()
+    {
+        HttpResponseMessage missingPropertyResponse = await _client.PostAsJsonAsync(
+            "/api/viewings",
+            new CreateViewingRequestDto
+            {
+                PropertyId = "prop-missing",
+                UserId = "home-seeker-demo",
+                ProposedDateTime = DateTimeOffset.UtcNow.AddDays(2),
+                ProposedPrice = 600m,
+                MessageToOwner = "Bună ziua, aș dori să programez o vizionare.",
+            });
+        await AssertProblemCodeAsync(missingPropertyResponse, HttpStatusCode.UnprocessableEntity, "property-not-found");
+
+        HttpResponseMessage invalidPriceResponse = await _client.PostAsJsonAsync(
+            "/api/viewings",
+            new CreateViewingRequestDto
+            {
+                PropertyId = "prop-cj-01",
+                UserId = "home-seeker-demo",
+                ProposedDateTime = DateTimeOffset.UtcNow.AddDays(2),
+                ProposedPrice = 0m,
+                MessageToOwner = "Bună ziua, aș dori să programez o vizionare.",
+            });
+        await AssertProblemCodeAsync(invalidPriceResponse, HttpStatusCode.UnprocessableEntity, "invalid-value");
+    }
+
+    private static async Task AssertProblemCodeAsync(
+        HttpResponseMessage response,
+        HttpStatusCode expectedStatus,
+        string expectedCode)
+    {
+        Assert.Equal(expectedStatus, response.StatusCode);
+        Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
+
+        using JsonDocument doc = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        Assert.Equal(expectedCode, doc.RootElement.GetProperty("code").GetString());
     }
 }
