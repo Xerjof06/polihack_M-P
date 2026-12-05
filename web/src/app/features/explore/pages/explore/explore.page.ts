@@ -171,6 +171,7 @@ export class CnExplorePage implements OnInit {
 
   protected onSelectProperty(propertyId: string): void {
     this.state.selectedPropertyId.set(propertyId);
+    this.state.activeAnalysis.set(null);
     this.state.activeView.set('detail');
     this._loading.setGlobalLoading(true);
 

@@ -6,16 +6,24 @@
   .cnPropertyDetail {
     @include t.flex-col(4);
 
+    min-width: 0;
+
     &__topbar {
       @include t.flex-between(3);
 
       flex-wrap: wrap;
     }
 
+    &__actions {
+      @include t.flex-row(2);
+
+      flex-wrap: wrap;
+    }
+
     &__hero {
       display: grid;
-      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
-      gap: map.get(variables.$spacing, 4);
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+      gap: map.get(variables.$spacing, 5);
       padding: map.get(variables.$spacing, 5);
       border: 1px solid variables.$borderSubtle;
       border-radius: map.get(variables.$radius, 'md');
@@ -24,6 +32,7 @@
 
       @include t.respond-below(variables.$bp-tablet) {
         grid-template-columns: minmax(0, 1fr);
+        padding: map.get(variables.$spacing, 4);
       }
     }
 
@@ -33,16 +42,56 @@
       object-fit: cover;
       border-radius: map.get(variables.$radius, 'sm');
       background: variables.$bgSubtle;
+      display: block;
+
+      @include t.respond-below(variables.$bp-mobile) {
+        height: 210px;
+      }
     }
 
     &__info {
       @include t.flex-col(3);
+
+      min-width: 0;
+    }
+
+    &__heading-row {
+      @include t.flex-row(2);
+    }
+
+    &__mode {
+      display: inline-flex;
+      align-items: center;
+      padding: map.get(variables.$spacing, 1) map.get(variables.$spacing, 3);
+      border: 1px solid transparent;
+      border-radius: map.get(variables.$radius, 'pill');
+      font-size: map.get(variables.$font-size, 'xs');
+      font-weight: map.get(variables.$font-weight, 'semibold');
+
+      &.is-rent {
+        background: variables.$accentSoft;
+        color: variables.$accentPrimary;
+      }
+
+      &.is-buy {
+        border-color: variables.$statusOk;
+        background: variables.$statusOkBg;
+        color: variables.$statusOk;
+      }
     }
 
     &__title {
       font-size: map.get(variables.$font-size, 'xl');
       font-weight: map.get(variables.$font-weight, 'bold');
       color: variables.$textPrimary;
+      line-height: map.get(variables.$leading, 'tight');
+      letter-spacing: map.get(variables.$tracking, 'tight');
+
+      &:focus-visible {
+        @include t.focus-ring;
+
+        border-radius: map.get(variables.$radius, 'sm');
+      }
     }
 
     &__address {
@@ -50,10 +99,20 @@
       color: variables.$textSecondary;
     }
 
+    &__description {
+      font-size: map.get(variables.$font-size, 'base');
+      color: variables.$textSecondary;
+      line-height: map.get(variables.$leading, 'body');
+    }
+
     &__specs {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: map.get(variables.$spacing, 2);
+
+      @include t.respond-below(variables.$bp-mobile) {
+        grid-template-columns: minmax(0, 1fr);
+      }
     }
 
     &__spec {
@@ -80,7 +139,7 @@
 
     &__cards {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
       gap: map.get(variables.$spacing, 4);
     }
   }
