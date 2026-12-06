@@ -245,7 +245,7 @@ internal sealed partial class CozyNestAgentOrchestrator(
 
         if (!string.IsNullOrWhiteSpace(imageDataUrl) || imageHints.Count > 0 || normalized.Contains("poză") || normalized.Contains("inspiraț"))
         {
-            return await HandleInspirationSearchAsync(imageHints, state, executedTools, a2uiPayloads, cancellationToken);
+            return await HandleInspirationSearchAsync(normalized, imageHints, state, executedTools, a2uiPayloads, cancellationToken);
         }
 
         if (ContainsAny(normalized, "compar", "versus", "vs", "diferenț"))
@@ -255,7 +255,8 @@ internal sealed partial class CozyNestAgentOrchestrator(
 
         bool hasSearchIntent = ContainsAny(
             normalized,
-            "apartament", "garsonier", "studio", "camer", "buget", "chirie", "închiri", "inchiri",
+            "apartament", "garsonier", "studio", "camer", "proprietat", "locuinț", "locuint", "ofert",
+            "casă", "casa", "buget", "chirie", "închiri", "inchiri",
             "cumpăr", "cumpar", "vânzare", "vanzare", "mobilat", "modern", "cozy", "central",
             "pet", "birou", "wfh", "toate", "reseteaz", "reset", "compromis");
 
@@ -277,6 +278,7 @@ internal sealed partial class CozyNestAgentOrchestrator(
     }
 
     private async Task<AgentTurnResult> HandleInspirationSearchAsync(
+        string normalized,
         IReadOnlyList<string> imageHints,
         AgUiSharedStateItem state,
         List<AgentToolCallRecord> executedTools,
@@ -287,11 +289,15 @@ internal sealed partial class CozyNestAgentOrchestrator(
             ? [.. imageHints]
             : ["cozy", "scandinavian", "bright"];
 
+        int? requestedLimit = PromptLimitParser.TryExtractRequestedCount(normalized);
+        int cardLimit = Math.Clamp(requestedLimit ?? PromptLimitParser.DefaultCardLimit, 1, PromptLimitParser.MaxRequestedLimit);
+
         PropertyFilterQuery nextFilters = state.Filters with
         {
             Mode = state.Mode,
             VibeTags = extractedVibes,
             ExcludeIds = state.RejectedIds,
+            Limit = requestedLimit,
         };
 
         HashSet<string> rejectedSet = state.RejectedIds.ToHashSet(StringComparer.OrdinalIgnoreCase);
@@ -311,7 +317,7 @@ internal sealed partial class CozyNestAgentOrchestrator(
         if (matches.Count > 0)
         {
             string heading = $"Inspirat din poza ta ({string.Join(", ", extractedVibes)})";
-            a2uiPayloads.Add(InlinePropertyCardMapper.BuildCardPayload(matches, heading, 3));
+            a2uiPayloads.Add(InlinePropertyCardMapper.BuildCardPayload(matches, heading, cardLimit));
         }
 
         if (matches.Count <= 1)
@@ -334,7 +340,7 @@ internal sealed partial class CozyNestAgentOrchestrator(
         }
         else
         {
-            int shownCount = Math.Min(matches.Count, 3);
+            int shownCount = Math.Min(matches.Count, cardLimit);
             reply = $"Am selectat **{shownCount} locuințe** pe stilul **{string.Join(", ", extractedVibes)}** ({matches.Count} total):";
         }
 
@@ -377,7 +383,7 @@ internal sealed partial class CozyNestAgentOrchestrator(
             JsonSerializer.Serialize(new { count = matches.Count }, _jsonOptions)));
 
         IReadOnlyList<QuickChipItem> chips = CozyNestQuickChips.ForSearch(nextMode);
-        int cardLimit = Math.Clamp(nextFilters.Limit ?? 3, 1, 5);
+        int cardLimit = Math.Clamp(nextFilters.Limit ?? PromptLimitParser.DefaultCardLimit, 1, PromptLimitParser.MaxRequestedLimit);
         string reply;
 
         if (matches.Count > 0)
@@ -411,7 +417,7 @@ internal sealed partial class CozyNestAgentOrchestrator(
         }
         else
         {
-            int shownCount = Math.Min(matches.Count, 3);
+            int shownCount = Math.Min(matches.Count, cardLimit);
             string areaNote = !string.IsNullOrWhiteSpace(nextFilters.NeighborhoodId)
                 ? $" în **{matches[0].NeighborhoodName}**"
                 : string.Empty;
@@ -882,15 +888,7 @@ internal sealed partial class CozyNestAgentOrchestrator(
             || (ContainsAny(normalized, "geam la baie", "baie cu geam", "aerisire naturală la baie", "aerisire naturala la baie")
                 && !ContainsAny(normalized, "fără geam", "fara geam"));
 
-        int? limit = null;
-        Match limitMatch = ResultLimitRegex().Match(normalized);
-
-        if (limitMatch.Success
-            && int.TryParse(limitMatch.Groups[1].Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out int parsedLimit)
-            && parsedLimit > 0)
-        {
-            limit = Math.Clamp(parsedLimit, 1, 10);
-        }
+        int? limit = PromptLimitParser.TryExtractRequestedCount(normalized);
 
         string? sortBy = state.Filters.SortBy;
 
@@ -1317,7 +1315,4 @@ internal sealed partial class CozyNestAgentOrchestrator(
 
     [GeneratedRegex(@"(\d)\s*camer", RegexOptions.CultureInvariant)]
     private static partial Regex RoomsRegex();
-
-    [GeneratedRegex(@"\b(\d{1,2})\s*(?:apartament|locuinț|locuint|opțiun|optiun|chiri)", RegexOptions.CultureInvariant)]
-    private static partial Regex ResultLimitRegex();
 }

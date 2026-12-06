@@ -181,3 +181,50 @@ export interface CozyNestSharedState {
   readonly activeComparison: PropertyComparison | null;
   readonly highlightedRedFlagPropertyId: string | null;
 }
+
+export type LeadStatus = 'new' | 'contacted' | 'scheduled' | 'archived';
+
+export interface LeadChatMessage {
+  readonly role: 'user' | 'assistant';
+  readonly content: string;
+  readonly timestamp?: string | null;
+}
+
+export interface CreateLeadRequest {
+  readonly propertyId: string;
+  readonly clientName: string;
+  readonly clientPhone?: string | null;
+  readonly clientEmail?: string | null;
+  readonly preferredMoveIn?: string | null;
+  readonly clientNote?: string | null;
+  readonly consentToShareChat: boolean;
+  readonly activeFilters?: PropertyFilters | null;
+  readonly chatTranscript: readonly LeadChatMessage[];
+}
+
+export interface UpdateLeadStatusRequest {
+  readonly status: LeadStatus;
+}
+
+export interface PreQualifiedLead {
+  readonly id: string;
+  readonly propertyId: string;
+  readonly propertyTitle: string;
+  readonly propertyNeighborhood: string;
+  readonly propertyMode: ListingMode;
+  readonly propertyPrice: number;
+  readonly clientName: string;
+  readonly clientPhone: string | null;
+  readonly clientEmail: string | null;
+  readonly preferredMoveIn: string | null;
+  readonly clientNote: string | null;
+  readonly budgetMaxEur: number | null;
+  readonly desiredRooms: number | null;
+  readonly keyPreferences: readonly string[];
+  readonly readinessLabel: string;
+  readonly matchScore: number;
+  readonly aiSummary: string;
+  readonly chatTranscript: readonly LeadChatMessage[];
+  readonly status: LeadStatus;
+  readonly createdAtUtc: string;
+}

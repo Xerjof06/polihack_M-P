@@ -53,6 +53,47 @@
       line-height: map.get(variables.$leading, 'tight');
     }
 
+    &__nav {
+      display: inline-flex;
+      align-items: center;
+      gap: map.get(variables.$spacing, 1);
+      margin-left: auto;
+      padding: map.get(variables.$spacing, 1);
+      border: 1px solid variables.$borderSubtle;
+      border-radius: map.get(variables.$radius, 'pill');
+      background: variables.$bgSubtle;
+    }
+
+    &__nav-link {
+      display: inline-flex;
+      align-items: center;
+      padding: map.get(variables.$spacing, '1h') map.get(variables.$spacing, 4);
+      border-radius: map.get(variables.$radius, 'pill');
+      color: variables.$textSecondary;
+      font-size: map.get(variables.$font-size, 'sm');
+      font-weight: map.get(variables.$font-weight, 'medium');
+      text-decoration: none;
+      transition:
+        background-color map.get(variables.$motion, 'fast') map.get(variables.$motion, 'easing'),
+        color map.get(variables.$motion, 'fast') map.get(variables.$motion, 'easing'),
+        box-shadow map.get(variables.$motion, 'fast') map.get(variables.$motion, 'easing');
+
+      &:hover {
+        color: variables.$textPrimary;
+      }
+
+      &:focus-visible {
+        @include t.focus-ring;
+      }
+
+      &.is-active {
+        background: variables.$bgSurface;
+        color: variables.$textPrimary;
+        font-weight: map.get(variables.$font-weight, 'semibold');
+        box-shadow: variables.$shadowCard;
+      }
+    }
+
     &__main {
       flex: 1;
       width: 100%;

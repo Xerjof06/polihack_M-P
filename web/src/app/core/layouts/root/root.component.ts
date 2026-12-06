@@ -1,11 +1,18 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { CnLoadingService } from '@Core/services/loading.service';
 import { CnAnnouncerComponent, CnSkiplinkComponent, CnTopProgressComponent } from '@Ui/index';
 
 @Component({
   selector: 'cn-root',
-  imports: [RouterOutlet, CnAnnouncerComponent, CnSkiplinkComponent, CnTopProgressComponent],
+  imports: [
+    RouterLink,
+    RouterLinkActive,
+    RouterOutlet,
+    CnAnnouncerComponent,
+    CnSkiplinkComponent,
+    CnTopProgressComponent,
+  ],
   templateUrl: './root.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {

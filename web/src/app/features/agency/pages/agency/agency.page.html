@@ -1,0 +1,54 @@
+<div class="cnAgency__header">
+  <div class="cnAgency__title-wrap">
+    <h1 class="cnAgency__title">Lead-uri pre-calificate ({{ filteredLeads().length }})</h1>
+    <p class="cnAgency__subtitle">
+      Clienți pre-calificați automat din preferințe și conversația cu asistentul — fără apeluri de
+      filtrare pierdute.
+    </p>
+  </div>
+
+  <div class="cnAgency__filters" role="group" aria-label="Filtrează după status">
+    @for (tab of statusTabs; track tab.id) {
+      <button
+        type="button"
+        class="cnAgency__filter-btn"
+        [class.is-active]="activeFilter() === tab.id"
+        (click)="activeFilter.set(tab.id)"
+      >
+        {{ tab.label }} ({{ countForTab(tab.id) }})
+      </button>
+    }
+  </div>
+</div>
+
+@if (noticeText(); as errorText) {
+  <cn-notice kind="danger" [dismissible]="true">{{ errorText }}</cn-notice>
+}
+
+@if (loading()) {
+  <div class="cnAgency__list" aria-busy="true">
+    @for (slot of skeletonSlots; track slot) {
+      <div class="cnAgency__skeleton">
+        <cn-skeleton kind="block" />
+      </div>
+    }
+  </div>
+} @else if (filteredLeads().length === 0) {
+  <div class="cnAgency__empty">
+    <p class="cnAgency__empty-title">Nu există lead-uri în această categorie.</p>
+    <p class="cnAgency__empty-text">
+      Când un client apasă „Solicită vizionare” pe o proprietate, fișa lui pre-calificată apare aici
+      automat.
+    </p>
+  </div>
+} @else {
+  <div class="cnAgency__list">
+    @for (lead of filteredLeads(); track lead.id) {
+      <cn-lead-card-view
+        [lead]="lead"
+        [updating]="updatingLeadId() === lead.id"
+        (statusChange)="onStatusChange($event)"
+      />
+    }
+  </div>
+}

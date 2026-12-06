@@ -1,0 +1,146 @@
+<div class="cnLeadModal__backdrop">
+  <button
+    type="button"
+    class="cnLeadModal__scrim"
+    tabindex="-1"
+    aria-label="Închide fereastra"
+    (click)="onScrimClick()"
+  ></button>
+  <div
+    class="cnLeadModal__dialog"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="cn-lead-modal-title"
+  >
+    <div class="cnLeadModal__header">
+      <h2 id="cn-lead-modal-title" class="cnLeadModal__title">Solicită vizionare</h2>
+      <button
+        type="button"
+        class="cnLeadModal__close"
+        aria-label="Închide fereastra"
+        [disabled]="submitting()"
+        (click)="closeModal.emit()"
+      >
+        ×
+      </button>
+    </div>
+
+    <div class="cnLeadModal__property">
+      <p class="cnLeadModal__property-title">{{ property().title }}</p>
+      <p class="cnLeadModal__property-meta">
+        {{ property().neighborhoodName }} · {{ property().sqm }} mp · {{ formattedPrice() }}
+      </p>
+    </div>
+
+    <p class="cnLeadModal__summary-note">
+      @if (chatMessageCount() > 0) {
+        Agentul va primi un rezumat scurt al preferințelor tale și conversația cu asistentul ({{
+          chatMessageCount()
+        }}
+        mesaje), ca să nu mai repeți detaliile la telefon.
+      } @else {
+        Agentul va primi o fișă scurtă cu filtrele tale curente și detaliile proprietății selectate.
+      }
+    </p>
+
+    <form class="cnLeadModal__form" novalidate (submit)="onSubmit($event)">
+      <div class="cnLeadModal__field">
+        <label class="cnLeadModal__label" for="cn-lead-name">Nume complet *</label>
+        <input
+          id="cn-lead-name"
+          type="text"
+          class="cnLeadModal__input"
+          placeholder="Ex: Alex Popescu"
+          [value]="clientName()"
+          (input)="clientName.set($any($event.target).value)"
+        />
+      </div>
+
+      <div class="cnLeadModal__row">
+        <div class="cnLeadModal__field">
+          <label class="cnLeadModal__label" for="cn-lead-phone">Telefon *</label>
+          <input
+            id="cn-lead-phone"
+            type="tel"
+            class="cnLeadModal__input"
+            placeholder="+40 7xx xxx xxx"
+            [value]="clientPhone()"
+            (input)="clientPhone.set($any($event.target).value)"
+          />
+        </div>
+
+        <div class="cnLeadModal__field">
+          <label class="cnLeadModal__label" for="cn-lead-email">Email (opțional)</label>
+          <input
+            id="cn-lead-email"
+            type="email"
+            class="cnLeadModal__input"
+            placeholder="alex@example.com"
+            [value]="clientEmail()"
+            (input)="clientEmail.set($any($event.target).value)"
+          />
+        </div>
+      </div>
+
+      <div class="cnLeadModal__field">
+        <label class="cnLeadModal__label" for="cn-lead-movein">
+          Când dorești mutarea / vizionarea (opțional)
+        </label>
+        <input
+          id="cn-lead-movein"
+          type="text"
+          class="cnLeadModal__input"
+          placeholder="Ex: Din ianuarie / Weekendul acesta după 16:00"
+          [value]="preferredMoveIn()"
+          (input)="preferredMoveIn.set($any($event.target).value)"
+        />
+      </div>
+
+      <div class="cnLeadModal__field">
+        <label class="cnLeadModal__label" for="cn-lead-note"
+          >Mesaj scurt pentru agent (opțional)</label
+        >
+        <textarea
+          id="cn-lead-note"
+          rows="2"
+          class="cnLeadModal__textarea"
+          placeholder="Ex: Lucrez remote și am un cățel de talie mică."
+          [value]="clientNote()"
+          (input)="clientNote.set($any($event.target).value)"
+        ></textarea>
+      </div>
+
+      <label class="cnLeadModal__consent">
+        <input
+          type="checkbox"
+          class="cnLeadModal__checkbox"
+          [checked]="consentToShareChat()"
+          (change)="onConsentChange($event)"
+        />
+        <span>
+          Sunt de acord să trimit agentului imobiliar rezumatul preferințelor și istoricul discuției
+          cu asistentul CozyNest.
+        </span>
+      </label>
+
+      @if (displayedError(); as error) {
+        <p class="cnLeadModal__error" role="alert">{{ error }}</p>
+      }
+
+      <div class="cnLeadModal__actions">
+        <cn-button
+          variant="secondary"
+          label="Anulează"
+          [disabled]="submitting()"
+          (click)="closeModal.emit()"
+        />
+        <cn-button
+          type="submit"
+          variant="primary"
+          [label]="submitting() ? 'Se generează fișa...' : 'Trimite cererea'"
+          [disabled]="submitting()"
+        />
+      </div>
+    </form>
+  </div>
+</div>

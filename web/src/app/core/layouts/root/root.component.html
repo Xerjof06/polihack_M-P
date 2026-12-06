@@ -22,6 +22,18 @@
       </svg>
       <span class="cnShell__brand-name">CozyNest</span>
     </div>
+
+    <nav class="cnShell__nav" aria-label="Mod de lucru">
+      <a
+        class="cnShell__nav-link"
+        routerLink="/"
+        routerLinkActive="is-active"
+        [routerLinkActiveOptions]="{ exact: true }"
+      >
+        Clienți
+      </a>
+      <a class="cnShell__nav-link" routerLink="/agency" routerLinkActive="is-active"> Agenție </a>
+    </nav>
   </div>
 </header>
 

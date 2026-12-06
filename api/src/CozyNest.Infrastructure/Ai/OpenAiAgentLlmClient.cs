@@ -23,6 +23,20 @@ internal sealed partial class OpenAiAgentLlmClient : IAgentLlmClient
     private const string GeminiPlaceholderKey = "your_gemini_api_key_here";
 
     private static readonly JsonSerializerOptions _jsonOptions = new(JsonSerializerDefaults.Web);
+    private static readonly HashSet<string> _allowedQuickChipIcons = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "sparkles",
+        "home",
+        "key",
+        "map",
+        "sliders",
+        "scale",
+        "columns",
+        "heart",
+        "flame",
+        "grid",
+        "search",
+    };
 
     private readonly ILogger<OpenAiAgentLlmClient> _logger;
     private readonly string _apiKey;
@@ -212,16 +226,25 @@ internal sealed partial class OpenAiAgentLlmClient : IAgentLlmClient
             completion = await client.CompleteChatAsync(messages, options, cancellationToken);
         }
 
-        string reply = completion.Content.FirstOrDefault()?.Text?.Trim() ?? string.Empty;
+        string rawReply = string.Concat(completion.Content.Select(part => part.Text)).Trim();
+        (string reply, IReadOnlyList<QuickChipItem> llmChips) = ParseReplyAndQuickChips(rawReply);
 
         if (string.IsNullOrWhiteSpace(reply))
         {
             return null;
         }
 
-        if (!a2uiPayloads.Any(payload => HasPayloadType(payload, "QuickChips")))
+        if (llmChips.Count > 0)
         {
-            a2uiPayloads.Add(new { type = "QuickChips", chips = nextState.QuickChips });
+            nextState = nextState with { QuickChips = llmChips };
+            UpsertA2UiPayload(a2uiPayloads, new { type = "QuickChips", chips = llmChips });
+        }
+        else if (!a2uiPayloads.Any(payload => HasPayloadType(payload, "QuickChips")))
+        {
+            IReadOnlyList<QuickChipItem> fallbackChips = nextState.QuickChips.Count > 0
+                ? nextState.QuickChips
+                : CozyNestQuickChips.ForSearch(nextState.Mode);
+            a2uiPayloads.Add(new { type = "QuickChips", chips = fallbackChips });
         }
 
         return new AgentTurnResult(reply, nextState, executedTools, a2uiPayloads, frontendAction);
@@ -265,7 +288,7 @@ internal sealed partial class OpenAiAgentLlmClient : IAgentLlmClient
 
                     string nextMode = effectiveQuery.Mode ?? state.Mode;
                     IReadOnlyList<QuickChipItem> chips = CozyNestQuickChips.ForSearch(nextMode);
-                    int cardLimit = Math.Clamp(effectiveQuery.Limit ?? 3, 1, 5);
+                    int cardLimit = Math.Clamp(effectiveQuery.Limit ?? PromptLimitParser.DefaultCardLimit, 1, PromptLimitParser.MaxRequestedLimit);
 
                     if (results.Count > 0)
                     {
@@ -288,7 +311,7 @@ internal sealed partial class OpenAiAgentLlmClient : IAgentLlmClient
                         ActiveView = "grid",
                         QuickChips = chips,
                     };
-                    int topLimit = Math.Clamp(effectiveQuery.Limit ?? 5, 1, 10);
+                    int topLimit = Math.Clamp(effectiveQuery.Limit ?? 5, 1, PromptLimitParser.MaxRequestedLimit);
                     string resultJson = JsonSerializer.Serialize(new { count = results.Count, top = results.Take(topLimit) }, _jsonOptions);
                     var action = new AgentToolCallRecord(CozyNestToolNames.FrontendUpdateFilters, JsonSerializer.Serialize(effectiveQuery, _jsonOptions), "{}");
 
@@ -413,7 +436,7 @@ internal sealed partial class OpenAiAgentLlmClient : IAgentLlmClient
                 },
                 "limit": {
                   "type": ["integer", "null"],
-                  "description": "Numărul maxim de apartamente/rezultate de returnat și afișat (ex: 3 pentru '3 apartamente', 5 pentru '5 apartamente'). Nu filtrează numărul de camere."
+                  "description": "Numărul maxim de apartamente/proprietăți de returnat și afișat (1-20, ex: 3 pentru '3 apartamente', 6 pentru '6 proprietăți', 10 pentru 'afișează-mi 10'). Nu filtrează numărul de camere."
                 },
                 "sortBy": {
                   "type": ["string", "null"],
@@ -507,7 +530,7 @@ internal sealed partial class OpenAiAgentLlmClient : IAgentLlmClient
         - Nu inventa niciodată cifre, procente sau costuri — apelează întotdeauna uneltele deterministe puse la dispoziție.
         - REGULĂ CRITICĂ: NU scrie NICIODATĂ promisiuni goale („Găsesc imediat...”, „Caut acum...”) fără să apelezi efectiv `searchProperties` înainte de a răspunde! Dacă utilizatorul caută o locuință, apelează ÎNTÂI `searchProperties` și răspunde EXCLUSIV pe baza rezultatelor reale.
         - Dacă după apelul `searchProperties` nu găsești nicio locuință potrivită (`count == 0`), spune-i direct și sincer că nu ai găsit ce a cerut; testează o căutare relaxată (cu `resetFilters: true`, păstrând `mode` și `maxPrice`) doar ca să explici cauza reală (ex: lipsă potrivire pe zonă/dotare, NU da vina pe buget dacă există opțiuni în buget).
-        - DISTINCȚIE STRICTĂ: „2 apartamente” / „două apartamente” / „3 apartamente” = numărul de rezultate (`limit: 2` / `limit: 3`), NU numărul de camere (`rooms`). Setează `rooms` DOAR când utilizatorul specifică explicit numărul de camere (ex: „2 camere”, „3 camere”, „garsonieră”).
+        - DISTINCȚIE STRICTĂ: „2 apartamente” / „N proprietăți” / „afișează-mi N” = numărul de rezultate (`limit: N`, între 1 și 20), NU numărul de camere (`rooms`). Setează `rooms` DOAR când utilizatorul specifică explicit numărul de camere (ex: „2 camere”, „3 camere”, „garsonieră”).
         - Intervale de preț („între 400 și 500 €”, „400-500 euro”, „minim 450 €”): setează `minPrice` și/sau `maxPrice` în EUR.
         - Monedă în RON/lei („sub 2500 lei”, „între 2000 și 3000 RON”): convertește la EUR folosind 1 EUR ≈ 5 RON (ex. 2500 lei → `maxPrice: 500`) și menționează scurt conversia.
         - Valori imposibile sau negative („gratis”, „sub 50 €”, „-300 €”, „15 camere”): nu inventa rezultate; apelează o verificare realistă sau informează pragul minim disponibil în DB.
@@ -522,6 +545,16 @@ internal sealed partial class OpenAiAgentLlmClient : IAgentLlmClient
         - Nu include și nu recomanda niciodată proprietăți din RejectedIds.
         - Ține cont de FavoriteIds, ComparisonIds și SelectedPropertyId când utilizatorul cere analize sau comparații.
         - Când utilizatorul încarcă o fotografie de inspirație, extrage tag-uri de vibe (ex: cozy, scandinavian, bright, modern, quiet) și apelează `searchProperties`.
+
+        BUTOANE RAPIDE CONTEXTUALE (OBLIGATORIU LA FINALUL FIECĂRUI RĂSPUNS):
+        - La finalul fiecărui răspuns, după textul vizibil, adaugă EXACT un bloc `<quick_chips>[...]</quick_chips>` cu 2–4 sugestii de continuare gândite strict pentru acest moment al conversației (nu menționa blocul `<quick_chips>` în text).
+        - Format JSON strict pentru fiecare element: `{"label":"Text scurt (2-5 cuvinte)","prompt":"Mesajul natural trimis de utilizator la click","icon":"sparkles|home|key|map|sliders|scale|columns|heart|flame|grid"}`.
+        - Adaptează butoanele la ce tocmai ai răspuns sau ai găsit:
+          * La salutări sau întrebări de clarificare: oferă răspunsuri directe la întrebarea pe care tocmai ai pus-o (ex: „Chirie în Cluj-Napoca”, „Apartament de cumpărat”, „Caut în alt oraș”).
+          * După o căutare cu rezultate: sugerează pași următori relevanți pentru modul și bugetul real (ex: compară opțiunile găsite, analizează prețul corect pentru primul rezultat, explorează un cartier apropiat, filtre utile încă neaplicate). Nu repeta filtre deja active și nu sugera sume de chirie (ex. 600 €) când utilizatorul caută de cumpărat.
+          * La 0 rezultate: oferă compromisuri concrete (buget puțin mai mare, alte cartiere, relaxare dotări).
+          * După analiză sau comparație: oferă următorul pas logic (compară cu alt anunț, detalii cartier, alte variante similare).
+          * La mesaje off-topic sau refuzuri: oferă 2–3 porniri utile de căutare imobiliară.
         """;
 
     private static void UpsertA2UiPayload(List<object> payloads, object payload)
@@ -655,8 +688,8 @@ internal sealed partial class OpenAiAgentLlmClient : IAgentLlmClient
         }
 
         int? effectiveLimit = hasLimit && requested.Limit is > 0
-            ? Math.Clamp(requested.Limit.Value, 1, 20)
-            : TryExtractPromptLimit(userPrompt);
+            ? Math.Clamp(requested.Limit.Value, 1, PromptLimitParser.MaxRequestedLimit)
+            : PromptLimitParser.TryExtractRequestedCount(userPrompt);
 
         bool effectiveElevator = hasHasElevator
             ? requested.HasElevatorOnly
@@ -691,39 +724,8 @@ internal sealed partial class OpenAiAgentLlmClient : IAgentLlmClient
             ExcludeRedFlags: effectiveExcludeRedFlags);
     }
 
-    internal static int? TryExtractPromptLimit(string? userPrompt)
-    {
-        if (string.IsNullOrWhiteSpace(userPrompt))
-        {
-            return null;
-        }
-
-        Match digitMatch = PromptLimitRegex().Match(userPrompt);
-
-        if (digitMatch.Success
-            && int.TryParse(digitMatch.Groups[1].Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out int parsed)
-            && parsed > 0)
-        {
-            return Math.Clamp(parsed, 1, 20);
-        }
-
-        Match wordMatch = PromptWordLimitRegex().Match(userPrompt);
-
-        if (!wordMatch.Success)
-        {
-            return null;
-        }
-
-        return wordMatch.Groups[1].Value.ToLowerInvariant() switch
-        {
-            "un" or "o" => 1,
-            "doi" or "doua" or "două" => 2,
-            "trei" => 3,
-            "patru" => 4,
-            "cinci" => 5,
-            _ => null,
-        };
-    }
+    internal static int? TryExtractPromptLimit(string? userPrompt) =>
+        PromptLimitParser.TryExtractRequestedCount(userPrompt);
 
     internal static bool TryExtractPromptPriceRange(string? userPrompt, out decimal minPrice, out decimal maxPrice)
     {
@@ -832,11 +834,90 @@ internal sealed partial class OpenAiAgentLlmClient : IAgentLlmClient
             || userPrompt.Contains("fără capcan", StringComparison.OrdinalIgnoreCase)
             || userPrompt.Contains("fara capcan", StringComparison.OrdinalIgnoreCase));
 
-    [GeneratedRegex(@"\b(\d{1,2})\s*(?:apartament|locuinț|locuint|opțiun|optiun|chiri|garsonier|studiouri)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
-    private static partial Regex PromptLimitRegex();
+    internal static (string Reply, IReadOnlyList<QuickChipItem> Chips) ParseReplyAndQuickChips(string rawReply)
+    {
+        if (string.IsNullOrWhiteSpace(rawReply))
+        {
+            return (string.Empty, []);
+        }
 
-    [GeneratedRegex(@"\b(un|o|doi|două|doua|trei|patru|cinci)\s+(?:apartament|locuinț|locuint|opțiun|optiun|chiri|garsonier|studiouri)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
-    private static partial Regex PromptWordLimitRegex();
+        Match match = QuickChipsBlockRegex().Match(rawReply);
+
+        if (!match.Success)
+        {
+            return (rawReply.Trim(), []);
+        }
+
+        string cleanReply = QuickChipsBlockRegex().Replace(rawReply, string.Empty).Trim();
+        string payload = match.Groups["payload"].Value;
+        int start = payload.IndexOf('[', StringComparison.Ordinal);
+        int end = payload.LastIndexOf(']');
+
+        if (start < 0 || end <= start)
+        {
+            return (cleanReply, []);
+        }
+
+        List<LlmQuickChipJson>? parsed;
+
+        try
+        {
+            parsed = JsonSerializer.Deserialize<List<LlmQuickChipJson>>(payload[start..(end + 1)], _jsonOptions);
+        }
+        catch (JsonException)
+        {
+            return (cleanReply, []);
+        }
+
+        if (parsed is null || parsed.Count == 0)
+        {
+            return (cleanReply, []);
+        }
+
+        List<QuickChipItem> chips = [];
+        HashSet<string> seenLabels = new(StringComparer.OrdinalIgnoreCase);
+
+        foreach (LlmQuickChipJson item in parsed)
+        {
+            if (string.IsNullOrWhiteSpace(item.Label))
+            {
+                continue;
+            }
+
+            string label = TruncateText(item.Label.Trim(), 48);
+
+            if (!seenLabels.Add(label))
+            {
+                continue;
+            }
+
+            string prompt = !string.IsNullOrWhiteSpace(item.Prompt)
+                ? TruncateText(item.Prompt.Trim(), 200)
+                : label;
+
+            string rawIcon = item.Icon?.Trim().ToLowerInvariant() ?? string.Empty;
+            string icon = _allowedQuickChipIcons.Contains(rawIcon) ? rawIcon : "sparkles";
+
+            chips.Add(new QuickChipItem(
+                Id: $"chip-llm-{chips.Count + 1}",
+                Label: label,
+                Prompt: prompt,
+                Icon: icon));
+
+            if (chips.Count == 4)
+            {
+                break;
+            }
+        }
+
+        return (cleanReply, chips);
+    }
+
+    private static string TruncateText(string value, int maxLength) =>
+        value.Length <= maxLength ? value : value[..maxLength].TrimEnd();
+
+    [GeneratedRegex(@"<quick_chips>\s*(?<payload>[\s\S]*?)(?:</quick_chips>|$)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex QuickChipsBlockRegex();
 
     [GeneratedRegex(@"(?:între|intre|de la)\s*(\d+(?:\.\d+)?)\s*(?:și|si|la|-|–)\s*(\d+(?:\.\d+)?)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex PromptPriceRangeRegex();
@@ -866,4 +947,9 @@ internal sealed partial class OpenAiAgentLlmClient : IAgentLlmClient
                 .Where(id => !string.IsNullOrWhiteSpace(id))
                 .Distinct(StringComparer.OrdinalIgnoreCase),
         ];
+
+    private sealed record LlmQuickChipJson(
+        string? Label,
+        string? Prompt,
+        string? Icon);
 }

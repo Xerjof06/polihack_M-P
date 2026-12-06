@@ -24,9 +24,11 @@ import { CnButtonComponent } from '@Ui/index';
 export class CnPropertyDetailView extends CnBasePropertyView {
   public readonly analysis = input.required<CoreModels.PropertyAnalysis>();
   public readonly isFavorite = input.required<boolean>();
+  public readonly isRequested = input<boolean>(false);
 
   public readonly backToGrid = output<void>();
   public readonly toggleFavorite = output<string>();
+  public readonly requestViewing = output<CoreModels.Property>();
 
   private readonly _detailHeading = viewChild<ElementRef<HTMLHeadingElement>>('detailHeading');
 

@@ -5,6 +5,7 @@ export const API_ENDPOINTS = {
   Properties: `${environment.apiUrl}/properties`,
   PropertyCompare: `${environment.apiUrl}/properties/compare`,
   Neighborhoods: `${environment.apiUrl}/neighborhoods`,
+  Leads: `${environment.apiUrl}/leads`,
   AgentAgUi: `${environment.apiUrl}/agent/ag-ui`,
 } as const;
 
@@ -20,4 +21,9 @@ export const ERROR_CODE_MESSAGES: Record<string, string> = {
   'property-not-found': 'Proprietatea selectată nu mai este disponibilă.',
   'neighborhood-not-found': 'Cartierul selectat nu a fost găsit.',
   'invalid-comparison-count': 'Selectează între 2 și 3 proprietăți pentru comparație.',
+  'lead-not-found': 'Lead-ul selectat nu a fost găsit.',
+  'contact-required': 'Introdu cel puțin un număr de telefon sau o adresă de email.',
+  'consent-required':
+    'Este necesar acordul pentru a trimite preferințele și conversația către agent.',
+  'invalid-lead-status': 'Statusul selectat pentru lead nu este valid.',
 };

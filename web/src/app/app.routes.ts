@@ -11,6 +11,10 @@ export const ROUTES: Routes = [
         loadChildren: () =>
           import('@App/features/explore/explore.routes').then(m => m.EXPLORE_ROUTES),
       },
+      {
+        path: 'agency',
+        loadChildren: () => import('@App/features/agency/agency.routes').then(m => m.AGENCY_ROUTES),
+      },
     ],
   },
   { path: '**', redirectTo: '' },

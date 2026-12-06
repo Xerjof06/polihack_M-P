@@ -16,12 +16,14 @@ import { CnButtonComponent, CnSkeletonComponent } from '@Ui/index';
 export class CnPropertyGridView extends CnBasePropertyView {
   public readonly properties = input.required<readonly CoreModels.Property[]>();
   public readonly favoriteIds = input.required<readonly string[]>();
+  public readonly requestedPropertyIds = input<readonly string[]>([]);
   public readonly activeMode = input<CoreModels.ListingFilterMode>('all');
   public readonly favoritesOnly = input<boolean>(false);
   public readonly loading = input<boolean>(false);
 
   public readonly selectProperty = output<string>();
   public readonly toggleFavorite = output<string>();
+  public readonly requestViewing = output<CoreModels.Property>();
   public readonly dismissProperty = output<string>();
   public readonly resetFilters = output<void>();
 
@@ -29,6 +31,10 @@ export class CnPropertyGridView extends CnBasePropertyView {
 
   protected isFavorite(id: string): boolean {
     return this.favoriteIds().includes(id);
+  }
+
+  protected isRequested(id: string): boolean {
+    return this.requestedPropertyIds().includes(id);
   }
 
   protected metadataLine(item: CoreModels.Property): string {
@@ -49,5 +55,10 @@ export class CnPropertyGridView extends CnBasePropertyView {
   protected onToggleFavorite(event: Event, propertyId: string): void {
     event.stopPropagation();
     this.toggleFavorite.emit(propertyId);
+  }
+
+  protected onRequestViewing(event: Event, property: CoreModels.Property): void {
+    event.stopPropagation();
+    this.requestViewing.emit(property);
   }
 }

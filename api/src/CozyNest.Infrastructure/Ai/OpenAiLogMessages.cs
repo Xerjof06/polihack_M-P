@@ -12,4 +12,10 @@ internal static partial class OpenAiLogMessages
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Skipped malformed or unsupported inspiration image payload")]
     public static partial void InvalidInspirationImageSkipped(this ILogger logger);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Lead qualification API key absent; using deterministic lead qualifier")]
+    public static partial void MissingLeadQualificationKey(this ILogger logger);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Lead qualification LLM call failed; falling back to deterministic qualifier")]
+    public static partial void LeadQualificationFailed(this ILogger logger, Exception exception);
 }

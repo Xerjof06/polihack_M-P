@@ -33,5 +33,10 @@ describe('CnRootComponent', () => {
     expect(headerText).not.toContain('✦');
     expect(headerText).not.toContain('BETA');
     expect(headerText).not.toContain('PostgreSQL');
+
+    const navLinks = Array.from(header?.querySelectorAll('.cnShell__nav-link') ?? []).map(node =>
+      node.textContent?.trim(),
+    );
+    expect(navLinks).toEqual(['Clienți', 'Agenție']);
   });
 });

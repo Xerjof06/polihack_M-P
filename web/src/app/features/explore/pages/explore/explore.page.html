@@ -22,8 +22,10 @@
         <cn-property-detail-view
           [analysis]="analysis"
           [isFavorite]="state.favoriteIds().includes(analysis.property.id)"
+          [isRequested]="state.requestedPropertyIds().includes(analysis.property.id)"
           (backToGrid)="state.activeView.set('grid')"
           (toggleFavorite)="onToggleFavorite($event)"
+          (requestViewing)="onOpenLeadModal($event)"
         />
       }
     }
@@ -40,17 +42,30 @@
       <cn-property-grid-view
         [properties]="state.visibleListings()"
         [favoriteIds]="state.favoriteIds()"
+        [requestedPropertyIds]="state.requestedPropertyIds()"
         [activeMode]="state.mode()"
         [favoritesOnly]="state.favoritesOnly()"
         [loading]="state.loadingListings()"
         (selectProperty)="onSelectProperty($event)"
         (toggleFavorite)="onToggleFavorite($event)"
+        (requestViewing)="onOpenLeadModal($event)"
         (dismissProperty)="onDismissProperty($event)"
         (resetFilters)="onResetFilters()"
       />
     }
   }
 </div>
+
+@if (leadModalProperty(); as modalProperty) {
+  <cn-lead-request-modal-view
+    [property]="modalProperty"
+    [chatMessageCount]="sharedChatMessageCount()"
+    [submitting]="submittingLead()"
+    [errorMessage]="leadSubmitError()"
+    (submitLead)="onSubmitLead($event)"
+    (closeModal)="onCloseLeadModal()"
+  />
+}
 
 @if (state.assistantOpen()) {
   <aside class="cnWorkspace__aside" aria-label="Asistent imobiliar CozyNest Agent">

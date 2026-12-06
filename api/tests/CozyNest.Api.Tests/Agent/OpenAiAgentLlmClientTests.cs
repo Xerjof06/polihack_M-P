@@ -278,6 +278,119 @@ public sealed class OpenAiAgentLlmClientTests
         Assert.Equal(600m, rangeMerged.MaxPrice);
     }
 
+    [Theory]
+    [InlineData("arată-mi 6 proprietăți", 6)]
+    [InlineData("afișează-mi 8 oferte de închiriat", 8)]
+    [InlineData("afișează-mi 6", 6)]
+    [InlineData("top 10 locuințe în Cluj", 10)]
+    [InlineData("dă-mi șase proprietăți", 6)]
+    [InlineData("vreau zece apartamente", 10)]
+    [InlineData("vreau un singur apartament", 1)]
+    [InlineData("caut un apartament de 2 camere sub 600 euro", null)]
+    [InlineData("afișează-mi 25 proprietăți", 20)]
+    public void PromptLimitParserExtractsGenericRequestedCount(string prompt, int? expected)
+    {
+        int? actual = PromptLimitParser.TryExtractRequestedCount(prompt);
+
+        Assert.Equal(expected, actual);
+    }
+
+    [Fact]
+    public void ParseReplyAndQuickChipsExtractsAndStripsContextualGreetingChips()
+    {
+        const string raw = """
+            Salut! Cauți chirie sau apartament de cumpărat în Cluj-Napoca sau alt oraș?
+            <quick_chips>
+            [
+              {"label":"Chirie în Cluj-Napoca","prompt":"Caut un apartament de închiriat în Cluj-Napoca","icon":"home"},
+              {"label":"De cumpărat","prompt":"Caut un apartament de cumpărat","icon":"key"}
+            ]
+            </quick_chips>
+            """;
+
+        (string reply, IReadOnlyList<QuickChipItem> chips) = OpenAiAgentLlmClient.ParseReplyAndQuickChips(raw);
+
+        Assert.Equal("Salut! Cauți chirie sau apartament de cumpărat în Cluj-Napoca sau alt oraș?", reply);
+        Assert.Equal(2, chips.Count);
+        Assert.Equal("chip-llm-1", chips[0].Id);
+        Assert.Equal("Chirie în Cluj-Napoca", chips[0].Label);
+        Assert.Equal("Caut un apartament de închiriat în Cluj-Napoca", chips[0].Prompt);
+        Assert.Equal("home", chips[0].Icon);
+        Assert.Equal("chip-llm-2", chips[1].Id);
+        Assert.Equal("key", chips[1].Icon);
+    }
+
+    [Fact]
+    public void ParseReplyAndQuickChipsHandlesMarkdownFencedJson()
+    {
+        const string raw = """
+            Am găsit 3 variante potrivite în Gheorgheni.
+            <quick_chips>
+            ```json
+            [
+              {"label":"Compară primele 2","prompt":"Compară primele două apartamente","icon":"columns"}
+            ]
+            ```
+            </quick_chips>
+            """;
+
+        (string reply, IReadOnlyList<QuickChipItem> chips) = OpenAiAgentLlmClient.ParseReplyAndQuickChips(raw);
+
+        Assert.Equal("Am găsit 3 variante potrivite în Gheorgheni.", reply);
+        QuickChipItem chip = Assert.Single(chips);
+        Assert.Equal("Compară primele 2", chip.Label);
+        Assert.Equal("columns", chip.Icon);
+    }
+
+    [Fact]
+    public void ParseReplyAndQuickChipsStripsMalformedOrUnclosedBlockSafely()
+    {
+        const string raw = "Salut! Cu ce te pot ajuta astăzi?\n<quick_chips>[{invalid json";
+
+        (string reply, IReadOnlyList<QuickChipItem> chips) = OpenAiAgentLlmClient.ParseReplyAndQuickChips(raw);
+
+        Assert.Equal("Salut! Cu ce te pot ajuta astăzi?", reply);
+        Assert.Empty(chips);
+    }
+
+    [Fact]
+    public void ParseReplyAndQuickChipsNormalizesFallbacksDeduplicatesAndCapsAtFour()
+    {
+        const string raw = """
+            Iată opțiunile găsite.
+            <quick_chips>
+            [
+              {"label":"","prompt":"ignorat","icon":"home"},
+              {"label":"Prima opțiune","prompt":"","icon":"invalid-icon"},
+              {"label":"prima opțiune","prompt":"duplicat","icon":"map"},
+              {"label":"A doua","prompt":"Prompt 2","icon":"map"},
+              {"label":"A treia","prompt":"Prompt 3","icon":"sliders"},
+              {"label":"A patra","prompt":"Prompt 4","icon":"scale"},
+              {"label":"A cincea","prompt":"Prompt 5","icon":"grid"}
+            ]
+            </quick_chips>
+            """;
+
+        (string reply, IReadOnlyList<QuickChipItem> chips) = OpenAiAgentLlmClient.ParseReplyAndQuickChips(raw);
+
+        Assert.Equal("Iată opțiunile găsite.", reply);
+        Assert.Equal(4, chips.Count);
+        Assert.Equal("Prima opțiune", chips[0].Label);
+        Assert.Equal("Prima opțiune", chips[0].Prompt);
+        Assert.Equal("sparkles", chips[0].Icon);
+        Assert.Equal("A patra", chips[3].Label);
+        Assert.Equal("chip-llm-4", chips[3].Id);
+    }
+
+    [Fact]
+    public void ParseReplyAndQuickChipsReturnsOriginalReplyWhenTagMissing()
+    {
+        (string reply, IReadOnlyList<QuickChipItem> chips) = OpenAiAgentLlmClient.ParseReplyAndQuickChips("  Salut!  ");
+
+        Assert.Equal("Salut!", reply);
+        Assert.Empty(chips);
+    }
+
     private sealed class NoOpTools : ICozyNestAgentTools
     {
         public Task<IReadOnlyList<PropertyResponseDto>> SearchProperties(PropertyFilterQuery query, CancellationToken cancellationToken = default) =>

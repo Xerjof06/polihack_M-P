@@ -24,12 +24,17 @@ import {
   InspirationPhotoUpload,
 } from '@App/features/explore/pages/explore/views/assistant-dock/assistant-dock.view';
 import { CnFilterBarView } from '@App/features/explore/pages/explore/views/filter-bar/filter-bar.view';
+import {
+  CnLeadRequestModalView,
+  LeadSubmissionPayload,
+} from '@App/features/explore/pages/explore/views/lead-request-modal/lead-request-modal.view';
 import { CnPropertyCompareView } from '@App/features/explore/pages/explore/views/property-compare/property-compare.view';
 import { CnPropertyDetailView } from '@App/features/explore/pages/explore/views/property-detail/property-detail.view';
 import { CnPropertyGridView } from '@App/features/explore/pages/explore/views/property-grid/property-grid.view';
 import { CnWorkspaceStateService } from '@App/features/explore/services/workspace-state.service';
 import type { CoreModels } from '@Core/models';
 import { CnErrorHandlerService } from '@Core/services/error-handler.service';
+import { CnLeadsApiService } from '@Core/services/leads-api.service';
 import { CnLoadingService } from '@Core/services/loading.service';
 import { CnPropertiesApiService } from '@Core/services/properties-api.service';
 import { CnNoticeComponent } from '@Ui/index';
@@ -40,6 +45,7 @@ import { CnNoticeComponent } from '@Ui/index';
   imports: [
     CnNoticeComponent,
     CnFilterBarView,
+    CnLeadRequestModalView,
     CnPropertyGridView,
     CnPropertyDetailView,
     CnPropertyCompareView,
@@ -56,6 +62,7 @@ export class CnExplorePage implements OnInit {
   private readonly _copilotKit = inject(CopilotKit);
   private readonly _agentStore = injectAgentStore('default');
   private readonly _propertiesApi = inject(CnPropertiesApiService);
+  private readonly _leadsApi = inject(CnLeadsApiService);
   private readonly _loading = inject(CnLoadingService);
   private readonly _errorHandler = inject(CnErrorHandlerService);
   private readonly _destroyRef = inject(DestroyRef);
@@ -68,6 +75,12 @@ export class CnExplorePage implements OnInit {
   private _lastHandledAssistantMessageId: string | null = null;
 
   protected readonly state = inject(CnWorkspaceStateService);
+  protected readonly leadModalProperty = signal<CoreModels.Property | null>(null);
+  protected readonly submittingLead = signal<boolean>(false);
+  protected readonly leadSubmitError = signal<string | null>(null);
+  protected readonly sharedChatMessageCount = computed(
+    () => this.state.chatEntries().filter(entry => entry.id !== 'welcome-msg').length,
+  );
   protected readonly isAgentRunning = computed(
     () => this._agentBusy() || this._agentStore().isRunning(),
   );
@@ -294,6 +307,69 @@ export class CnExplorePage implements OnInit {
     this._lastHandledAssistantMessageId = null;
     this.state.resetChat();
     this._agentStore().agent.setMessages([]);
+  }
+
+  protected onOpenLeadModal(property: CoreModels.Property): void {
+    this.leadSubmitError.set(null);
+    this.leadModalProperty.set(property);
+  }
+
+  protected onCloseLeadModal(): void {
+    if (!this.submittingLead()) {
+      this.leadModalProperty.set(null);
+      this.leadSubmitError.set(null);
+    }
+  }
+
+  protected onSubmitLead(payload: LeadSubmissionPayload): void {
+    const property = this.leadModalProperty();
+
+    if (property === null || this.submittingLead()) {
+      return;
+    }
+
+    const transcript: CoreModels.LeadChatMessage[] = this.state
+      .chatEntries()
+      .filter(entry => entry.id !== 'welcome-msg')
+      .map(entry => ({
+        role: entry.role,
+        content: entry.text,
+      }));
+
+    this.submittingLead.set(true);
+    this.leadSubmitError.set(null);
+
+    this._leadsApi
+      .createLead({
+        propertyId: property.id,
+        clientName: payload.clientName,
+        clientPhone: payload.clientPhone,
+        clientEmail: payload.clientEmail,
+        preferredMoveIn: payload.preferredMoveIn,
+        clientNote: payload.clientNote,
+        consentToShareChat: payload.consentToShareChat,
+        activeFilters: this.state.filters(),
+        chatTranscript: transcript,
+      })
+      .pipe(
+        catchError((error: unknown) => {
+          this.leadSubmitError.set(this._errorHandler.handleError(error));
+
+          return of(null);
+        }),
+        finalize(() => this.submittingLead.set(false)),
+        takeUntilDestroyed(this._destroyRef),
+      )
+      .subscribe(created => {
+        if (created !== null) {
+          this.state.markPropertyRequested(property.id);
+          this.leadModalProperty.set(null);
+          this.state.notice.set({
+            kind: 'success',
+            text: `Cererea ta pentru „${property.title}” și rezumatul preferințelor au fost trimise către agenție.`,
+          });
+        }
+      });
   }
 
   private async dispatchAgentRun(

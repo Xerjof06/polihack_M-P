@@ -1,5 +1,6 @@
 using CozyNest.Application.Agent;
 using CozyNest.Application.Health;
+using CozyNest.Application.Leads;
 using CozyNest.Application.RealEstate;
 using CozyNest.Infrastructure.Ai;
 using CozyNest.Infrastructure.Health;
@@ -35,8 +36,10 @@ public static class DependencyInjection
 
         services.AddScoped<INeighborhoodRepository, NeighborhoodRepository>();
         services.AddScoped<IPropertyRepository, PropertyRepository>();
+        services.AddScoped<ILeadRepository, LeadRepository>();
         services.AddScoped<IDatabaseHealthProbe, DatabaseHealthProbe>();
         services.AddScoped<IAgentLlmClient, OpenAiAgentLlmClient>();
+        services.AddScoped<ILeadQualificationLlmClient, GeminiOrOpenAiLeadQualificationClient>();
 
         return services;
     }

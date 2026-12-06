@@ -157,6 +157,39 @@
       }
     }
 
+    &__cta-btn {
+      @include t.flex-row(1, $inline: true);
+
+      padding: map.get(variables.$spacing, 2) map.get(variables.$spacing, 4);
+      border: 1px solid variables.$accentPrimary;
+      border-radius: map.get(variables.$radius, 'pill');
+      background: variables.$accentPrimary;
+      color: variables.$accentOnPrimary;
+      font: inherit;
+      font-size: map.get(variables.$font-size, 'sm');
+      font-weight: map.get(variables.$font-weight, 'semibold');
+      cursor: pointer;
+      transition:
+        border-color map.get(variables.$motion, 'fast') map.get(variables.$motion, 'easing'),
+        background-color map.get(variables.$motion, 'fast') map.get(variables.$motion, 'easing'),
+        color map.get(variables.$motion, 'fast') map.get(variables.$motion, 'easing');
+
+      &:hover {
+        border-color: variables.$accentPrimaryHover;
+        background: variables.$accentPrimaryHover;
+      }
+
+      &:focus-visible {
+        @include t.focus-ring;
+      }
+
+      &.is-sent {
+        border-color: variables.$statusOk;
+        background: variables.$statusOkBg;
+        color: variables.$statusOk;
+      }
+    }
+
     @include t.respond-below(variables.$bp-tablet) {
       grid-template-columns: minmax(0, 1fr);
       padding: map.get(variables.$spacing, 4);

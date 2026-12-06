@@ -1,0 +1,275 @@
+@use 'sass:map';
+@use '../1-settings/variables' as variables;
+@use '../2-tools' as t;
+
+@layer components {
+  .cnLeadCard {
+    @include t.flex-col(3);
+
+    padding: map.get(variables.$spacing, 5);
+    border: 1px solid variables.$borderSubtle;
+    border-radius: map.get(variables.$radius, 'lg');
+    background: variables.$bgSurface;
+    box-shadow: variables.$shadowCard;
+
+    &__top {
+      @include t.flex-between(3);
+
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    &__identity {
+      @include t.flex-row(3);
+
+      align-items: baseline;
+      flex-wrap: wrap;
+    }
+
+    &__client {
+      font-size: map.get(variables.$font-size, 'lg');
+      font-weight: map.get(variables.$font-weight, 'bold');
+      color: variables.$textPrimary;
+    }
+
+    &__time {
+      font-size: map.get(variables.$font-size, 'xs');
+      color: variables.$textMuted;
+    }
+
+    &__badges {
+      @include t.flex-row(2);
+
+      flex-wrap: wrap;
+    }
+
+    &__match,
+    &__status {
+      display: inline-flex;
+      align-items: center;
+      padding: map.get(variables.$spacing, 1) map.get(variables.$spacing, 3);
+      border: 1px solid transparent;
+      border-radius: map.get(variables.$radius, 'pill');
+      font-size: map.get(variables.$font-size, 'xs');
+      font-weight: map.get(variables.$font-weight, 'semibold');
+    }
+
+    &__match {
+      &.is-high {
+        border-color: variables.$statusOk;
+        background: variables.$statusOkBg;
+        color: variables.$statusOk;
+      }
+
+      &.is-medium {
+        border-color: variables.$statusWarn;
+        background: variables.$statusWarnBg;
+        color: variables.$statusWarn;
+      }
+    }
+
+    &__status {
+      &.is-new {
+        background: variables.$accentSoft;
+        color: variables.$accentPrimary;
+      }
+
+      &.is-contacted {
+        border-color: variables.$borderStrong;
+        background: variables.$bgSubtle;
+        color: variables.$textPrimary;
+      }
+
+      &.is-scheduled {
+        border-color: variables.$statusOk;
+        background: variables.$statusOkBg;
+        color: variables.$statusOk;
+      }
+
+      &.is-archived {
+        border-color: variables.$borderSubtle;
+        background: variables.$bgPage;
+        color: variables.$textMuted;
+      }
+    }
+
+    &__highlight {
+      font-size: map.get(variables.$font-size, 'base');
+      font-weight: map.get(variables.$font-weight, 'semibold');
+      color: variables.$accentPrimary;
+      line-height: map.get(variables.$leading, 'body');
+    }
+
+    &__property {
+      @include t.flex-between(2);
+
+      flex-wrap: wrap;
+      padding: map.get(variables.$spacing, 2) map.get(variables.$spacing, 3);
+      border-radius: map.get(variables.$radius, 'sm');
+      background: variables.$bgPage;
+    }
+
+    &__property-title {
+      font-size: map.get(variables.$font-size, 'sm');
+      font-weight: map.get(variables.$font-weight, 'semibold');
+      color: variables.$textPrimary;
+    }
+
+    &__property-meta {
+      font-size: map.get(variables.$font-size, 'sm');
+      color: variables.$textSecondary;
+    }
+
+    &__summary {
+      @include t.flex-col(1);
+
+      padding: map.get(variables.$spacing, 3);
+      border-left: 3px solid variables.$accentPrimary;
+      border-radius: map.get(variables.$radius, 'sm');
+      background: variables.$assistantSoft;
+    }
+
+    &__summary-label {
+      font-size: map.get(variables.$font-size, 'xs');
+      font-weight: map.get(variables.$font-weight, 'semibold');
+      color: variables.$accentPrimary;
+      letter-spacing: map.get(variables.$tracking, 'label');
+      text-transform: uppercase;
+    }
+
+    &__summary-text {
+      font-size: map.get(variables.$font-size, 'base');
+      color: variables.$textPrimary;
+      line-height: map.get(variables.$leading, 'editorial');
+    }
+
+    &__tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: map.get(variables.$spacing, 2);
+    }
+
+    &__tag {
+      padding: map.get(variables.$spacing, 1) map.get(variables.$spacing, '2');
+      border: 1px solid variables.$borderSubtle;
+      border-radius: map.get(variables.$radius, 'pill');
+      background: variables.$bgPage;
+      color: variables.$textSecondary;
+      font-size: map.get(variables.$font-size, 'xs');
+    }
+
+    &__meta {
+      @include t.flex-row(4);
+
+      flex-wrap: wrap;
+      font-size: map.get(variables.$font-size, 'sm');
+      color: variables.$textSecondary;
+    }
+
+    &__contact {
+      font-weight: map.get(variables.$font-weight, 'medium');
+      color: variables.$textPrimary;
+    }
+
+    &__note {
+      width: 100%;
+      font-size: map.get(variables.$font-size, 'sm');
+      color: variables.$textSecondary;
+    }
+
+    &__actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: map.get(variables.$spacing, 2);
+      padding-top: map.get(variables.$spacing, 2);
+      border-top: 1px solid variables.$borderSubtle;
+    }
+
+    &__action-btn {
+      padding: map.get(variables.$spacing, '1h') map.get(variables.$spacing, 3);
+      border: 1px solid variables.$borderSubtle;
+      border-radius: map.get(variables.$radius, 'pill');
+      background: variables.$bgSurface;
+      color: variables.$textSecondary;
+      font: inherit;
+      font-size: map.get(variables.$font-size, 'xs');
+      font-weight: map.get(variables.$font-weight, 'medium');
+      cursor: pointer;
+
+      &:hover:not(:disabled) {
+        border-color: variables.$borderStrong;
+        color: variables.$textPrimary;
+      }
+
+      &:focus-visible {
+        @include t.focus-ring;
+      }
+
+      &.is-active {
+        border-color: variables.$accentPrimary;
+        background: variables.$accentSoft;
+        color: variables.$accentPrimary;
+        font-weight: map.get(variables.$font-weight, 'semibold');
+      }
+    }
+
+    &__chat {
+      @include t.flex-col(2);
+    }
+
+    &__chat-toggle {
+      align-self: flex-start;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: variables.$accentPrimary;
+      font: inherit;
+      font-size: map.get(variables.$font-size, 'sm');
+      font-weight: map.get(variables.$font-weight, 'semibold');
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+
+      &:focus-visible {
+        @include t.focus-ring;
+      }
+    }
+
+    &__chat-list {
+      @include t.flex-col(2);
+
+      padding: map.get(variables.$spacing, 3);
+      border: 1px solid variables.$borderSubtle;
+      border-radius: map.get(variables.$radius, 'md');
+      background: variables.$bgPage;
+    }
+
+    &__chat-item {
+      @include t.flex-col(1);
+
+      padding: map.get(variables.$spacing, 2) map.get(variables.$spacing, 3);
+      border-radius: map.get(variables.$radius, 'sm');
+
+      &.is-user {
+        background: variables.$bgSurface;
+        border: 1px solid variables.$borderSubtle;
+      }
+
+      &.is-assistant {
+        background: variables.$assistantSoft;
+      }
+    }
+
+    &__chat-role {
+      font-size: map.get(variables.$font-size, 'xs');
+      font-weight: map.get(variables.$font-weight, 'semibold');
+      color: variables.$textMuted;
+    }
+
+    &__chat-body {
+      font-size: map.get(variables.$font-size, 'sm');
+      color: variables.$textPrimary;
+      line-height: map.get(variables.$leading, 'body');
+    }
+  }
+}

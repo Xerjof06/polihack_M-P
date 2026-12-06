@@ -8,6 +8,12 @@
       [label]="isFavorite() ? '♥ Salvat la favorite' : '♡ Salvează la favorite'"
       (click)="toggleFavorite.emit(analysis().property.id)"
     />
+    <cn-button
+      size="sm"
+      [variant]="isRequested() ? 'success' : 'primary'"
+      [label]="isRequested() ? '✓ Vizionare solicitată' : 'Solicită vizionare'"
+      (click)="requestViewing.emit(analysis().property)"
+    />
   </div>
 </div>
 

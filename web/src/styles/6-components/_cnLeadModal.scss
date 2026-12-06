@@ -1,0 +1,178 @@
+@use 'sass:map';
+@use '../1-settings/variables' as variables;
+@use '../2-tools' as t;
+
+@layer components {
+  .cnLeadModal {
+    &__backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: map.get(variables.$spacing, 4);
+      background: variables.$bgBackdrop;
+      backdrop-filter: blur(2px);
+    }
+
+    &__scrim {
+      position: fixed;
+      inset: 0;
+      border: 0;
+      padding: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    &__dialog {
+      @include t.flex-col(4);
+
+      position: relative;
+      z-index: 1;
+      width: min(540px, 100%);
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: map.get(variables.$spacing, 6);
+      border: 1px solid variables.$borderSubtle;
+      border-radius: map.get(variables.$radius, 'lg');
+      background: variables.$bgSurface;
+      box-shadow: variables.$shadowFloat;
+    }
+
+    &__header {
+      @include t.flex-between(3);
+    }
+
+    &__title {
+      font-size: map.get(variables.$font-size, 'lg');
+      font-weight: map.get(variables.$font-weight, 'bold');
+      color: variables.$textPrimary;
+      letter-spacing: map.get(variables.$tracking, 'tight');
+    }
+
+    &__close {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      border: 1px solid variables.$borderSubtle;
+      border-radius: map.get(variables.$radius, 'pill');
+      background: variables.$bgPage;
+      color: variables.$textSecondary;
+      font-size: map.get(variables.$font-size, 'lg');
+      cursor: pointer;
+
+      &:hover:not(:disabled) {
+        border-color: variables.$borderStrong;
+        color: variables.$textPrimary;
+      }
+
+      &:focus-visible {
+        @include t.focus-ring;
+      }
+    }
+
+    &__property {
+      padding: map.get(variables.$spacing, 3) map.get(variables.$spacing, 4);
+      border: 1px solid variables.$borderSubtle;
+      border-radius: map.get(variables.$radius, 'md');
+      background: variables.$bgPage;
+    }
+
+    &__property-title {
+      font-size: map.get(variables.$font-size, 'base');
+      font-weight: map.get(variables.$font-weight, 'semibold');
+      color: variables.$textPrimary;
+    }
+
+    &__property-meta {
+      margin-top: map.get(variables.$spacing, 1);
+      font-size: map.get(variables.$font-size, 'sm');
+      color: variables.$textSecondary;
+    }
+
+    &__summary-note {
+      font-size: map.get(variables.$font-size, 'sm');
+      color: variables.$textSecondary;
+      line-height: map.get(variables.$leading, 'body');
+    }
+
+    &__form {
+      @include t.flex-col(3);
+    }
+
+    &__row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: map.get(variables.$spacing, 3);
+
+      @include t.respond-below(variables.$bp-mobile) {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    &__field {
+      @include t.flex-col(1);
+    }
+
+    &__label {
+      font-size: map.get(variables.$font-size, 'xs');
+      font-weight: map.get(variables.$font-weight, 'semibold');
+      color: variables.$textSecondary;
+    }
+
+    &__input,
+    &__textarea {
+      width: 100%;
+      padding: map.get(variables.$spacing, 2) map.get(variables.$spacing, 3);
+      border: 1px solid variables.$borderSubtle;
+      border-radius: map.get(variables.$radius, 'sm');
+      background: variables.$bgSurface;
+      color: variables.$textPrimary;
+      font: inherit;
+      font-size: map.get(variables.$font-size, 'base');
+
+      &:focus-visible {
+        @include t.focus-ring;
+      }
+    }
+
+    &__textarea {
+      resize: vertical;
+    }
+
+    &__consent {
+      display: flex;
+      align-items: flex-start;
+      gap: map.get(variables.$spacing, 2);
+      font-size: map.get(variables.$font-size, 'sm');
+      color: variables.$textSecondary;
+      line-height: map.get(variables.$leading, 'body');
+      cursor: pointer;
+    }
+
+    &__checkbox {
+      margin-top: 3px;
+      accent-color: variables.$accentPrimary;
+      flex-shrink: 0;
+    }
+
+    &__error {
+      padding: map.get(variables.$spacing, 2) map.get(variables.$spacing, 3);
+      border: 1px solid variables.$statusDanger;
+      border-radius: map.get(variables.$radius, 'sm');
+      background: variables.$statusDangerBg;
+      color: variables.$statusDanger;
+      font-size: map.get(variables.$font-size, 'sm');
+    }
+
+    &__actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: map.get(variables.$spacing, 2);
+      margin-top: map.get(variables.$spacing, 2);
+    }
+  }
+}

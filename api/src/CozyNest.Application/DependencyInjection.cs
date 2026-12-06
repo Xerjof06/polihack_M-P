@@ -1,5 +1,6 @@
 using CozyNest.Application.Agent;
 using CozyNest.Application.Health;
+using CozyNest.Application.Leads;
 using CozyNest.Application.RealEstate;
 
 using Microsoft.Extensions.DependencyInjection;
@@ -17,6 +18,7 @@ public static class DependencyInjection
         services.AddScoped<ITrueCostService, TrueCostService>();
         services.AddScoped<IPropertyService, PropertyService>();
         services.AddScoped<INeighborhoodService, NeighborhoodService>();
+        services.AddScoped<ILeadService, LeadService>();
         services.AddScoped<ICozyNestAgentTools, CozyNestAgentTools>();
         services.AddScoped<ICozyNestAgentOrchestrator, CozyNestAgentOrchestrator>();
 

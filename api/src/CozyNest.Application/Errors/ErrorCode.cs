@@ -23,6 +23,14 @@ public sealed class ErrorCode
 
     public static readonly ErrorCode InvalidComparisonCount = new("invalid-comparison-count");
 
+    public static readonly ErrorCode LeadNotFound = new("lead-not-found");
+
+    public static readonly ErrorCode ContactRequired = new("contact-required");
+
+    public static readonly ErrorCode ConsentRequired = new("consent-required");
+
+    public static readonly ErrorCode InvalidLeadStatus = new("invalid-lead-status");
+
     private ErrorCode(string value)
     {
         Value = value;

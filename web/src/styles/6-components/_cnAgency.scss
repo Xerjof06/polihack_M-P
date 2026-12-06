@@ -1,0 +1,111 @@
+@use 'sass:map';
+@use '../1-settings/variables' as variables;
+@use '../2-tools' as t;
+
+@layer components {
+  .cnAgency {
+    @include t.flex-col(5);
+
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: map.get(variables.$spacing, 6) map.get(variables.$layout, 'gutter');
+
+    @include t.respond-below(variables.$bp-mobile) {
+      padding: map.get(variables.$spacing, 4);
+    }
+
+    &__header {
+      @include t.flex-between(4);
+
+      flex-wrap: wrap;
+      align-items: flex-end;
+    }
+
+    &__title-wrap {
+      @include t.flex-col(1);
+    }
+
+    &__title {
+      font-size: map.get(variables.$font-size, 'xl');
+      font-weight: map.get(variables.$font-weight, 'bold');
+      color: variables.$textPrimary;
+      letter-spacing: map.get(variables.$tracking, 'tight');
+    }
+
+    &__subtitle {
+      font-size: map.get(variables.$font-size, 'base');
+      color: variables.$textSecondary;
+      line-height: map.get(variables.$leading, 'body');
+    }
+
+    &__filters {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: map.get(variables.$spacing, 1);
+      padding: map.get(variables.$spacing, 1);
+      border: 1px solid variables.$borderSubtle;
+      border-radius: map.get(variables.$radius, 'pill');
+      background: variables.$bgSubtle;
+    }
+
+    &__filter-btn {
+      padding: map.get(variables.$spacing, '1h') map.get(variables.$spacing, 3);
+      border: 0;
+      border-radius: map.get(variables.$radius, 'pill');
+      background: transparent;
+      color: variables.$textSecondary;
+      font: inherit;
+      font-size: map.get(variables.$font-size, 'sm');
+      font-weight: map.get(variables.$font-weight, 'medium');
+      cursor: pointer;
+
+      &:hover {
+        color: variables.$textPrimary;
+      }
+
+      &:focus-visible {
+        @include t.focus-ring;
+      }
+
+      &.is-active {
+        background: variables.$bgSurface;
+        color: variables.$textPrimary;
+        font-weight: map.get(variables.$font-weight, 'semibold');
+        box-shadow: variables.$shadowCard;
+      }
+    }
+
+    &__list {
+      @include t.flex-col(4);
+    }
+
+    &__skeleton {
+      padding: map.get(variables.$spacing, 5);
+      border: 1px solid variables.$borderSubtle;
+      border-radius: map.get(variables.$radius, 'lg');
+      background: variables.$bgSurface;
+    }
+
+    &__empty {
+      @include t.flex-col(2);
+
+      align-items: center;
+      text-align: center;
+      padding: map.get(variables.$spacing, 8);
+      border: 1px dashed variables.$borderStrong;
+      border-radius: map.get(variables.$radius, 'lg');
+      background: variables.$bgSurface;
+    }
+
+    &__empty-title {
+      font-size: map.get(variables.$font-size, 'md');
+      font-weight: map.get(variables.$font-weight, 'semibold');
+      color: variables.$textPrimary;
+    }
+
+    &__empty-text {
+      font-size: map.get(variables.$font-size, 'sm');
+      color: variables.$textSecondary;
+    }
+  }
+}

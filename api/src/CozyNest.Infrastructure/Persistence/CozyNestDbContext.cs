@@ -1,5 +1,6 @@
 using System.Text.Json;
 
+using CozyNest.Domain.Leads;
 using CozyNest.Domain.RealEstate;
 
 using Microsoft.EntityFrameworkCore;
@@ -17,6 +18,8 @@ public sealed class CozyNestDbContext(DbContextOptions<CozyNestDbContext> option
 
     public DbSet<PropertyListing> Properties => Set<PropertyListing>();
 
+    public DbSet<PreQualifiedLead> Leads => Set<PreQualifiedLead>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         ArgumentNullException.ThrowIfNull(modelBuilder);
@@ -25,6 +28,7 @@ public sealed class CozyNestDbContext(DbContextOptions<CozyNestDbContext> option
 
         ConfigureNeighborhood(modelBuilder.Entity<Neighborhood>(), isNpgsql);
         ConfigureProperty(modelBuilder.Entity<PropertyListing>(), isNpgsql);
+        ConfigureLead(modelBuilder.Entity<PreQualifiedLead>(), isNpgsql);
     }
 
     private static void ConfigureNeighborhood(EntityTypeBuilder<Neighborhood> entity, bool isNpgsql)
@@ -113,5 +117,60 @@ public sealed class CozyNestDbContext(DbContextOptions<CozyNestDbContext> option
         new(
             (left, right) => (left ?? Array.Empty<string>()).SequenceEqual(right ?? Array.Empty<string>(), StringComparer.Ordinal),
             list => list.Aggregate(0, (hash, item) => HashCode.Combine(hash, item.GetHashCode(StringComparison.Ordinal))),
+            list => list.ToArray());
+
+    private static void ConfigureLead(EntityTypeBuilder<PreQualifiedLead> entity, bool isNpgsql)
+    {
+        entity.ToTable("leads");
+        entity.HasKey(l => l.Id);
+
+        entity.Property(l => l.Id).HasColumnName("id").IsRequired();
+        entity.Property(l => l.PropertyId).HasColumnName("property_id").IsRequired();
+        entity.Property(l => l.ClientName).HasColumnName("client_name").IsRequired();
+        entity.Property(l => l.ClientPhone).HasColumnName("client_phone");
+        entity.Property(l => l.ClientEmail).HasColumnName("client_email");
+        entity.Property(l => l.PreferredMoveIn).HasColumnName("preferred_move_in");
+        entity.Property(l => l.ClientNote).HasColumnName("client_note");
+        entity.Property(l => l.BudgetMaxEur).HasColumnName("budget_max_eur").HasPrecision(12, 2);
+        entity.Property(l => l.DesiredRooms).HasColumnName("desired_rooms");
+        entity.Property(l => l.ReadinessLabel).HasColumnName("readiness_label").IsRequired();
+        entity.Property(l => l.MatchScore).HasColumnName("match_score");
+        entity.Property(l => l.AiSummary).HasColumnName("ai_summary").IsRequired();
+        entity.Property(l => l.Status).HasColumnName("status").IsRequired();
+        entity.Property(l => l.CreatedAtUtc).HasColumnName("created_at_utc");
+
+        PropertyBuilder<IReadOnlyList<string>> keyPrefs = entity.Property(l => l.KeyPreferences)
+            .HasColumnName("key_preferences")
+            .HasConversion(StringListConverter(), StringListComparer());
+        PropertyBuilder<IReadOnlyList<LeadChatMessage>> transcript = entity.Property(l => l.ChatTranscript)
+            .HasColumnName("chat_transcript")
+            .HasConversion(ChatMessageListConverter(), ChatMessageListComparer());
+
+        if (isNpgsql)
+        {
+            keyPrefs.HasColumnType("jsonb");
+            transcript.HasColumnType("jsonb");
+        }
+
+        entity.HasOne(l => l.Property)
+            .WithMany()
+            .HasForeignKey(l => l.PropertyId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        entity.HasIndex(l => l.PropertyId);
+        entity.HasIndex(l => l.CreatedAtUtc);
+    }
+
+    private static ValueConverter<IReadOnlyList<LeadChatMessage>, string> ChatMessageListConverter() =>
+        new(
+            list => JsonSerializer.Serialize(list, _jsonOptions),
+            json => string.IsNullOrWhiteSpace(json)
+                ? Array.Empty<LeadChatMessage>()
+                : JsonSerializer.Deserialize<LeadChatMessage[]>(json, _jsonOptions) ?? Array.Empty<LeadChatMessage>());
+
+    private static ValueComparer<IReadOnlyList<LeadChatMessage>> ChatMessageListComparer() =>
+        new(
+            (left, right) => (left ?? Array.Empty<LeadChatMessage>()).SequenceEqual(right ?? Array.Empty<LeadChatMessage>()),
+            list => list.Aggregate(0, (hash, item) => HashCode.Combine(hash, item.GetHashCode())),
             list => list.ToArray());
 }

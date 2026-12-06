@@ -323,6 +323,84 @@ public sealed class CozyNestAgentOrchestratorTests
         Assert.True(reply.Length is > 0 and < 180);
     }
 
+    [Theory]
+    [InlineData("Afișează-mi 6 proprietăți", 6)]
+    [InlineData("Arată-mi top 7 oferte", 7)]
+    [InlineData("Caut apartamente în Cluj", 3)]
+    public async Task SearchRespectsGenericRequestedPropertyCountAboveFiveAndDefaultsToThree(
+        string prompt,
+        int expectedCardCount)
+    {
+        List<PropertyResponseDto> eightListings =
+        [
+            .. Enumerable.Range(1, 8).Select(index => new PropertyResponseDto(
+                $"prop-cj-gen-{index:00}",
+                $"Apartament {index}",
+                ListingModes.Rent,
+                550m + (index * 20m),
+                50 + index,
+                2,
+                index % 4,
+                5,
+                true,
+                2020,
+                "gheorgheni",
+                "Gheorgheni",
+                $"Str. Test {index}",
+                46.77,
+                23.62,
+                HeatingTypes.CentralOwn,
+                true,
+                true,
+                true,
+                8,
+                8,
+                ["cozy", "modern"],
+                [$"https://example.com/{index}.jpg"],
+                "Luminos",
+                [],
+                "Agent",
+                90,
+                FairPriceVerdicts.Fair,
+                0m)),
+        ];
+
+        var tools = new StubAgentTools(eightListings);
+        var orchestrator = new CozyNestAgentOrchestrator(
+            tools,
+            new NullLlmClient(),
+            NullLogger<CozyNestAgentOrchestrator>.Instance);
+
+        var input = new AgUiRunInputDto(
+            ThreadId: $"thread-count-{expectedCardCount}",
+            RunId: $"run-count-{expectedCardCount}",
+            State: null,
+            Messages: [new AgUiMessageItem("m1", "user", JsonSerializer.SerializeToElement(prompt))],
+            Tools: null,
+            Context: null,
+            ForwardedProps: null);
+
+        List<AgUiStreamEvent> events = [];
+
+        await foreach (AgUiStreamEvent ev in orchestrator.RunAsync(input))
+        {
+            events.Add(ev);
+        }
+
+        List<JsonElement> a2uiPayloads =
+        [
+            .. events
+                .Where(e => e.Type == "CUSTOM" && e.Name == "a2ui")
+                .Select(e => JsonSerializer.SerializeToElement(e.Value, _jsonOptions)),
+        ];
+
+        JsonElement recommendations = Assert.Single(a2uiPayloads, p => p.GetProperty("type").GetString() == "RecommendedPropertiesCard");
+        Assert.Equal(expectedCardCount, recommendations.GetProperty("items").GetArrayLength());
+
+        string reply = string.Concat(events.Where(e => e.Type == "TEXT_MESSAGE_CONTENT").Select(e => e.Delta));
+        Assert.Contains($"{expectedCardCount}", reply, StringComparison.Ordinal);
+    }
+
     private sealed class NullLlmClient : IAgentLlmClient
     {
         public Task<AgentTurnResult?> CompleteTurnAsync(
@@ -334,8 +412,9 @@ public sealed class CozyNestAgentOrchestratorTests
             Task.FromResult<AgentTurnResult?>(null);
     }
 
-    private sealed class StubAgentTools : ICozyNestAgentTools
+    private sealed class StubAgentTools(IReadOnlyList<PropertyResponseDto>? catalog = null) : ICozyNestAgentTools
     {
+        private readonly IReadOnlyList<PropertyResponseDto> _activeCatalog = catalog ?? _catalog;
         private static readonly IReadOnlyList<PropertyResponseDto> _catalog =
         [
             new(
@@ -468,7 +547,7 @@ public sealed class CozyNestAgentOrchestratorTests
         {
             RecordedQueries.Add(query);
 
-            IEnumerable<PropertyResponseDto> filtered = _catalog;
+            IEnumerable<PropertyResponseDto> filtered = _activeCatalog;
 
             if (!string.IsNullOrWhiteSpace(query.Mode)
                 && !string.Equals(query.Mode, ListingModes.All, StringComparison.OrdinalIgnoreCase))
@@ -495,6 +574,11 @@ public sealed class CozyNestAgentOrchestratorTests
             {
                 HashSet<string> excluded = query.ExcludeIds.ToHashSet(StringComparer.OrdinalIgnoreCase);
                 filtered = filtered.Where(p => !excluded.Contains(p.Id));
+            }
+
+            if (query.Limit is > 0)
+            {
+                filtered = filtered.Take(query.Limit.Value);
             }
 
             return Task.FromResult<IReadOnlyList<PropertyResponseDto>>([.. filtered]);

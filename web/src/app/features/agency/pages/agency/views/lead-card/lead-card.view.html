@@ -1,0 +1,129 @@
+<div class="cnLeadCard__top">
+  <div class="cnLeadCard__identity">
+    <h2 class="cnLeadCard__client">{{ lead().clientName }}</h2>
+    @if (formattedDate(); as dateText) {
+      <span class="cnLeadCard__time">{{ dateText }}</span>
+    }
+  </div>
+
+  <div class="cnLeadCard__badges">
+    <span
+      class="cnLeadCard__match"
+      [class.is-high]="lead().matchScore >= 85"
+      [class.is-medium]="lead().matchScore < 85"
+    >
+      Match {{ lead().matchScore }}%
+    </span>
+    <span
+      class="cnLeadCard__status"
+      [class.is-new]="lead().status === 'new'"
+      [class.is-contacted]="lead().status === 'contacted'"
+      [class.is-scheduled]="lead().status === 'scheduled'"
+      [class.is-archived]="lead().status === 'archived'"
+    >
+      {{ statusLabel() }}
+    </span>
+  </div>
+</div>
+
+<p class="cnLeadCard__highlight">{{ qualificationLine() }}</p>
+
+<div class="cnLeadCard__property">
+  <span class="cnLeadCard__property-title">{{ lead().propertyTitle }}</span>
+  <span class="cnLeadCard__property-meta">
+    {{ lead().propertyNeighborhood }} · {{ modeLabel() }} · {{ formattedPropertyPrice() }}
+  </span>
+</div>
+
+<div class="cnLeadCard__summary">
+  <p class="cnLeadCard__summary-label">Rezumat pre-calificare AI</p>
+  <p class="cnLeadCard__summary-text">{{ lead().aiSummary }}</p>
+</div>
+
+@if (lead().keyPreferences.length > 0) {
+  <div class="cnLeadCard__tags">
+    @for (pref of lead().keyPreferences; track pref) {
+      <span class="cnLeadCard__tag">{{ pref }}</span>
+    }
+  </div>
+}
+
+<div class="cnLeadCard__meta">
+  @if (lead().clientPhone; as phone) {
+    <span class="cnLeadCard__contact">Telefon: {{ phone }}</span>
+  }
+  @if (lead().clientEmail; as email) {
+    <span class="cnLeadCard__contact">Email: {{ email }}</span>
+  }
+  @if (lead().clientNote; as note) {
+    <p class="cnLeadCard__note">Notiță client: „{{ note }}”</p>
+  }
+</div>
+
+<div class="cnLeadCard__actions">
+  <button
+    type="button"
+    class="cnLeadCard__action-btn"
+    [class.is-active]="lead().status === 'contacted'"
+    [disabled]="updating()"
+    (click)="onSetStatus('contacted')"
+  >
+    Marchează contactat
+  </button>
+  <button
+    type="button"
+    class="cnLeadCard__action-btn"
+    [class.is-active]="lead().status === 'scheduled'"
+    [disabled]="updating()"
+    (click)="onSetStatus('scheduled')"
+  >
+    Programează vizionare
+  </button>
+  <button
+    type="button"
+    class="cnLeadCard__action-btn"
+    [class.is-active]="lead().status === 'archived'"
+    [disabled]="updating()"
+    (click)="onSetStatus('archived')"
+  >
+    Arhivează
+  </button>
+</div>
+
+<div class="cnLeadCard__chat">
+  <button
+    type="button"
+    class="cnLeadCard__chat-toggle"
+    [attr.aria-expanded]="chatExpanded()"
+    (click)="toggleChat()"
+  >
+    {{
+      chatExpanded()
+        ? 'Ascunde conversația cu asistentul'
+        : 'Vezi conversația cu asistentul (' + lead().chatTranscript.length + ' mesaje)'
+    }}
+  </button>
+
+  @if (chatExpanded()) {
+    @if (lead().chatTranscript.length === 0) {
+      <p class="cnLeadCard__note">
+        Clientul a solicitat vizionarea direct din listă, fără mesaje anterioare în chat.
+      </p>
+    } @else {
+      <div class="cnLeadCard__chat-list">
+        @for (msg of lead().chatTranscript; track $index) {
+          <div
+            class="cnLeadCard__chat-item"
+            [class.is-user]="msg.role === 'user'"
+            [class.is-assistant]="msg.role === 'assistant'"
+          >
+            <span class="cnLeadCard__chat-role">
+              {{ msg.role === 'user' ? lead().clientName : 'Asistent CozyNest' }}
+            </span>
+            <p class="cnLeadCard__chat-body">{{ msg.content }}</p>
+          </div>
+        }
+      </div>
+    }
+  }
+</div>

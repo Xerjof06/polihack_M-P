@@ -75,6 +75,7 @@ export class CnWorkspaceStateService {
   public readonly quickChips = signal<readonly CoreModels.QuickChip[]>(DEFAULT_QUICK_CHIPS);
   public readonly activeAnalysis = signal<CoreModels.PropertyAnalysis | null>(null);
   public readonly activeComparison = signal<CoreModels.PropertyComparison | null>(null);
+  public readonly requestedPropertyIds = signal<readonly string[]>([]);
 
   public readonly assistantOpen = signal<boolean>(true);
   public readonly favoritesOnly = signal<boolean>(false);
@@ -188,5 +189,11 @@ export class CnWorkspaceStateService {
     this.quickChips.set(DEFAULT_QUICK_CHIPS);
     this.activeStep.set(null);
     this.notice.set(null);
+  }
+
+  public markPropertyRequested(propertyId: string): void {
+    this.requestedPropertyIds.update(ids =>
+      ids.includes(propertyId) ? ids : [...ids, propertyId],
+    );
   }
 }

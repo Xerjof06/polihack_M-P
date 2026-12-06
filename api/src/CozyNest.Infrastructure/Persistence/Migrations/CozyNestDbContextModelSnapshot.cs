@@ -68,5 +68,39 @@ internal sealed class CozyNestDbContextModelSnapshot : ModelSnapshot
                 .IsRequired();
             b.Navigation("Neighborhood");
         });
+
+        modelBuilder.Entity("CozyNest.Domain.Leads.PreQualifiedLead", b =>
+        {
+            b.Property<string>("Id").HasColumnType("text").HasColumnName("id");
+            b.Property<string>("AiSummary").IsRequired().HasColumnType("text").HasColumnName("ai_summary");
+            b.Property<decimal?>("BudgetMaxEur").HasPrecision(12, 2).HasColumnType("numeric(12,2)").HasColumnName("budget_max_eur");
+            b.Property<string>("ChatTranscript").IsRequired().HasColumnType("jsonb").HasColumnName("chat_transcript");
+            b.Property<string>("ClientEmail").HasColumnType("text").HasColumnName("client_email");
+            b.Property<string>("ClientName").IsRequired().HasColumnType("text").HasColumnName("client_name");
+            b.Property<string>("ClientNote").HasColumnType("text").HasColumnName("client_note");
+            b.Property<string>("ClientPhone").HasColumnType("text").HasColumnName("client_phone");
+            b.Property<DateTimeOffset>("CreatedAtUtc").HasColumnType("timestamp with time zone").HasColumnName("created_at_utc");
+            b.Property<int?>("DesiredRooms").HasColumnType("integer").HasColumnName("desired_rooms");
+            b.Property<string>("KeyPreferences").IsRequired().HasColumnType("jsonb").HasColumnName("key_preferences");
+            b.Property<int>("MatchScore").HasColumnType("integer").HasColumnName("match_score");
+            b.Property<string>("PreferredMoveIn").HasColumnType("text").HasColumnName("preferred_move_in");
+            b.Property<string>("PropertyId").IsRequired().HasColumnType("text").HasColumnName("property_id");
+            b.Property<string>("ReadinessLabel").IsRequired().HasColumnType("text").HasColumnName("readiness_label");
+            b.Property<string>("Status").IsRequired().HasColumnType("text").HasColumnName("status");
+            b.HasKey("Id");
+            b.HasIndex("CreatedAtUtc");
+            b.HasIndex("PropertyId");
+            b.ToTable("leads", (string?)null);
+        });
+
+        modelBuilder.Entity("CozyNest.Domain.Leads.PreQualifiedLead", b =>
+        {
+            b.HasOne("CozyNest.Domain.RealEstate.PropertyListing", "Property")
+                .WithMany()
+                .HasForeignKey("PropertyId")
+                .OnDelete(DeleteBehavior.Restrict)
+                .IsRequired();
+            b.Navigation("Property");
+        });
     }
 }
