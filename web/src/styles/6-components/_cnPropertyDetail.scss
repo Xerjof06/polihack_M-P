@@ -38,14 +38,14 @@
 
     &__img {
       width: 100%;
-      height: 290px;
+      height: 320px;
       object-fit: cover;
-      border-radius: map.get(variables.$radius, 'sm');
+      border-radius: map.get(variables.$radius, 'md');
       background: variables.$bgSubtle;
       display: block;
 
       @include t.respond-below(variables.$bp-mobile) {
-        height: 210px;
+        height: 220px;
       }
     }
 
@@ -56,7 +56,17 @@
     }
 
     &__heading-row {
-      @include t.flex-row(2);
+      @include t.flex-between(3);
+
+      flex-wrap: wrap;
+    }
+
+    &__price {
+      font-size: map.get(variables.$font-size, 'xl');
+      font-weight: map.get(variables.$font-weight, 'bold');
+      color: variables.$textPrimary;
+      letter-spacing: map.get(variables.$tracking, 'tight');
+      white-space: nowrap;
     }
 
     &__mode {
@@ -116,17 +126,79 @@
     }
 
     &__spec {
-      padding: map.get(variables.$spacing, 2) map.get(variables.$spacing, 3);
+      @include t.flex-col(1);
+
+      padding: map.get(variables.$spacing, 3);
+      border: 1px solid variables.$borderSubtle;
       border-radius: map.get(variables.$radius, 'sm');
-      background: variables.$bgSubtle;
+      background: variables.$bgPage;
+    }
+
+    &__spec-label {
       font-size: map.get(variables.$font-size, 'xs');
-      color: variables.$textSecondary;
+      color: variables.$textMuted;
+    }
+
+    &__spec-value {
+      font-size: map.get(variables.$font-size, 'base');
+      font-weight: map.get(variables.$font-weight, 'semibold');
+      color: variables.$textPrimary;
     }
 
     &__cards {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: map.get(variables.$spacing, 4);
+
+      @include t.respond-below(variables.$bp-tablet) {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    &__section {
+      @include t.flex-col(3);
+
+      min-width: 0;
+      padding: map.get(variables.$spacing, 5);
+      border: 1px solid variables.$borderSubtle;
+      border-radius: map.get(variables.$radius, 'md');
+      background: variables.$bgSurface;
+      box-shadow: variables.$shadowCard;
+    }
+
+    &__section-title {
+      padding-bottom: map.get(variables.$spacing, 3);
+      border-bottom: 1px solid variables.$borderSubtle;
+      font-size: map.get(variables.$font-size, 'md');
+      font-weight: map.get(variables.$font-weight, 'semibold');
+      color: variables.$textPrimary;
+    }
+
+    &__rows {
+      @include t.flex-col(0);
+    }
+
+    &__row {
+      @include t.flex-between(3);
+
+      padding: map.get(variables.$spacing, 2) 0;
+      border-bottom: 1px solid variables.$borderSubtle;
+      font-size: map.get(variables.$font-size, 'sm');
+
+      &:last-child {
+        border-bottom: 0;
+        padding-bottom: 0;
+      }
+    }
+
+    &__row-label {
+      color: variables.$textSecondary;
+    }
+
+    &__row-value {
+      font-weight: map.get(variables.$font-weight, 'semibold');
+      color: variables.$textPrimary;
+      text-align: right;
     }
   }
 }

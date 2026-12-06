@@ -342,7 +342,7 @@ export class CnExplorePage implements OnInit {
   private registerCopilotTools(): void {
     registerFrontendTool({
       name: 'updateFilters',
-      description: 'Actualizează filtrele de căutare și lista de proprietăți afișate.',
+      description: 'Menține recomandările în chat fără a modifica lista din stânga.',
       parameters: z.object({
         mode: z.enum(['all', 'rent', 'buy']).optional(),
         minPrice: z.number().nullable().optional(),

@@ -124,8 +124,10 @@ export class CnWorkspaceStateService {
   }));
 
   public applySnapshotFromAgent(snapshot: Partial<CoreModels.CozyNestSharedState>): void {
-    // Keep chat searches strictly inside the assistant dock without mutating
-    // the left-hand workspace filters, mode, or property grid.
+    if (snapshot.comparisonIds !== undefined) {
+      this.comparisonIds.set(snapshot.comparisonIds);
+    }
+
     if (snapshot.quickChips !== undefined && snapshot.quickChips.length > 0) {
       this.quickChips.set(snapshot.quickChips);
     }

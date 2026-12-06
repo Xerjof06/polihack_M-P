@@ -72,12 +72,24 @@ const RELAX_QUICK_CHIPS: readonly CoreModels.QuickChip[] = [
   },
 ];
 
+const DEFAULT_RECOMMENDATION_COUNT = 3;
+
 export class CnMockAgUiAgent extends CnBaseMockAgUiAgent {
+  private _chatFilters: CoreModels.PropertyFilters | null = null;
+  private _lastChatListings: readonly CoreModels.Property[] = [];
+
   public constructor(config: MockAgUiAgentConfig = {}) {
     super({
       description: 'CozyNest Cluj-Napoca mock real-estate assistant',
       ...config,
     });
+  }
+
+  public override clone(): this {
+    return Object.assign(super.clone(), {
+      _chatFilters: this._chatFilters,
+      _lastChatListings: this._lastChatListings,
+    }) as this;
   }
 
   protected override resolveStepName(input: RunAgentInput): string {
@@ -103,7 +115,14 @@ export class CnMockAgUiAgent extends CnBaseMockAgUiAgent {
   protected override buildTurnPlan(input: RunAgentInput): MockAgentTurnPlan {
     const latestText = this.extractLatestUserText(input);
     const sharedState = this.extractSharedState(input);
-    const baseFilters = sharedState.filters ?? DEFAULT_FILTERS;
+    const userMessageCount = input.messages.filter(message => message.role === 'user').length;
+
+    if (userMessageCount <= 1) {
+      this._chatFilters = null;
+      this._lastChatListings = [];
+    }
+
+    const baseFilters = this._chatFilters ?? sharedState.filters ?? DEFAULT_FILTERS;
     const parsed = parseRomanianPreferences(latestText);
     const inspiration = this.extractInspirationReference(input);
 
@@ -128,6 +147,7 @@ export class CnMockAgUiAgent extends CnBaseMockAgUiAgent {
     }
 
     const mergedFilters = mergeParsedPreferences(baseFilters, parsed);
+    this._chatFilters = mergedFilters;
 
     if (parsed.intent === 'search' && !parsed.hasExplicitCriteria) {
       const questionCard = this.buildNextPreferenceQuestion(mergedFilters);
@@ -136,7 +156,7 @@ export class CnMockAgUiAgent extends CnBaseMockAgUiAgent {
         kind: 'success',
         a2uiPayloads: [questionCard],
         assistantText:
-          'Te ajut să restrângem rapid căutarea în Cluj-Napoca. Alege opțiunea care ți se potrivește:',
+          'Te ajut să restrângem rapid căutarea. Alege opțiunea care ți se potrivește:',
       };
     }
 
@@ -146,6 +166,7 @@ export class CnMockAgUiAgent extends CnBaseMockAgUiAgent {
       parsed.mode !== 'all'
     ) {
       const listingsForMode = filterMockProperties(mergedFilters);
+      this._lastChatListings = listingsForMode;
       const neighborhoodQuestion = this.buildNeighborhoodQuestionCard();
 
       return {
@@ -156,11 +177,12 @@ export class CnMockAgUiAgent extends CnBaseMockAgUiAgent {
           listings: listingsForMode,
         },
         a2uiPayloads: [neighborhoodQuestion],
-        assistantText: `Am setat căutarea pentru ${mergedFilters.mode === 'rent' ? 'închiriere' : 'cumpărare'}. În ce cartier preferi să căutăm?`,
+        assistantText: `Am setat căutarea pentru ${mergedFilters.mode === 'rent' ? 'închiriere' : 'cumpărare'}. În ce oraș sau cartier preferi să căutăm?`,
       };
     }
 
     const matched = this.findMatchingProperties(mergedFilters, parsed);
+    this._lastChatListings = matched;
 
     if (matched.length === 0) {
       return {
@@ -176,7 +198,8 @@ export class CnMockAgUiAgent extends CnBaseMockAgUiAgent {
       };
     }
 
-    const topRecommendations = this.rankRecommendations(matched, parsed).slice(0, 3);
+    const targetCount = parsed.requestedCount ?? DEFAULT_RECOMMENDATION_COUNT;
+    const topRecommendations = this.rankRecommendations(matched, parsed).slice(0, targetCount);
     const recommendationCard: CoreModels.RecommendedPropertiesCard = {
       type: 'RecommendedPropertiesCard',
       heading: this.buildRecommendationHeading(mergedFilters),
@@ -192,7 +215,11 @@ export class CnMockAgUiAgent extends CnBaseMockAgUiAgent {
         listings: matched,
       },
       a2uiPayloads: [recommendationCard, { type: 'QuickChips', chips: quickChips }],
-      assistantText: this.buildMatchSummaryText(mergedFilters, topRecommendations.length),
+      assistantText: this.buildMatchSummaryText(
+        mergedFilters,
+        topRecommendations.length,
+        parsed.requestedCount,
+      ),
     };
   }
 
@@ -257,7 +284,10 @@ export class CnMockAgUiAgent extends CnBaseMockAgUiAgent {
       return right.vibeMatchPercent - left.vibeMatchPercent;
     });
 
-    const topRecommendations = ranked.slice(0, 3);
+    const targetCount = parsed.requestedCount ?? DEFAULT_RECOMMENDATION_COUNT;
+    const topRecommendations = ranked.slice(0, targetCount);
+    this._chatFilters = appliedFilters;
+    this._lastChatListings = ranked;
     const styleSummary = effectiveVibes
       .slice(0, 3)
       .map(tag => VIBE_HINT_LABELS[tag] ?? tag)
@@ -516,6 +546,7 @@ export class CnMockAgUiAgent extends CnBaseMockAgUiAgent {
       parsed.neighborhoodId === null &&
       parsed.searchQuery === null &&
       parsed.rooms === null &&
+      parsed.requestedCount === null &&
       parsed.maxPrice === null &&
       parsed.vibeTags.length === 0 &&
       parsed.featureKeywords.length === 0 &&
@@ -660,23 +691,31 @@ export class CnMockAgUiAgent extends CnBaseMockAgUiAgent {
     return 'Recomandări potrivite';
   }
 
-  private buildMatchSummaryText(filters: CoreModels.PropertyFilters, count: number): string {
+  private buildMatchSummaryText(
+    filters: CoreModels.PropertyFilters,
+    count: number,
+    requestedCount: number | null,
+  ): string {
     const noun = count === 1 ? 'locuință potrivită' : 'locuințe potrivite';
+    const availabilityNote =
+      requestedCount !== null && count < requestedCount
+        ? ` (din cele ${requestedCount} cerute)`
+        : '';
     const neighborhood = filters.neighborhoodId
       ? findMockNeighborhoodById(filters.neighborhoodId)?.name
       : undefined;
 
     if (neighborhood) {
-      return `Am selectat ${count} ${noun} în ${neighborhood}:`;
+      return `Am selectat ${count} ${noun} în ${neighborhood}${availabilityNote}:`;
     }
 
     const queryLocation = filters.searchQuery?.trim();
 
     if (queryLocation && queryLocation.length > 0) {
-      return `Am selectat ${count} ${noun} în ${queryLocation}:`;
+      return `Am selectat ${count} ${noun} în ${queryLocation}${availabilityNote}:`;
     }
 
-    return `Am selectat ${count} ${noun} pentru preferințele tale:`;
+    return `Am selectat ${count} ${noun} pentru preferințele tale${availabilityNote}:`;
   }
 
   private buildContextualQuickChips(
@@ -738,6 +777,10 @@ export class CnMockAgUiAgent extends CnBaseMockAgUiAgent {
       return selected.slice(0, 3);
     }
 
+    if (this._lastChatListings.length >= 2) {
+      return this._lastChatListings.slice(0, 3).map(item => item.id);
+    }
+
     const fromState = (sharedState.listings ?? []).slice(0, 3).map(item => item.id);
 
     if (fromState.length >= 2) {
@@ -763,6 +806,12 @@ export class CnMockAgUiAgent extends CnBaseMockAgUiAgent {
   ): string | null {
     if (sharedState.selectedPropertyId) {
       return sharedState.selectedPropertyId;
+    }
+
+    const firstFromChat = this._lastChatListings[0]?.id;
+
+    if (firstFromChat) {
+      return firstFromChat;
     }
 
     const firstFromState = sharedState.listings?.[0]?.id;
