@@ -105,7 +105,11 @@ describe('CnPropertyDetailView', () => {
     expect(el.textContent).toContain('Ap. 2 camere, Str. Napoca');
     expect(el.textContent).toContain('650 €');
     expect(el.textContent).not.toContain('650 €/lună');
-    expect(el.textContent).toContain('Analiză Fair-Price');
+    expect(el.textContent).toContain('Detalii locuință');
+    expect(el.textContent).toContain('Preț & Localizare');
+    expect(el.textContent).toContain('Geam la baie');
+    expect(el.textContent).not.toContain('Analiză Fair-Price');
+    expect(el.textContent).not.toContain('Potențial Cartier');
     expect(el.textContent).not.toContain('Programează vizionare');
     expect(el.textContent).not.toContain('Semnale de risc');
     expect(el.querySelector('.cnPropertyDetail__redflags')).toBeNull();

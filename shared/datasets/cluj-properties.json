@@ -31,13 +31,13 @@
     "images": [
       "/images/properties/prop-cj-01.jpg"
     ],
-    "description": "Living aerisit cu multă lumină naturală, mobilier nordic din lemn natur, birou dedicat pentru lucru de acasă și balcon deschis spre curte liniștită. Acceptă animale de companie. Dispune de geam la baie.",
+    "description": "Decomandat, mobilier nordic, centrală proprie, balcon deschis și birou separat. Aproape de parc, acceptă animale, baie cu geam.",
     "redFlags": [],
     "ownerContact": "Andreea M. • +40 742 110 201"
   },
   {
     "id": "prop-cj-02",
-    "title": "Cuib cozy cu terasă însorită și birou WFH",
+    "title": "Apartament 2 camere cu terasă, Aleea Detunata",
     "mode": "rent",
     "price": 760,
     "sqm": 54,
@@ -67,13 +67,13 @@
     "images": [
       "/images/properties/prop-cj-02.jpg"
     ],
-    "description": "Apartament finisat premium în bloc nou, orientare sud-vest, centrală proprie în condensare, zonă de birou ergonomică și vedere spre verdeață. Baie cu geam pentru aerisire naturală.",
+    "description": "Bloc nou, finisaje de calitate, centrală proprie, terasă însorită și zonă de birou. Orientare sud-vest, baie cu geam.",
     "redFlags": [],
     "ownerContact": "Radu P. • +40 744 331 098"
   },
   {
     "id": "prop-cj-03",
-    "title": "Apartament 2 camere cu preț ușor negociabil lângă Parc",
+    "title": "Apartament 2 camere modern lângă Iulius Parc",
     "mode": "rent",
     "price": 860,
     "sqm": 55,
@@ -101,13 +101,13 @@
     "images": [
       "/images/properties/prop-cj-03.jpg"
     ],
-    "description": "Design modern cald, bucătărie complet utilată cu mașină de spălat vase și espresso bar. Prețul listat este ușor peste media cartierului, dar există loc real de negociere. Baie fără geam, cu ventilație mecanică.",
+    "description": "Mobilat modern, bucătărie complet utilată, centrală proprie și balcon. Aproape de parc, baie fără geam, cu ventilație.",
     "redFlags": [],
     "ownerContact": "Vlad C. • +40 745 882 310"
   },
   {
     "id": "prop-cj-04",
-    "title": "Garsonieră ieftină în bloc vechi — etaj 4 fără lift",
+    "title": "Garsonieră, Str. Mehedinți",
     "mode": "rent",
     "price": 370,
     "sqm": 34,
@@ -132,7 +132,7 @@
     "images": [
       "/images/properties/prop-cj-04.jpg"
     ],
-    "description": "Chirie mică la prima vedere, însă situată la ultimul etaj fără lift, fără izolație termică și cu încălzire exclusiv pe calorifere electrice. Baie fără geam, cu ventilație mecanică.",
+    "description": "Compartimentare practică, etaj 4 fără lift, bloc neizolat, încălzire electrică. Baie fără geam, cu ventilație.",
     "redFlags": [
       "Etaj 4/4 fără lift (acces dificil și acoperiș expus)",
       "Încălzire electrică fără izolație termică — facturi foarte mari iarna"
@@ -141,7 +141,7 @@
   },
   {
     "id": "prop-cj-05",
-    "title": "Apartament clasic cu mobilă masivă de epocă",
+    "title": "Apartament 2 camere clasic, Str. Primăverii",
     "mode": "rent",
     "price": 460,
     "sqm": 56,
@@ -167,7 +167,7 @@
     "images": [
       "/images/properties/prop-cj-05.jpg"
     ],
-    "description": "Apartament spațios dar cu mobilier vechi din lemn masiv, vitrină clasică și covoare tradiționale. Necesită reîmprospătare estetică pentru un stil modern. Dispune de geam la baie.",
+    "description": "Decomandat, etaj 1, mobilier clasic, bloc izolat cu încălzire prin termoficare. Zonă liniștită, baie cu geam.",
     "redFlags": [
       "Mobilier învechit (stil clasic nerecondiționat)",
       "Încălzire de la rețeaua centralizată fără control individual optim"
@@ -176,7 +176,7 @@
   },
   {
     "id": "prop-cj-06",
-    "title": "Apartament boho-warm renovat lângă Parcul Rozelor",
+    "title": "Apartament 2 camere renovat lângă Parcul Rozelor",
     "mode": "rent",
     "price": 650,
     "sqm": 54,
@@ -205,13 +205,13 @@
     "images": [
       "/images/properties/prop-cj-06.jpg"
     ],
-    "description": "Atmosferă foarte caldă cu parchet din stejar, textile naturale, plante și balcon spre curte interioară. La 3 minute de faleza Someșului. Baie cu geam pentru aerisire naturală.",
+    "description": "Renovat recent, parchet din stejar, centrală proprie și balcon spre curte liniștită. Aproape de parc, baie cu geam.",
     "redFlags": [],
     "ownerContact": "Diana B. • +40 748 519 302"
   },
   {
     "id": "prop-cj-07",
-    "title": "Studio cochet pet-friendly pe malul Someșului",
+    "title": "Studio modern pe malul Someșului",
     "mode": "rent",
     "price": 560,
     "sqm": 42,
@@ -239,13 +239,13 @@
     "images": [
       "/images/properties/prop-cj-07.jpg"
     ],
-    "description": "Studio modern cu zonă de dormit separată vizual, centrală proprie, balcon generos și acces direct la pista de alergare. Baie fără geam, cu ventilație mecanică.",
+    "description": "Mobilat modern, zonă de dormit separată, centrală proprie și balcon generos. Acceptă animale, baie fără geam, cu ventilație.",
     "redFlags": [],
     "ownerContact": "Mircea V. • +40 741 642 900"
   },
   {
     "id": "prop-cj-08",
-    "title": "Apartament cu 2 camere și birou luminos în Zorilor",
+    "title": "Apartament 2 camere cu birou, Str. Republicii",
     "mode": "rent",
     "price": 690,
     "sqm": 56,
@@ -273,13 +273,13 @@
     "images": [
       "/images/properties/prop-cj-08.jpg"
     ],
-    "description": "Ideal pentru lucru remote, internet gigabit tras în birou, ferestre mari orientate spre est și centrală termică proprie. Dispune de geam la baie.",
+    "description": "Mobilat modern, centrală proprie, spațiu dedicat de birou și orientare estică. Bloc cu lift, baie cu geam.",
     "redFlags": [],
     "ownerContact": "Cristina S. • +40 751 204 811"
   },
   {
     "id": "prop-cj-09",
-    "title": "Chirie ieftină lângă Observator — capcană termică etaj 4",
+    "title": "Apartament 2 camere lângă Observator",
     "mode": "rent",
     "price": 395,
     "sqm": 45,
@@ -305,7 +305,7 @@
     "images": [
       "/images/properties/prop-cj-09.jpg"
     ],
-    "description": "Preț aparent atractiv pentru 2 camere în Zorilor, dar blocul nu este anvelopat, nu are lift și folosește convectoare electrice. Baie cu geam pentru aerisire naturală.",
+    "description": "Etaj 4 fără lift, bloc neizolat, încălzire electrică, mobilier clasic. Acces rapid la transport, baie cu geam.",
     "redFlags": [
       "Etaj 4/4 fără lift",
       "Fără centrală termică — încălzire electrică costisitoare",
@@ -315,7 +315,7 @@
   },
   {
     "id": "prop-cj-10",
-    "title": "Apartament nordic liniștit în Bună Ziua cu parcare",
+    "title": "Apartament 2 camere cu parcare, Bună Ziua",
     "mode": "rent",
     "price": 780,
     "sqm": 60,
@@ -344,13 +344,13 @@
     "images": [
       "/images/properties/prop-cj-10.jpg"
     ],
-    "description": "Apartament spațios cu finisaje calde, încălzire în pardoseală, balcon tip logie și loc de parcare subteran inclus. Dispune de geam la baie.",
+    "description": "Bloc nou, încălzire în pardoseală, centrală proprie, logie și parcare subterană inclusă. Zonă liniștită, baie cu geam.",
     "redFlags": [],
     "ownerContact": "Sorina L. • +40 746 772 910"
   },
   {
     "id": "prop-cj-11",
-    "title": "Loft scandinav supraprețuit (+11%) în Centru Istoric",
+    "title": "Apartament 2 camere stil loft, Str. Memorandumului",
     "mode": "rent",
     "price": 1060,
     "sqm": 58,
@@ -378,7 +378,7 @@
     "images": [
       "/images/properties/prop-cj-11.jpg"
     ],
-    "description": "Apartament spectaculos cu tavan înalt și lumină naturală abundentă, însă chiria cerută este peste nivelul de piață din cauza lipsei liftului. Baie cu geam pentru aerisire naturală.",
+    "description": "Mobilat modern, tavan înalt, ferestre mari și centrală proprie. Imobil central fără lift, baie cu geam.",
     "redFlags": [
       "Zgomot stradal ușor în orele de vârf"
     ],
@@ -386,7 +386,7 @@
   },
   {
     "id": "prop-cj-12",
-    "title": "Apartament cozy la curte interioară lângă Piața Muzeului",
+    "title": "Apartament 2 camere, Piața Muzeului",
     "mode": "rent",
     "price": 840,
     "sqm": 52,
@@ -414,13 +414,13 @@
     "images": [
       "/images/properties/prop-cj-12.jpg"
     ],
-    "description": "Oază de liniște chiar în centru, cu ferestre spre grădină interioară, parchet recondiționat și atmosferă caldă. Dispune de geam la baie.",
+    "description": "Renovat recent, orientat spre curte interioară liniștită, centrală proprie și parchet din lemn. Baie cu geam.",
     "redFlags": [],
     "ownerContact": "Ioana K. • +40 743 900 182"
   },
   {
     "id": "prop-cj-13",
-    "title": "Apartament cu 2 camere renovat modern în Mărăști",
+    "title": "Apartament 2 camere renovat, Str. Aurel Vlaicu",
     "mode": "rent",
     "price": 590,
     "sqm": 51,
@@ -448,13 +448,13 @@
     "images": [
       "/images/properties/prop-cj-13.jpg"
     ],
-    "description": "Aproape de hub-urile tech și The Office, bucătărie open-space luminoasă și birou separat pe balcon închis. Baie fără geam, cu ventilație mecanică.",
+    "description": "Renovat recent, bucătărie open-space, centrală proprie și balcon închis cu zonă de birou. Bloc cu lift, baie fără geam, cu ventilație.",
     "redFlags": [],
     "ownerContact": "Alin D. • +40 744 551 774"
   },
   {
     "id": "prop-cj-14",
-    "title": "Apartament cu mobilă retro a bunicii — Piața Mărăști",
+    "title": "Apartament 2 camere, Piața Mărăști",
     "mode": "rent",
     "price": 430,
     "sqm": 50,
@@ -479,7 +479,7 @@
     "images": [
       "/images/properties/prop-cj-14.jpg"
     ],
-    "description": "Apartament cu mobilier original din anii '80, faianță veche și fără centrală proprie. Potrivit doar pentru buget strict. Baie cu geam pentru aerisire naturală.",
+    "description": "Compartimentare decomandată, etaj 2 fără lift, mobilier clasic, termoficare. Acces rapid la transport, baie cu geam.",
     "redFlags": [
       "Mobilier foarte vechi și instalații originale",
       "Bloc neizolat cu pierderi de căldură"
@@ -488,7 +488,7 @@
   },
   {
     "id": "prop-cj-15",
-    "title": "Mansardă ieftină fără lift — capcană vară/iarnă Mărăști",
+    "title": "Apartament 2 camere mansardat, Str. București",
     "mode": "rent",
     "price": 385,
     "sqm": 40,
@@ -513,7 +513,7 @@
     "images": [
       "/images/properties/prop-cj-15.jpg"
     ],
-    "description": "Mansardă la etajul 5 fără lift, cu panouri electrice și izolație slabă sub acoperiș. Baie fără geam, cu ventilație mecanică.",
+    "description": "Mansardă la etajul 5 fără lift, încălzire electrică, compartimentare practică. Baie fără geam, cu ventilație.",
     "redFlags": [
       "Etaj 5/5 fără lift",
       "Încălzire electrică scumpă iarna și supraîncălzire vara"
@@ -522,7 +522,7 @@
   },
   {
     "id": "prop-cj-16",
-    "title": "Apartament 3 camere luminos cu două balcoane Gheorgheni",
+    "title": "Apartament 3 camere cu două balcoane, Gheorgheni",
     "mode": "rent",
     "price": 940,
     "sqm": 72,
@@ -551,13 +551,13 @@
     "images": [
       "/images/properties/prop-cj-16.jpg"
     ],
-    "description": "Apartament de 3 camere foarte bine compartimentat, două băi, birou separat și balcon cu vedere spre lacul Gheorgheni. Include geam la baie pentru aerisire naturală.",
+    "description": "Decomandat, mobilat modern, două băi, două balcoane și centrală proprie. Aproape de parc, baie cu geam.",
     "redFlags": [],
     "ownerContact": "Raluca F. • +40 747 112 908"
   },
   {
     "id": "prop-cj-17",
-    "title": "Apartament scandinav 2 camere de vânzare — Iulius Parc",
+    "title": "Apartament 2 camere scandinav, Iulius Parc",
     "mode": "buy",
     "price": 172000,
     "sqm": 54,
@@ -587,13 +587,13 @@
     "images": [
       "/images/properties/prop-cj-17.jpg"
     ],
-    "description": "Se vinde complet mobilat în stil scandinav, cu garanție la instalații, încălzire în pardoseală și potențial excelent de creștere a valorii. Dispune de geam la baie.",
+    "description": "Mobilat modern, încălzire în pardoseală, centrală proprie și balcon deschis. Bloc cu lift, zonă liniștită, baie cu geam.",
     "redFlags": [],
     "ownerContact": "Bianca I. • +40 745 129 400"
   },
   {
     "id": "prop-cj-18",
-    "title": "Apartament 3 camere luminos de vânzare (ușor peste piață)",
+    "title": "Apartament 3 camere cu terasă, Str. Brâncuși",
     "mode": "buy",
     "price": 265000,
     "sqm": 72,
@@ -621,13 +621,13 @@
     "images": [
       "/images/properties/prop-cj-18.jpg"
     ],
-    "description": "Finisaje de calitate superioară și terasă de 12 mp, dar prețul cerut este cu ~9% peste evaluarea mediană ajustată a zonei. Baie cu geam pentru aerisire naturală.",
+    "description": "Bloc nou, mobilat modern, terasă de 12 mp, centrală proprie și lift. Orientare luminoasă, baie cu geam.",
     "redFlags": [],
     "ownerContact": "Cristian O. • +40 742 778 901"
   },
   {
     "id": "prop-cj-19",
-    "title": "Apartament 2 camere de renovat cu mobilă veche — Mănăștur",
+    "title": "Apartament 2 camere de renovat, Str. Ion Meșter",
     "mode": "buy",
     "price": 112000,
     "sqm": 52,
@@ -653,7 +653,7 @@
     "images": [
       "/images/properties/prop-cj-19.jpg"
     ],
-    "description": "Necesită renovare completă și înlocuirea mobilierului vechi; costul estimat de renovare trebuie inclus în bugetul total de achiziție. Baie cu geam pentru aerisire naturală.",
+    "description": "Decomandat, necesită renovare completă, termoficare, etaj 3 fără lift. Zonă liniștită, baie cu geam.",
     "redFlags": [
       "Necesită renovare completă instalații electrice și sanitare",
       "Fără centrală proprie și fără termoizolație"
@@ -662,7 +662,7 @@
   },
   {
     "id": "prop-cj-20",
-    "title": "Apartament modern 2 camere lângă La Terenuri — preț corect",
+    "title": "Apartament 2 camere modern, La Terenuri",
     "mode": "buy",
     "price": 139000,
     "sqm": 52,
@@ -690,13 +690,13 @@
     "images": [
       "/images/properties/prop-cj-20.jpg"
     ],
-    "description": "Apartament luminos chiar lângă baza sportivă La Terenuri, centrală proprie și costuri mici de întreținere. Baie fără geam, cu ventilație mecanică.",
+    "description": "Mobilat modern, centrală proprie, balcon și bloc izolat cu lift. Aproape de parc, baie fără geam, cu ventilație.",
     "redFlags": [],
     "ownerContact": "Sergiu T. • +40 740 993 214"
   },
   {
     "id": "prop-cj-21",
-    "title": "Apartament de vânzare lângă Someș — Grigorescu liniștit",
+    "title": "Apartament 2 camere lângă Someș, Grigorescu",
     "mode": "buy",
     "price": 182000,
     "sqm": 56,
@@ -725,13 +725,13 @@
     "images": [
       "/images/properties/prop-cj-21.jpg"
     ],
-    "description": "Zonă verde extrem de liniștită, design cald cu lambriuri de stejar și bucătărie luminoasă. Dispune de geam la baie.",
+    "description": "Renovat recent, etaj 1, centrală proprie, balcon și orientare luminoasă. Zonă verde și liniștită, baie cu geam.",
     "redFlags": [],
     "ownerContact": "Laura P. • +40 743 221 670"
   },
   {
     "id": "prop-cj-22",
-    "title": "Apartament 3 camere de vânzare în Grigorescu (+10% preț)",
+    "title": "Apartament 3 camere spațios, Grigorescu",
     "mode": "buy",
     "price": 268000,
     "sqm": 74,
@@ -759,13 +759,13 @@
     "images": [
       "/images/properties/prop-cj-22.jpg"
     ],
-    "description": "Apartament generos și luminos, dar etajul 3 fără lift oferă un argument solid de negociere față de prețul cerut. Baie cu geam pentru aerisire naturală.",
+    "description": "Decomandat, 74 mp, centrală proprie, balcon și orientare dublă. Etaj 3 fără lift, zonă liniștită, baie cu geam.",
     "redFlags": [],
     "ownerContact": "Mihai Z. • +40 741 887 320"
   },
   {
     "id": "prop-cj-23",
-    "title": "Apartament cu grădină privată — Bună Ziua",
+    "title": "Apartament 2 camere cu grădină privată, Bună Ziua",
     "mode": "buy",
     "price": 215000,
     "sqm": 64,
@@ -794,13 +794,13 @@
     "images": [
       "/images/properties/prop-cj-23.jpg"
     ],
-    "description": "Parter înalt cu terasă verde de 25 mp, ideal pentru deținători de animale sau iubitorii de plante. Dispune de geam la baie.",
+    "description": "Parter înalt cu terasă verde de 25 mp, mobilat modern și centrală proprie. Zonă liniștită, acceptă animale, baie cu geam.",
     "redFlags": [],
     "ownerContact": "Oana M. • +40 749 441 200"
   },
   {
     "id": "prop-cj-24",
-    "title": "Penthouse luminos de vânzare în Zorilor (+11% negociabil)",
+    "title": "Penthouse 3 camere luminos, Zorilor",
     "mode": "buy",
     "price": 269000,
     "sqm": 76,
@@ -829,13 +829,13 @@
     "images": [
       "/images/properties/prop-cj-24.jpg"
     ],
-    "description": "Panoramă superbă asupra orașului, geamuri mari tripan, însă prețul cere o ajustare spre media cartierului. Baie cu geam pentru aerisire naturală.",
+    "description": "Mobilat modern, ferestre tripan cu panoramă, centrală proprie și balcon generos. Bloc nou cu lift, baie cu geam.",
     "redFlags": [],
     "ownerContact": "Dan L. • +40 744 619 305"
   },
   {
     "id": "prop-cj-25",
-    "title": "Apartament de vânzare etaj 4 fără lift — capcană Zorilor",
+    "title": "Apartament 2 camere, Str. Louis Pasteur",
     "mode": "buy",
     "price": 128000,
     "sqm": 48,
@@ -861,7 +861,7 @@
     "images": [
       "/images/properties/prop-cj-25.jpg"
     ],
-    "description": "Preț de achiziție sub media zonei, dar necesită izolare termică, introducere gaz/centrală și urcare 4 etaje fără lift. Baie fără geam, cu ventilație mecanică.",
+    "description": "Etaj 4 fără lift, bloc neizolat, încălzire electrică, necesită renovare. Baie fără geam, cu ventilație.",
     "redFlags": [
       "Etaj 4/4 fără lift și hidroizolație veche",
       "Fără branșament individual de gaz — încălzire electrică",
@@ -871,7 +871,7 @@
   },
   {
     "id": "prop-cj-26",
-    "title": "Apartament istoric luminos de vânzare — Str. Universității",
+    "title": "Apartament 2 camere, Str. Universității",
     "mode": "buy",
     "price": 232000,
     "sqm": 62,
@@ -898,13 +898,13 @@
     "images": [
       "/images/properties/prop-cj-26.jpg"
     ],
-    "description": "Clădire reabilitată complet, parchet din lemn masiv, ferestre înalte și randament foarte bun la închiriere. Dispune de geam la baie.",
+    "description": "Clădire reabilitată, renovat recent, parchet din lemn masiv, ferestre înalte și centrală proprie. Baie cu geam.",
     "redFlags": [],
     "ownerContact": "Roxana C. • +40 748 119 432"
   },
   {
     "id": "prop-cj-27",
-    "title": "Apartament modern 2 camere de vânzare lângă viitoarea stație de metrou",
+    "title": "Apartament 2 camere modern, Bd. 21 Decembrie",
     "mode": "buy",
     "price": 154000,
     "sqm": 53,
@@ -933,13 +933,13 @@
     "images": [
       "/images/properties/prop-cj-27.jpg"
     ],
-    "description": "Potențial excelent de apreciere datorită proiectelor de regenerare urbană și metroului; apartament gata de mutat. Baie fără geam, cu ventilație mecanică.",
+    "description": "Bloc nou cu lift, mobilat modern, centrală proprie și balcon. Acces rapid spre centru, baie fără geam, cu ventilație.",
     "redFlags": [],
     "ownerContact": "Alexandru P. • +40 745 607 890"
   },
   {
     "id": "prop-cj-28",
-    "title": "Apartament cu mobilă clasică a bunicii — Centru",
+    "title": "Apartament 2 camere clasic, Str. Horea",
     "mode": "buy",
     "price": 198000,
     "sqm": 60,
@@ -964,7 +964,7 @@
     "images": [
       "/images/properties/prop-cj-28.jpg"
     ],
-    "description": "Locație centrală, dar interior nerenovat cu mobilier vechi masiv și fără centrală termică proprie. Baie cu geam pentru aerisire naturală.",
+    "description": "Poziție centrală, etaj 2 fără lift, interior nerenovat, termoficare. Compartimentare spațioasă, baie cu geam.",
     "redFlags": [
       "Interior nerenovat (mobilier vechi și instalații originale)",
       "Fără centrală termică proprie"
@@ -1001,7 +1001,7 @@
     "images": [
       "/images/properties/prop-cj-29.jpg"
     ],
-    "description": "Mobilat modern în inima Clujului, la 2 minute de Piața Unirii. Living luminos, bucătărie complet utilată, centrală proprie și izolație fonică excelentă. Dispune de geam la baie.",
+    "description": "Mobilat modern, centrală proprie, bucătărie utilată și izolație fonică bună. La 2 minute de Piața Unirii, baie cu geam.",
     "redFlags": [],
     "ownerContact": "Irina V. • +40 744 210 398"
   },
@@ -1035,7 +1035,7 @@
     "images": [
       "/images/properties/prop-cj-30.jpg"
     ],
-    "description": "Centrală proprie în condensare, compartimentare decomandată cu 3 camere, două balcoane și acces rapid la transportul în comun pe Calea Florești. Baie cu geam pentru aerisire naturală.",
+    "description": "Decomandat, centrală proprie, două balcoane și bloc cu lift. Acces rapid la transport, baie cu geam.",
     "redFlags": [],
     "ownerContact": "Bogdan C. • +40 742 615 402"
   },
@@ -1068,7 +1068,7 @@
     "images": [
       "/images/properties/prop-cj-31.jpg"
     ],
-    "description": "Renovat recent, ideal pentru studenți UMF sau tineri profesioniști. Finisaje calde, centrală termică proprie și zonă de birou lângă fereastră. Baie fără geam, cu ventilație mecanică.",
+    "description": "Renovat recent, centrală proprie, mobilier modern și zonă de birou. Aproape de UMF, baie fără geam, cu ventilație.",
     "redFlags": [],
     "ownerContact": "Adina M. • +40 748 330 129"
   },
@@ -1102,7 +1102,7 @@
     "images": [
       "/images/properties/prop-cj-32.jpg"
     ],
-    "description": "Mobilat modern pe o stradă liniștită din Gheorgheni, cu finisaje scandinave, centrală proprie, balcon deschis și acces facil către Centru și Iulius Parc. Dispune de geam la baie.",
+    "description": "Mobilat modern, centrală proprie, balcon deschis și bloc cu lift. Stradă liniștită aproape de parc, baie cu geam.",
     "redFlags": [],
     "ownerContact": "Mihaela S. • +40 745 901 234"
   },
@@ -1135,7 +1135,7 @@
     "images": [
       "/images/properties/prop-cj-33.jpg"
     ],
-    "description": "Aproape de parc și baza sportivă Gheorgheni, etaj 1 cu vedere spre spațiu verde, centrală proprie și atmosferă primitoare. Baie cu geam pentru aerisire naturală.",
+    "description": "Aproape de parc, etaj 1, centrală proprie, balcon și vedere spre spațiu verde. Zonă liniștită, baie cu geam.",
     "redFlags": [],
     "ownerContact": "Paul R. • +40 741 509 872"
   },
@@ -1170,7 +1170,7 @@
     "images": [
       "/images/properties/prop-cj-34.jpg"
     ],
-    "description": "Casă individuală modernă cu 4 camere lângă pădurea Făget, curte amenajată de 350 mp, încălzire în pardoseală, terasă acoperită și birou dedicat.",
+    "description": "Casă individuală modernă, curte de 350 mp, încălzire în pardoseală, terasă acoperită și birou separat. Zonă liniștită lângă pădure.",
     "redFlags": [],
     "ownerContact": "Cătălin D. • +40 749 882 104"
   },
@@ -1205,7 +1205,7 @@
     "images": [
       "/images/properties/prop-cj-35.jpg"
     ],
-    "description": "Casă luminoasă cu 4 camere și grădină privată în Grigorescu, living spațios cu ieșire pe terasă de lemn, centrală proprie și loc de parcare în curte.",
+    "description": "Casă cu grădină privată, terasă din lemn, centrală proprie și parcare în curte. Zonă liniștită din Grigorescu.",
     "redFlags": [],
     "ownerContact": "Simona L. • +40 746 312 780"
   },
@@ -1238,7 +1238,7 @@
     "images": [
       "/images/properties/missing-photo-fallback.jpg"
     ],
-    "description": "Apartament modern cu 2 camere și terasă în Bună Ziua, centrală proprie și finisaje calde; include o cale de imagine lipsă pentru testarea fallback-ului foto. Dispune de geam la baie.",
+    "description": "Bloc nou cu lift, mobilat modern, centrală proprie și terasă spațioasă. Zonă liniștită, baie cu geam.",
     "redFlags": [],
     "ownerContact": "Darius N. • +40 743 771 540"
   },
@@ -1272,7 +1272,7 @@
     "images": [
       "/images/properties/prop-ro-01.jpg"
     ],
-    "description": "Mobilat modern în București, la 4 minute de Parcul Floreasca, cu parchet din stejar, ferestre mari spre verdeață, centrală proprie și zonă de birou. Dispune de geam la baie.",
+    "description": "Mobilat modern, parchet din stejar, centrală proprie, balcon și zonă de birou. Aproape de parc, baie cu geam.",
     "redFlags": [],
     "ownerContact": "Andrei M. • +40 722 410 890"
   },
@@ -1307,7 +1307,7 @@
     "images": [
       "/images/properties/prop-ro-02.jpg"
     ],
-    "description": "Aproape de parc și metrou Tineretului în București, living luminos cu zonă de dining, centrală proprie, balcon deschis și finisaje calde. Baie cu geam pentru aerisire naturală.",
+    "description": "Decomandat, bloc cu lift, centrală proprie și balcon deschis. Aproape de parc și metrou Tineretului, baie cu geam.",
     "redFlags": [],
     "ownerContact": "Teodora P. • +40 724 991 302"
   },
@@ -1342,7 +1342,7 @@
     "images": [
       "/images/properties/prop-ro-03.jpg"
     ],
-    "description": "Casă modernă cu 4 camere și grădină amenajată în Floreasca, București, terasă din lemn, încălzire în pardoseală, birou separat și 2 locuri de parcare în curte.",
+    "description": "Casă modernă cu grădină amenajată, terasă din lemn, încălzire în pardoseală și 2 locuri de parcare în curte.",
     "redFlags": [],
     "ownerContact": "Răzvan G. • +40 721 604 512"
   },
@@ -1377,7 +1377,7 @@
     "images": [
       "/images/properties/prop-ro-04.jpg"
     ],
-    "description": "Apartament scandinav cald în Brașov, zona Tractorul, mobilier din lemn deschis, lumină naturală din plin, centrală proprie și balcon spre munte. Baie cu geam pentru aerisire naturală.",
+    "description": "Mobilat modern, centrală proprie, balcon cu vedere spre munte și bloc cu lift. Zonă liniștită, baie cu geam.",
     "redFlags": [],
     "ownerContact": "Ioana B. • +40 745 218 604"
   },
@@ -1411,7 +1411,7 @@
     "images": [
       "/images/properties/prop-ro-05.jpg"
     ],
-    "description": "Mobilat modern în Brașov, bloc nou cu izolație excelentă, centrală proprie, loc de parcare inclus și acces rapid către Coresi. Baie fără geam, cu ventilație mecanică.",
+    "description": "Bloc nou izolat, mobilat modern, centrală proprie și loc de parcare inclus. Baie fără geam, cu ventilație.",
     "redFlags": [],
     "ownerContact": "Mihai T. • +40 740 812 340"
   },
@@ -1446,7 +1446,7 @@
     "images": [
       "/images/properties/prop-ro-06.jpg"
     ],
-    "description": "Casă renovată cu 4 camere și curte verde în Șcheii Brașovului, la 5 minute de Piața Sfatului, terasă acoperită din lemn, centrală proprie și liniște deplină lângă pădure.",
+    "description": "Casă renovată cu curte verde, terasă acoperită și centrală proprie. Zonă liniștită la 5 minute de Piața Sfatului.",
     "redFlags": [],
     "ownerContact": "Carmen D. • +40 742 908 115"
   },
@@ -1479,7 +1479,7 @@
     "images": [
       "/images/properties/prop-ro-07.jpg"
     ],
-    "description": "Renovat recent în Timișoara, aproape de Iulius Town, cu parchet cald, centrală termică proprie, balcon închis și spațiu de birou luminos. Dispune de geam la baie.",
+    "description": "Renovat recent, centrală proprie, balcon închis și spațiu de birou. Aproape de Iulius Town, baie cu geam.",
     "redFlags": [],
     "ownerContact": "Sorin V. • +40 744 309 611"
   },
@@ -1513,7 +1513,7 @@
     "images": [
       "/images/properties/prop-ro-08.jpg"
     ],
-    "description": "Apartament elegant cu tavan înalt în Elisabetin, Timișoara, la câțiva pași de promenada Begăi, centrală proprie și finisaje calde din lemn natural. Baie cu geam pentru aerisire naturală.",
+    "description": "Apartament luminos cu tavan înalt, centrală proprie și parchet natural. Zonă liniștită lângă Bega, baie cu geam.",
     "redFlags": [],
     "ownerContact": "Lavinia R. • +40 746 512 090"
   },
@@ -1548,7 +1548,7 @@
     "images": [
       "/images/properties/prop-ro-09.jpg"
     ],
-    "description": "Casă individuală spațioasă în Elisabetin, Timișoara, cu curte verde de 300 mp, terasă pentru relaxare, centrală proprie în condensare și zonă liniștită de case.",
+    "description": "Casă individuală cu curte de 300 mp, terasă, centrală proprie și parcare în curte. Zonă liniștită din Elisabetin.",
     "redFlags": [],
     "ownerContact": "Dan C. • +40 741 880 432"
   },
@@ -1582,7 +1582,7 @@
     "images": [
       "/images/properties/prop-ro-10.jpg"
     ],
-    "description": "Atmosferă caldă cu grinzi aparente recondiționate în Sibiu, la 3 minute de Piața Mare, centrală proprie, birou lângă fereastră și curte interioară liniștită. Dispune de geam la baie.",
+    "description": "Renovat recent, centrală proprie, vedere spre curte interioară liniștită. La 3 minute de Piața Mare, baie cu geam.",
     "redFlags": [],
     "ownerContact": "Elena S. • +40 748 221 710"
   },
@@ -1616,7 +1616,7 @@
     "images": [
       "/images/properties/prop-ro-11.jpg"
     ],
-    "description": "Casă săsească complet renovată în centrul Sibiului, curte privată pavată cu verdeață, încălzire în pardoseală, finisaje naturale și acces rapid spre parcul Sub Arini.",
+    "description": "Casă renovată cu curte privată, încălzire în pardoseală și acces rapid spre parcul Sub Arini.",
     "redFlags": [],
     "ownerContact": "Cristian M. • +40 743 605 291"
   },
@@ -1650,7 +1650,7 @@
     "images": [
       "/images/properties/prop-ro-12.jpg"
     ],
-    "description": "Aproape de parc în zona Copou, Iași, living luminos cu parchet din stejar, centrală proprie, balcon generos și izolație termică superioară. Baie cu geam pentru aerisire naturală.",
+    "description": "Aproape de parc, mobilat modern, centrală proprie, balcon generos și lift. Zonă liniștită din Copou, baie cu geam.",
     "redFlags": [],
     "ownerContact": "Ovidiu L. • +40 745 411 982"
   },
@@ -1683,7 +1683,7 @@
     "images": [
       "/images/properties/prop-ro-13.jpg"
     ],
-    "description": "Mobilat modern în Iași, ideal pentru studenți sau lucru remote, centrală proprie, birou lângă fereastră și acces direct la Parcul Copou. Baie fără geam, cu ventilație mecanică.",
+    "description": "Mobilat modern, centrală proprie, zonă de birou și bloc cu lift. Aproape de Parcul Copou, baie fără geam, cu ventilație.",
     "redFlags": [],
     "ownerContact": "Mădălina A. • +40 749 113 840"
   }

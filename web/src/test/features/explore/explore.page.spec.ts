@@ -637,7 +637,7 @@ describe('CnExplorePage Bidirectional Sync & Inline Recommendations (CN-06)', ()
     detect();
   }
 
-  it('AC-CN-06-1 & AC-CN-06-3: renders inline RecommendedPropertiesCard and syncs left filter bar and listings without redundant searchProperties calls', async () => {
+  it('AC-CN-06-1 & AC-CN-06-3: renders inline RecommendedPropertiesCard in chat only without modifying left filter bar or listings', async () => {
     const searchSpy = vi.spyOn(propertiesApi, 'searchProperties');
 
     const fixture = TestBed.createComponent(CnExplorePage);
@@ -648,6 +648,8 @@ describe('CnExplorePage Bidirectional Sync & Inline Recommendations (CN-06)', ()
     searchSpy.mockClear();
 
     const el = fixture.nativeElement as HTMLElement;
+    const initialLeftCount = el.querySelectorAll('.cnPropertyCard').length;
+    const initialHeading = el.querySelector('.cnFilterBar__heading')?.textContent?.trim();
     const textarea = el.querySelector<HTMLTextAreaElement>('.cnAssistantDock__textarea');
     const sendBtn = el.querySelector<HTMLButtonElement>('.cnAssistantDock__send');
     if (!textarea || !sendBtn) {
@@ -684,7 +686,21 @@ describe('CnExplorePage Bidirectional Sync & Inline Recommendations (CN-06)', ()
     const activeModeBtn = el.querySelector('.cnFilterBar__mode-btn.is-active');
     expect(activeModeBtn?.textContent?.trim()).toBe('Toate');
     expect(el.querySelector<HTMLSelectElement>('#cn-rooms-select')?.value).toBe('');
+    expect(el.querySelectorAll('.cnPropertyCard').length).toBe(initialLeftCount);
+    expect(el.querySelector('.cnFilterBar__heading')?.textContent?.trim()).toBe(initialHeading);
     expect(searchSpy).not.toHaveBeenCalled();
+
+    textarea.value = 'Arată-mi 5 apartamente în Cluj';
+    textarea.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    sendBtn.click();
+    fixture.detectChanges();
+    await settleAgentTurn(() => fixture.detectChanges());
+
+    const recCards = Array.from(el.querySelectorAll('.cnA2uiCard--recommendations'));
+    const latestRecItems = recCards.at(-1)?.querySelectorAll('.cnA2uiCard__item') ?? [];
+    expect(latestRecItems.length).toBe(5);
+    expect(el.querySelectorAll('.cnPropertyCard').length).toBe(initialLeftCount);
   });
 
   it('AC-CN-06-2: falls back broken recommendation thumbnails to placeholder.jpg', async () => {

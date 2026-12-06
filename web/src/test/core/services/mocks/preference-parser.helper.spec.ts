@@ -66,6 +66,14 @@ describe('parseRomanianPreferences', () => {
     const brasovParsed = parseRomanianPreferences('Casă în Brașov');
     expect(brasovParsed.houseOnly).toBe(true);
     expect(brasovParsed.searchQuery).toBe('Brașov');
+
+    expect(mockupParsed.requestedCount).toBeNull();
+    expect(parseRomanianPreferences('Arată-mi 5 apartamente în Cluj').requestedCount).toBe(5);
+    expect(parseRomanianPreferences('Dă-mi 4 case').requestedCount).toBe(4);
+    expect(parseRomanianPreferences('Dă-mi 4 case').houseOnly).toBe(true);
+    expect(parseRomanianPreferences('Un singur apartament în Gheorgheni').requestedCount).toBe(1);
+    expect(parseRomanianPreferences('Top 6 locuințe în Cluj').requestedCount).toBe(6);
+    expect(parseRomanianPreferences('Vreau patru apartamente de închiriat').requestedCount).toBe(4);
   });
 
   it('AC-CN-04-5: recognizes broad queries, follow-up intents, and __agent_error__', () => {

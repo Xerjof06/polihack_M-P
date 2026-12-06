@@ -356,5 +356,17 @@ describe('CnMockAgUiAgent', () => {
     )?.snapshot as Partial<CoreModels.CozyNestSharedState>;
     expect(citySnapshot.listings?.length).toBeGreaterThanOrEqual(1);
     expect(citySnapshot.listings?.every(item => item.address.includes('București'))).toBe(true);
+
+    const fiveResult = await collectStream('Arată-mi 5 apartamente de închiriat în Cluj');
+    const fiveRecCard = extractA2UiPayloads(fiveResult.events).find(
+      (p): p is CoreModels.RecommendedPropertiesCard => p.type === 'RecommendedPropertiesCard',
+    );
+    expect(fiveRecCard?.items).toHaveLength(5);
+
+    const oneResult = await collectStream('Dă-mi 1 apartament în Gheorgheni');
+    const oneRecCard = extractA2UiPayloads(oneResult.events).find(
+      (p): p is CoreModels.RecommendedPropertiesCard => p.type === 'RecommendedPropertiesCard',
+    );
+    expect(oneRecCard?.items).toHaveLength(1);
   });
 });

@@ -15,6 +15,7 @@ export interface ParsedPreferences {
   readonly neighborhoodId: string | null;
   readonly searchQuery: string | null;
   readonly rooms: number | null;
+  readonly requestedCount: number | null;
   readonly maxPrice: number | null;
   readonly vibeTags: readonly string[];
   readonly featureKeywords: readonly string[];
@@ -76,6 +77,73 @@ function extractMaxBudget(normalized: string): number | null {
 
   if (currencyMatch?.[1]) {
     return parseBudgetNumber(currencyMatch[1]);
+  }
+
+  return null;
+}
+
+const WORD_COUNTS: Readonly<Record<string, number>> = {
+  doua: 2,
+  doi: 2,
+  trei: 3,
+  patru: 4,
+  cinci: 5,
+  sase: 6,
+  sapte: 7,
+  opt: 8,
+  noua: 9,
+  zece: 10,
+};
+
+const LISTING_NOUN_PATTERN =
+  '(?:apartament\\w*|locuint\\w*|proprietat\\w*|cas[aeă]\\w*|garsonier\\w*|studi\\w*|optiun\\w*|ofert\\w*|recomandar\\w*|rezultat\\w*)';
+
+function clampRequestedCount(value: number): number | null {
+  if (!Number.isFinite(value) || value < 1) {
+    return null;
+  }
+
+  return Math.min(20, Math.trunc(value));
+}
+
+function extractRequestedCount(normalized: string): number | null {
+  if (/\b(?:un singur|o singura)\b/.test(normalized)) {
+    return 1;
+  }
+
+  const numericBeforeNoun = new RegExp(`\\b(\\d{1,2})\\s+${LISTING_NOUN_PATTERN}\\b`).exec(
+    normalized,
+  );
+
+  if (numericBeforeNoun?.[1]) {
+    return clampRequestedCount(Number(numericBeforeNoun[1]));
+  }
+
+  const topMatch = /\b(?:top|primele|primii)\s+(\d{1,2})\b/.exec(normalized);
+
+  if (topMatch?.[1]) {
+    return clampRequestedCount(Number(topMatch[1]));
+  }
+
+  const verbCountMatch =
+    /\b(?:arata(?:-mi)?|da(?:-mi)?|afiseaza(?:-mi)?|recomanda(?:-mi)?|gaseste(?:-mi)?)\s+(\d{1,2})\b(?!\s*(?:camer|€|eur|euro|mp\b|m2\b))/.exec(
+      normalized,
+    );
+
+  if (verbCountMatch?.[1]) {
+    return clampRequestedCount(Number(verbCountMatch[1]));
+  }
+
+  const wordBeforeNoun = new RegExp(
+    `\\b(doua|doi|trei|patru|cinci|sase|sapte|opt|noua|zece)\\s+${LISTING_NOUN_PATTERN}\\b`,
+  ).exec(normalized);
+
+  if (wordBeforeNoun?.[1]) {
+    const mapped = WORD_COUNTS[wordBeforeNoun[1]];
+
+    if (mapped !== undefined) {
+      return mapped;
+    }
   }
 
   return null;
@@ -218,6 +286,7 @@ export function parseRomanianPreferences(message: string): ParsedPreferences {
       neighborhoodId: null,
       searchQuery: null,
       rooms: null,
+      requestedCount: null,
       maxPrice: null,
       vibeTags: [],
       featureKeywords: [],
@@ -242,6 +311,7 @@ export function parseRomanianPreferences(message: string): ParsedPreferences {
   const searchQuery =
     streetQuery ?? (neighborhoodId === null && cityQuery !== null ? cityQuery : null);
   const rooms = extractRooms(normalized);
+  const requestedCount = extractRequestedCount(normalized);
 
   const vibeTags: string[] = [];
   const featureKeywords: string[] = [];
@@ -278,7 +348,7 @@ export function parseRomanianPreferences(message: string): ParsedPreferences {
     featureKeywords.push('quiet');
   }
 
-  if (/\bcasa\b/.test(normalized)) {
+  if (/\b(?:casa|case)\b/.test(normalized)) {
     houseOnly = true;
     featureKeywords.push('casa');
   }
@@ -288,6 +358,7 @@ export function parseRomanianPreferences(message: string): ParsedPreferences {
     neighborhoodId !== null ||
     searchQuery !== null ||
     rooms !== null ||
+    requestedCount !== null ||
     maxPrice !== null ||
     vibeTags.length > 0 ||
     featureKeywords.length > 0 ||
@@ -304,6 +375,7 @@ export function parseRomanianPreferences(message: string): ParsedPreferences {
     neighborhoodId,
     searchQuery,
     rooms,
+    requestedCount,
     maxPrice,
     vibeTags,
     featureKeywords,
