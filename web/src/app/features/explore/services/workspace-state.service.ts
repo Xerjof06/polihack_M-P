@@ -44,7 +44,7 @@ const DEFAULT_QUICK_CHIPS: readonly CoreModels.QuickChip[] = [
 const INITIAL_ASSISTANT_MESSAGE: AssistantChatEntry = {
   id: 'welcome-msg',
   role: 'assistant',
-  text: 'Bună! Spune-mi ce locuință cauți (oraș, zonă, buget), încarcă o poză de referință sau alege o opțiune de pornire de mai jos.',
+  text: "Salut! Sunt Vecinu'. Spune-mi ce locuință cauți (oraș, zonă, buget), încarcă o poză de referință sau alege o opțiune de pornire de mai jos.",
 };
 
 @Injectable()

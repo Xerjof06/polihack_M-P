@@ -152,13 +152,11 @@ describe('CnAssistantDockView', () => {
     return fixture;
   }
 
-  it('AC-CN-05-1: renders Asistent imobiliar header and Conversație nouă button with zero ✦ or BETA chrome', () => {
+  it("AC-CN-05-1: renders Vecinu' header and Conversație nouă button with zero ✦ or BETA chrome", () => {
     const fixture = createView({});
     const el = fixture.nativeElement as HTMLElement;
 
-    expect(el.querySelector('.cnAssistantDock__title')?.textContent?.trim()).toBe(
-      'Asistent imobiliar',
-    );
+    expect(el.querySelector('.cnAssistantDock__title')?.textContent?.trim()).toBe("Vecinu'");
     expect(el.querySelector('.cnAssistantDock__reset')?.textContent?.trim()).toBe(
       'Conversație nouă',
     );

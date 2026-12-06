@@ -11,7 +11,7 @@ describe('CnRootComponent', () => {
     }).compileComponents();
   });
 
-  it('AC-CN-02-1: renders only the minimalist house icon and brand name with zero AI-slop or status widgets', () => {
+  it('AC-CN-02-1: renders only the homie brand logo with zero AI-slop or status widgets', () => {
     const fixture = TestBed.createComponent(CnRootComponent);
     fixture.detectChanges();
 
@@ -21,8 +21,12 @@ describe('CnRootComponent', () => {
 
     const brand = header?.querySelector('.cnShell__brand');
     expect(brand).not.toBeNull();
-    expect(brand?.querySelector('svg.cnShell__brand-icon')).not.toBeNull();
-    expect(brand?.querySelector('.cnShell__brand-name')?.textContent?.trim()).toBe('CozyNest');
+    const logo = brand?.querySelector<HTMLImageElement>('img.cnShell__brand-logo');
+    expect(logo).not.toBeNull();
+    expect(logo?.getAttribute('src')).toBe('/images/homie-logo.png');
+    expect(logo?.getAttribute('alt')).toBe('homie');
+    expect(brand?.querySelector('svg.cnShell__brand-icon')).toBeNull();
+    expect(brand?.querySelector('.cnShell__brand-name')).toBeNull();
 
     expect(header?.querySelector('.cnShell__meta')).toBeNull();
     expect(header?.querySelector('.cnShell__city-pill')).toBeNull();

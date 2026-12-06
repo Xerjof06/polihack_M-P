@@ -59,6 +59,21 @@ internal sealed class CozyNestDbContextModelSnapshot : ModelSnapshot
             b.ToTable("properties", (string?)null);
         });
 
+        modelBuilder.Entity("CozyNest.Domain.RealEstate.PropertyImageEmbedding", b =>
+        {
+            b.Property<string>("Id").HasColumnType("text").HasColumnName("id");
+            b.Property<string>("Embedding").IsRequired().HasColumnType("jsonb").HasColumnName("embedding");
+            b.Property<string>("ImageSha256").IsRequired().HasColumnType("text").HasColumnName("image_sha256");
+            b.Property<string>("ImageUrl").IsRequired().HasColumnType("text").HasColumnName("image_url");
+            b.Property<string>("PropertyId").IsRequired().HasColumnType("text").HasColumnName("property_id");
+            b.Property<string>("RoomType").IsRequired().HasColumnType("text").HasColumnName("room_type");
+            b.Property<string>("VisualProfile").IsRequired().HasColumnType("text").HasColumnName("visual_profile");
+            b.HasKey("Id");
+            b.HasIndex("ImageSha256");
+            b.HasIndex("PropertyId");
+            b.ToTable("property_image_embeddings", (string?)null);
+        });
+
         modelBuilder.Entity("CozyNest.Domain.RealEstate.PropertyListing", b =>
         {
             b.HasOne("CozyNest.Domain.RealEstate.Neighborhood", "Neighborhood")
@@ -99,6 +114,16 @@ internal sealed class CozyNestDbContextModelSnapshot : ModelSnapshot
                 .WithMany()
                 .HasForeignKey("PropertyId")
                 .OnDelete(DeleteBehavior.Restrict)
+                .IsRequired();
+            b.Navigation("Property");
+        });
+
+        modelBuilder.Entity("CozyNest.Domain.RealEstate.PropertyImageEmbedding", b =>
+        {
+            b.HasOne("CozyNest.Domain.RealEstate.PropertyListing", "Property")
+                .WithMany()
+                .HasForeignKey("PropertyId")
+                .OnDelete(DeleteBehavior.Cascade)
                 .IsRequired();
             b.Navigation("Property");
         });

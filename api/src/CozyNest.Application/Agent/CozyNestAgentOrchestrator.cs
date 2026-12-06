@@ -13,7 +13,8 @@ namespace CozyNest.Application.Agent;
 internal sealed partial class CozyNestAgentOrchestrator(
     ICozyNestAgentTools tools,
     IAgentLlmClient llmClient,
-    ILogger<CozyNestAgentOrchestrator> logger) : ICozyNestAgentOrchestrator
+    ILogger<CozyNestAgentOrchestrator> logger,
+    IPropertyImageMatcher? imageMatcher = null) : ICozyNestAgentOrchestrator
 {
     private static readonly JsonSerializerOptions _jsonOptions = new(JsonSerializerDefaults.Web);
 
@@ -245,7 +246,7 @@ internal sealed partial class CozyNestAgentOrchestrator(
 
         if (!string.IsNullOrWhiteSpace(imageDataUrl) || imageHints.Count > 0 || normalized.Contains("poză") || normalized.Contains("inspiraț"))
         {
-            return await HandleInspirationSearchAsync(normalized, imageHints, state, executedTools, a2uiPayloads, cancellationToken);
+            return await HandleInspirationSearchAsync(normalized, imageDataUrl, imageHints, state, executedTools, a2uiPayloads, cancellationToken);
         }
 
         if (ContainsAny(normalized, "compar", "versus", "vs", "diferenț"))
@@ -279,6 +280,7 @@ internal sealed partial class CozyNestAgentOrchestrator(
 
     private async Task<AgentTurnResult> HandleInspirationSearchAsync(
         string normalized,
+        string? imageDataUrl,
         IReadOnlyList<string> imageHints,
         AgUiSharedStateItem state,
         List<AgentToolCallRecord> executedTools,
@@ -304,6 +306,29 @@ internal sealed partial class CozyNestAgentOrchestrator(
         IReadOnlyList<PropertyResponseDto> matches = FilterOutRejected(
             await tools.SearchProperties(nextFilters, cancellationToken),
             rejectedSet);
+
+        if (!string.IsNullOrWhiteSpace(imageDataUrl) && imageMatcher is not null && matches.Count > 0)
+        {
+            List<string> eligibleIds = [.. matches.Select(p => p.Id)];
+            ImageVisualSearchResult visualSearch = await imageMatcher.RankEligiblePropertiesAsync(
+                imageDataUrl,
+                eligibleIds,
+                cancellationToken);
+
+            if (visualSearch.Matches.Count > 0)
+            {
+                Dictionary<string, ImageVisualMatch> visualById = visualSearch.Matches
+                    .ToDictionary(m => m.PropertyId, StringComparer.OrdinalIgnoreCase);
+
+                matches =
+                [
+                    .. matches
+                        .OrderByDescending(p => visualById.TryGetValue(p.Id, out ImageVisualMatch? m) && m.IsExactMatch)
+                        .ThenByDescending(p => visualById.TryGetValue(p.Id, out ImageVisualMatch? m) ? m.SimilarityPercent : 0)
+                        .ThenByDescending(p => p.VibeMatchPercent),
+                ];
+            }
+        }
 
         executedTools.Add(new AgentToolCallRecord(
             CozyNestToolNames.SearchProperties,

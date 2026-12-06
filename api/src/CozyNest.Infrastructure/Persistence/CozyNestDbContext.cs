@@ -20,6 +20,8 @@ public sealed class CozyNestDbContext(DbContextOptions<CozyNestDbContext> option
 
     public DbSet<PreQualifiedLead> Leads => Set<PreQualifiedLead>();
 
+    public DbSet<PropertyImageEmbedding> PropertyImageEmbeddings => Set<PropertyImageEmbedding>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         ArgumentNullException.ThrowIfNull(modelBuilder);
@@ -29,6 +31,7 @@ public sealed class CozyNestDbContext(DbContextOptions<CozyNestDbContext> option
         ConfigureNeighborhood(modelBuilder.Entity<Neighborhood>(), isNpgsql);
         ConfigureProperty(modelBuilder.Entity<PropertyListing>(), isNpgsql);
         ConfigureLead(modelBuilder.Entity<PreQualifiedLead>(), isNpgsql);
+        ConfigurePropertyImageEmbedding(modelBuilder.Entity<PropertyImageEmbedding>(), isNpgsql);
     }
 
     private static void ConfigureNeighborhood(EntityTypeBuilder<Neighborhood> entity, bool isNpgsql)
@@ -105,6 +108,49 @@ public sealed class CozyNestDbContext(DbContextOptions<CozyNestDbContext> option
             .HasForeignKey(p => p.NeighborhoodId)
             .OnDelete(DeleteBehavior.Restrict);
     }
+
+    private static void ConfigurePropertyImageEmbedding(EntityTypeBuilder<PropertyImageEmbedding> entity, bool isNpgsql)
+    {
+        entity.ToTable("property_image_embeddings");
+        entity.HasKey(e => e.Id);
+
+        entity.Property(e => e.Id).HasColumnName("id").IsRequired();
+        entity.Property(e => e.PropertyId).HasColumnName("property_id").IsRequired();
+        entity.Property(e => e.ImageUrl).HasColumnName("image_url").IsRequired();
+        entity.Property(e => e.RoomType).HasColumnName("room_type").IsRequired();
+        entity.Property(e => e.VisualProfile).HasColumnName("visual_profile").IsRequired();
+        entity.Property(e => e.ImageSha256).HasColumnName("image_sha256").IsRequired();
+
+        PropertyBuilder<IReadOnlyList<float>> embedding = entity.Property(e => e.Embedding)
+            .HasColumnName("embedding")
+            .HasConversion(FloatListConverter(), FloatListComparer());
+
+        if (isNpgsql)
+        {
+            embedding.HasColumnType("jsonb");
+        }
+
+        entity.HasIndex(e => e.PropertyId);
+        entity.HasIndex(e => e.ImageSha256);
+
+        entity.HasOne(e => e.Property)
+            .WithMany()
+            .HasForeignKey(e => e.PropertyId)
+            .OnDelete(DeleteBehavior.Cascade);
+    }
+
+    private static ValueConverter<IReadOnlyList<float>, string> FloatListConverter() =>
+        new(
+            list => JsonSerializer.Serialize(list, _jsonOptions),
+            json => string.IsNullOrWhiteSpace(json)
+                ? Array.Empty<float>()
+                : JsonSerializer.Deserialize<float[]>(json, _jsonOptions) ?? Array.Empty<float>());
+
+    private static ValueComparer<IReadOnlyList<float>> FloatListComparer() =>
+        new(
+            (left, right) => (left ?? Array.Empty<float>()).SequenceEqual(right ?? Array.Empty<float>()),
+            list => list.Aggregate(0, (hash, item) => HashCode.Combine(hash, item.GetHashCode())),
+            list => list.ToArray());
 
     private static ValueConverter<IReadOnlyList<string>, string> StringListConverter() =>
         new(

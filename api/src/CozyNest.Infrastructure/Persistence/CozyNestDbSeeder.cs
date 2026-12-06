@@ -35,6 +35,7 @@ public static class CozyNestDbSeeder
         await SeedNeighborhoodsAsync(dbContext, cancellationToken);
         await SeedPropertiesAsync(dbContext, cancellationToken);
         await SeedDemoLeadsAsync(dbContext, cancellationToken);
+        await SeedPropertyImageEmbeddingsAsync(dbContext, cancellationToken);
     }
 
     private static async Task BaselineInitialMigrationIfNeededAsync(
@@ -277,6 +278,84 @@ public static class CozyNestDbSeeder
         }
     }
 
+    private static async Task SeedPropertyImageEmbeddingsAsync(CozyNestDbContext dbContext, CancellationToken cancellationToken)
+    {
+        string? path = TryResolveDatasetPath("property-image-embeddings.json");
+
+        if (string.IsNullOrWhiteSpace(path))
+        {
+            return;
+        }
+
+        string json = await File.ReadAllTextAsync(path, cancellationToken);
+        List<PropertyImageEmbeddingSeedRecord>? items = JsonSerializer.Deserialize<List<PropertyImageEmbeddingSeedRecord>>(json, _jsonOptions);
+
+        if (items is null || items.Count == 0)
+        {
+            return;
+        }
+
+        HashSet<string> existingIds = await dbContext.PropertyImageEmbeddings
+            .Select(e => e.Id)
+            .ToHashSetAsync(StringComparer.OrdinalIgnoreCase, cancellationToken);
+
+        HashSet<string> validPropertyIds = await dbContext.Properties
+            .Select(p => p.Id)
+            .ToHashSetAsync(StringComparer.OrdinalIgnoreCase, cancellationToken);
+
+        List<PropertyImageEmbedding> entities =
+        [
+            .. items
+                .Where(item => !existingIds.Contains(item.Id)
+                    && validPropertyIds.Contains(item.PropertyId)
+                    && item.Embedding is { Count: > 0 })
+                .Select(item => new PropertyImageEmbedding(
+                    item.Id,
+                    item.PropertyId,
+                    item.ImageUrl,
+                    item.RoomType,
+                    item.VisualProfile,
+                    item.ImageSha256,
+                    item.Embedding)),
+        ];
+
+        if (entities.Count == 0)
+        {
+            return;
+        }
+
+        await dbContext.PropertyImageEmbeddings.AddRangeAsync(entities, cancellationToken);
+        await dbContext.SaveChangesAsync(cancellationToken);
+    }
+
+    private static string? TryResolveDatasetPath(string fileName)
+    {
+        string[] candidateRoots =
+        [
+            AppContext.BaseDirectory,
+            Directory.GetCurrentDirectory(),
+        ];
+
+        foreach (string root in candidateRoots)
+        {
+            var directory = new DirectoryInfo(root);
+
+            while (directory is not null)
+            {
+                string candidate = Path.Combine(directory.FullName, "shared", "datasets", fileName);
+
+                if (File.Exists(candidate))
+                {
+                    return candidate;
+                }
+
+                directory = directory.Parent;
+            }
+        }
+
+        return null;
+    }
+
     private static string ResolveDatasetPath(string fileName)
     {
         string[] candidateRoots =
@@ -342,4 +421,13 @@ public static class CozyNestDbSeeder
         string Description,
         IReadOnlyList<string> RedFlags,
         string OwnerContact);
+
+    private sealed record PropertyImageEmbeddingSeedRecord(
+        string Id,
+        string PropertyId,
+        string ImageUrl,
+        string RoomType,
+        string VisualProfile,
+        string ImageSha256,
+        IReadOnlyList<float> Embedding);
 }
