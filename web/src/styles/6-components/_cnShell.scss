@@ -35,22 +35,14 @@
     &__brand {
       @include t.flex-row(2, $inline: true);
 
-      color: variables.$textPrimary;
-      font-family: map.get(variables.$font-family, 'display');
-      font-size: map.get(variables.$font-size, 'lg');
-      font-weight: map.get(variables.$font-weight, 'semibold');
-      letter-spacing: map.get(variables.$tracking, 'tight');
+      align-items: center;
     }
 
-    &__brand-icon {
-      width: 22px;
-      height: 22px;
-      color: variables.$accentPrimary;
+    &__brand-logo {
+      display: block;
+      height: 46px;
+      width: auto;
       flex-shrink: 0;
-    }
-
-    &__brand-name {
-      line-height: map.get(variables.$leading, 'tight');
     }
 
     &__main {

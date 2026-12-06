@@ -53,7 +53,7 @@
 </div>
 
 @if (state.assistantOpen()) {
-  <aside class="cnWorkspace__aside" aria-label="Asistent imobiliar CozyNest Agent">
+  <aside class="cnWorkspace__aside" aria-label="Vecinu' — Asistent imobiliar homie">
     <cn-assistant-dock-view
       [messages]="state.chatEntries()"
       [quickChips]="state.quickChips()"
@@ -72,6 +72,6 @@
     class="cnWorkspace__floating-toggle"
     (click)="state.assistantOpen.set(true)"
   >
-    <span>Asistent imobiliar</span>
+    <span>Vecinu'</span>
   </button>
 }
