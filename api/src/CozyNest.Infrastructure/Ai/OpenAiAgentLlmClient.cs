@@ -25,18 +25,21 @@ internal sealed partial class OpenAiAgentLlmClient : IAgentLlmClient
     private static readonly JsonSerializerOptions _jsonOptions = new(JsonSerializerDefaults.Web);
 
     private readonly ILogger<OpenAiAgentLlmClient> _logger;
+    private readonly IPropertyImageMatcher? _imageMatcher;
     private readonly string _apiKey;
     private readonly string _model;
     private readonly Uri? _endpoint;
 
     public OpenAiAgentLlmClient(
         IConfiguration configuration,
-        ILogger<OpenAiAgentLlmClient> logger)
+        ILogger<OpenAiAgentLlmClient> logger,
+        IPropertyImageMatcher? imageMatcher = null)
     {
         ArgumentNullException.ThrowIfNull(configuration);
         ArgumentNullException.ThrowIfNull(logger);
 
         _logger = logger;
+        _imageMatcher = imageMatcher;
 
         string? configuredGeminiKey = configuration["Gemini:ApiKey"];
         string geminiKey = configuredGeminiKey is not null
@@ -194,6 +197,8 @@ internal sealed partial class OpenAiAgentLlmClient : IAgentLlmClient
                     call.FunctionName,
                     argsJson,
                     userPrompt,
+                    inspirationImageDataUrl,
+                    _imageMatcher,
                     nextState,
                     tools,
                     a2uiPayloads,
@@ -231,6 +236,8 @@ internal sealed partial class OpenAiAgentLlmClient : IAgentLlmClient
         string toolName,
         string argsJson,
         string userPrompt,
+        string? inspirationImageDataUrl,
+        IPropertyImageMatcher? imageMatcher,
         AgUiSharedStateItem state,
         ICozyNestAgentTools tools,
         List<object> a2uiPayloads,
@@ -257,11 +264,50 @@ internal sealed partial class OpenAiAgentLlmClient : IAgentLlmClient
                         userPrompt);
                     HashSet<string> rejectedSet = mergedExcludes.ToHashSet(StringComparer.OrdinalIgnoreCase);
 
+                    bool hasInspirationImage = !string.IsNullOrWhiteSpace(inspirationImageDataUrl) && imageMatcher is not null;
+
+                    // Pre-filter strictly by all hard requirements (mode, maxPrice, minPrice, rooms, city, etc.)
+                    // BEFORE computing cosine similarity on visual embeddings, without guessed vibeTags dropping matches.
+                    PropertyFilterQuery searchQueryForDb = hasInspirationImage
+                        ? effectiveQuery with { VibeTags = null, Limit = null }
+                        : effectiveQuery;
+
                     IReadOnlyList<PropertyResponseDto> results =
                     [
-                        .. (await tools.SearchProperties(effectiveQuery, cancellationToken))
+                        .. (await tools.SearchProperties(searchQueryForDb, cancellationToken))
                             .Where(p => !rejectedSet.Contains(p.Id)),
                     ];
+
+                    string? extractedVisualProfile = null;
+                    Dictionary<string, ImageVisualMatch>? visualMatchMap = null;
+
+                    if (hasInspirationImage && results.Count > 0)
+                    {
+                        List<string> eligibleIds = [.. results.Select(p => p.Id)];
+                        ImageVisualSearchResult visualSearch = await imageMatcher!.RankEligiblePropertiesAsync(
+                            inspirationImageDataUrl,
+                            eligibleIds,
+                            cancellationToken);
+                        extractedVisualProfile = visualSearch.ExtractedVisualProfile;
+
+                        if (visualSearch.Matches.Count > 0)
+                        {
+                            visualMatchMap = visualSearch.Matches.ToDictionary(m => m.PropertyId, StringComparer.OrdinalIgnoreCase);
+                            results =
+                            [
+                                .. results
+                                    .OrderByDescending(p => visualMatchMap.TryGetValue(p.Id, out ImageVisualMatch? m) && m.IsExactMatch)
+                                    .ThenByDescending(p => visualMatchMap.TryGetValue(p.Id, out ImageVisualMatch? m) ? m.SimilarityPercent : 0)
+                                    .ThenByDescending(p => p.VibeMatchPercent)
+                                    .ThenBy(p => p.DeltaPercent),
+                            ];
+                        }
+
+                        if (effectiveQuery.Limit is > 0)
+                        {
+                            results = [.. results.Take(effectiveQuery.Limit.Value)];
+                        }
+                    }
 
                     string nextMode = effectiveQuery.Mode ?? state.Mode;
                     IReadOnlyList<QuickChipItem> chips = CozyNestQuickChips.ForSearch(nextMode);
@@ -289,7 +335,20 @@ internal sealed partial class OpenAiAgentLlmClient : IAgentLlmClient
                         QuickChips = chips,
                     };
                     int topLimit = Math.Clamp(effectiveQuery.Limit ?? 5, 1, 10);
-                    string resultJson = JsonSerializer.Serialize(new { count = results.Count, top = results.Take(topLimit) }, _jsonOptions);
+                    string resultJson = visualMatchMap is not null
+                        ? JsonSerializer.Serialize(new
+                        {
+                            count = results.Count,
+                            visualProfile = extractedVisualProfile,
+                            top = results.Take(topLimit).Select(p => new
+                            {
+                                property = p,
+                                visualSimilarityPercent = visualMatchMap.TryGetValue(p.Id, out ImageVisualMatch? m) ? m.SimilarityPercent : (int?)null,
+                                isExactPhotoMatch = visualMatchMap.TryGetValue(p.Id, out ImageVisualMatch? em) && em.IsExactMatch,
+                                matchedRoomType = visualMatchMap.TryGetValue(p.Id, out ImageVisualMatch? rm) ? rm.MatchedRoomType : null,
+                            }),
+                        }, _jsonOptions)
+                        : JsonSerializer.Serialize(new { count = results.Count, top = results.Take(topLimit) }, _jsonOptions);
                     var action = new AgentToolCallRecord(CozyNestToolNames.FrontendUpdateFilters, JsonSerializer.Serialize(effectiveQuery, _jsonOptions), "{}");
 
                     return (resultJson, nextState, action);
@@ -521,7 +580,7 @@ internal sealed partial class OpenAiAgentLlmClient : IAgentLlmClient
         - Modul activ poate fi "all" (Toate), "rent" (Închiriere) sau "buy" (Cumpărare); păstrează filtrele manuale din Filters dacă utilizatorul nu cere explicit modificarea lor.
         - Nu include și nu recomanda niciodată proprietăți din RejectedIds.
         - Ține cont de FavoriteIds, ComparisonIds și SelectedPropertyId când utilizatorul cere analize sau comparații.
-        - Când utilizatorul încarcă o fotografie de inspirație, extrage tag-uri de vibe (ex: cozy, scandinavian, bright, modern, quiet) și apelează `searchProperties`.
+        - Când utilizatorul încarcă o fotografie de inspirație (cu sau fără filtre precum buget maxim/mod/oraș), apelează `searchProperties` cu `resetFilters: true` și cu toate filtrele cerute de client (`mode`, `maxPrice`, `minPrice`, `rooms`, `searchQuery`, etc.). Sistemul pre-filtrează strict baza de date și ordonează apartamentele eligibile prin Cosine Similarity pe vectorii vizuali ai pozelor; menționează scurt profilul vizual detectat și dacă există o potrivire exactă (100%). Dacă 0 apartamente respectă filtrele de preț/zonă, spune clar că nu există opțiuni în acel buget.
         """;
 
     private static void UpsertA2UiPayload(List<object> payloads, object payload)
