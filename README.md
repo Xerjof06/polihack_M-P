@@ -31,39 +31,7 @@ Portalurile clasice de imobiliare sunt construite în jurul filtrelor rigide (mp
   - **Vecinu’ → UI:** Endpoint-ul AG-UI (`POST /api/agent/ag-ui`) transmite live evenimente SSE (`RUN_STARTED`, `STEP_STARTED/FINISHED`, `TOOL_CALL_*`, `STATE_SNAPSHOT`, `CUSTOM` A2UI, `TEXT_MESSAGE_*`, `RUN_FINISHED`) care actualizează panoul din stânga și execută acțiuni frontend înregistrate cu `registerFrontendTool` (`updateFilters`, `focusProperty`, `openComparisonView`, `highlightRedFlags`).
 - **A2UI & Quick Refinement Chips:** În loc de pereți de text, **Vecinu’** randează nativ componente declarativ-interactive: `QuickChips`, `FairPriceCard`, `TrueCostCard`, `PropertyComparator` și `ViewingConfirmationForm`.
 - **Human-in-the-Loop (`confirmViewingBooking`):** `prepareViewingBooking` + `registerHumanInTheLoop` suspendă salvarea în tabela `viewing_requests` până la validarea explicită a utilizatorului (dată/oră, preț propus și mesaj către proprietar).
-- **Fallback determinist automat:** Dacă `OPENAI_API_KEY` lipsește sau API-ul extern nu răspunde, orchestratorul comută transparent pe modul determinist AG-UI, păstrând toate fluxurile funcționale.
-
-```mermaid
-flowchart LR
-  subgraph Web["web/ — Angular 22 + @copilotkit/angular"]
-    WS["70% Workspace\n(Filtre, Grid, Detaliu, Comparație)"]
-    AD["30% Vecinu’ (Docked Assistant)\nQuickChips • Photo Upload • A2UI • HITL"]
-    CK["CopilotKit + HttpAgent\n(Shared State + Frontend Tools)"]
-    WS <--> CK
-    AD <--> CK
-  end
-
-  subgraph Api["api/ — .NET 10 Clean Architecture"]
-    REST["REST Controllers\n/api/properties • /api/neighborhoods • /api/viewings"]
-    AGUI["AG-UI SSE Endpoint\nPOST /api/agent/ag-ui"]
-    ORCH["VecinuAgentOrchestrator\n& 5 Real Estate Tools"]
-    MATH["Deterministic Services\nFairPriceService • TrueCostService"]
-    AGUI --> ORCH
-    ORCH --> MATH
-    REST --> MATH
-  end
-
-  DB[("PostgreSQL 16\nneighborhoods\nproperties\nviewing_requests")]
-  LLM["OpenAI API\n(Opțional — fallback determinist automat)"]
-
-  CK <-->|"AG-UI SSE Stream"| AGUI
-  WS -->|"HTTP/JSON + ETag"| REST
-  MATH --> DB
-  REST --> DB
-  ORCH -.->|"Tool Calling + Vision"| LLM
-```
-
----
+- **Fallback determinist automat:** Dacă `OPENAI_API_KEY` lipsește sau API-ul extern nu răspunde, orchestratorul comută transparent pe modul determinist AG-UI, păstrând toate fluxurile 
 
 ## Tech Stack
 
@@ -151,12 +119,3 @@ Comenzi individuale utile:
 dotnet test api/Homie.slnx     # Unit, PostgreSQL Integration, AG-UI SSE & Golden Scenarios
 pnpm -C web test               # Vitest (componente A2UI, Signals & CopilotKit sync)
 ```
-
----
-
-## Scenariu Demo (3 Minute)
-
-1. **0:00 – 0:45 | Căutare după vibe & poză cu Vecinu’:** În panoul din dreapta, apasă un quick chip (*„Doar centrală proprie”*) sau încarcă o fotografie de interior cozy. **Vecinu’** extrage tag-urile de atmosferă, actualizează grid-ul din stânga cu **Vibe Match %** și elimină automat apartamentele cu mobilă veche (`outdated-furniture`).
-2. **0:45 – 1:30 | Sincronizare UI → Agent:** Trage slider-ul de buget la `750 EUR` și apasă `✕` pe un apartament „capcană” (etaj 4 fără lift, încălzire electrică). Starea partajată AG-UI se sincronizează live, iar **Vecinu’** exclude apartamentul și își recalibrează recomandările.
-3. **1:30 – 2:15 | Preț corect, Cost real & Comparație:** Întreabă-l pe **Vecinu’** *„E corect prețul și cât mă costă iarna?”* sau selectează 2 favorite cu `+ Compară` și cere *„Compară favoritele”*. Apar cardurile A2UI (`FairPriceCard`, `TrueCostCard`, `PropertyComparator`) cu cifre deterministe și argumente concrete de negociere.
-4. **2:15 – 3:00 | Programare vizionare cu HITL:** Cere *„Programează vizionare și propune prețul sugerat”*. **Vecinu’** deschide formularul editabil **Confirmare vizionare (HITL)**; abia după click pe **Aprobă și programează** cererea este salvată în tabela `viewing_requests` din PostgreSQL.
